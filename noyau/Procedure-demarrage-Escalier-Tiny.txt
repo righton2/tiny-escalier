@@ -26,6 +26,14 @@ en 5 lignes, traite la demande, pousse (git si possible, sinon le connecteur Git
 que le commit est bien sur main.
 
 ====================================================================
+2bis. QUAND TU DIS « POUSSE »
+====================================================================
+- Le chat ne pousse QUE ce que vous avez validé ensemble : il te présente la liste « à pousser » et la liste « douteux ».
+- Doute ou oubli : il ne pousse pas ce point, te le signale et te propose « oui / non » avant d'agir.
+- Tout problème (incohérence, accès refusé, versioning, fusion…) : il explique l'erreur et propose une solution, sans écraser le dépôt sans ton accord.
+- Push partiel ou échec : rapport « mis à jour / NON mis à jour » + les fichiers non poussés livrés en téléchargement pour les pousser plus tard.
+
+====================================================================
 3. SI LE PUSH ÉCHOUE
 ====================================================================
 - Le chat te donne l'erreur exacte et livre les fichiers modifiés en zip.
