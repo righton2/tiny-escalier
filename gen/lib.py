@@ -49,6 +49,15 @@ class Page:
         self.fig.canvas.draw(); r = self.fig.canvas.get_renderer()
         bb = [(t.get_text(), t.get_window_extent(r)) for t in self.texts if t.get_text()]
         bad = [(a[0], b[0]) for i, a in enumerate(bb) for b in bb[i + 1:] if a[1].overlaps(b[1])]
+        W_, H_ = self.fig.canvas.get_width_height()
+        notes = any(t.get_text() in NOTE_COL for t in self.fig.texts)
+        ast = [t.get_window_extent(r) for t in self.fig.texts if t.get_text().startswith("*V")]
+        for a in self.fig.axes:
+            if notes and a.axison:
+                for t in [a.xaxis.label] + a.get_xticklabels():
+                    if t.get_text() and t.get_window_extent(r).y0 < 0.084 * H_: bad.append(("encadré", t.get_text()))
+            for p in a.patches:
+                if ast and p.get_facecolor()[:3] == (34/255,) * 3 and any(p.get_window_extent(r).overlaps(b) for b in ast): bad.append(("astérisque", "en-tête"))
         return bad
 
 # ---- vues orthogonales -------------------------------------------------------------------------------
@@ -71,7 +80,20 @@ def mezzanine_rect(vue):
     if vue in ("SUD", "NORD"):
         h0, h1 = (0, 2300) if vue == "SUD" else (-2300, 0)
         return [(h0, h1, *P["plancher_z"]), (h0, h1, P["S1_z"][0], P["S1_z"][1])]
-    return [(-310, 920, *P["plancher_z"])]
+    ye = max(y for _, y in P["S1_poly"]); yo = min(y for _, y in P["S1_poly"])       # vue EST : y de -920 au nez côté est
+    return [(-ye, -min(y for _, y in P["plancher_poly"]), *P["plancher_z"]), (-ye, -yo, *P["S1_z"])]
+
+def visible(vue, k, keys=None):
+    """point (h, v) de la pièce k que rien de plus proche ne masque dans la vue, sinon None"""
+    def rv(b):
+        if vue == "DESSUS": return (b[0], b[1], -b[3], -b[2]), b[5]
+        return box_rect(vue, b), {"SUD": b[3], "EST": b[1], "NORD": -b[2]}[vue]
+    (h0, h1, v0, v1), pres = rv(M.PIECES[k].box)
+    autres = [rv(M.PIECES[j].box) for j in (keys or M.PIECES) if j != k]
+    f = (0.5, 0.3, 0.7, 0.12, 0.88)
+    for p in ((h0 + (h1 - h0) * i, v0 + (v1 - v0) * j) for i in f for j in f):
+        if not any(d > pres and r[0] < p[0] < r[1] and r[2] < p[1] < r[3] for r, d in autres): return p
+    return None
 
 def style(grp):
     fc, hatch = M.GROUPES[grp]; return fc, hatch
@@ -80,13 +102,13 @@ def draw_vue(pg, a, vue, pieces=None, ossature=False):
     """trace la vue ; retourne les limites (h, z)"""
     pcs = {k: p for k, p in M.PIECES.items() if pieces is None or k in pieces}
     for h0, h1, z0, z1 in mezzanine_rect(vue):
-        a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=1))
+        a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=1 if vue == "SUD" else 4, alpha=1 if vue == "SUD" else 0.8))
     for i, (k, p) in enumerate(sorted(pcs.items(), key=lambda kv: VUES[vue]["key"](kv[1].box))):
         h0, h1, z0, z1 = box_rect(vue, p.box); fc, hatch = style(p.grp)
         a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc=fc, ec="#222", lw=0.3, hatch=hatch or None, zorder=2 + i * 1e-3))
     if ossature and vue == "EST":
         for k, (d, y0, y1, z0, z1, sec, role) in M.OSSATURE.items():
-            a.add_patch(Rectangle((-y1, z0), y1 - y0, z1 - z0, fc=ORANGE, ec="#a55a00", lw=0.3, alpha=0.9, zorder=1.5))
+            a.add_patch(Rectangle((-y1, z0), y1 - y0, z1 - z0, fc=ORANGE, ec="#a55a00", lw=0.3, alpha=0.5, zorder=1.5))
         for k, (y0, y1, z0, z1) in M.FENETRES.items():
             a.add_patch(Rectangle((-y1, z0), y1 - y0, z1 - z0, fc=BLEU, ec="#3b8aa3", lw=0.6, zorder=1.6))
     a.plot([min(0, -920), 1000], [0, 0], color="k", lw=0.8)                         # plancher fini Z=0
@@ -97,7 +119,7 @@ def draw_vue(pg, a, vue, pieces=None, ossature=False):
 
 def draw_dessus(pg, a):
     P = M.MEZZANINE
-    a.add_patch(Polygon([(x, -y) for x, y in P["plancher_poly"]], fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=1))
+    a.add_patch(Polygon([(x, -y) for x, y in P["plancher_poly"]], fc="none", ec="#777", lw=0.5, hatch="\\\\", zorder=5))
     items = sorted(M.PIECES.items(), key=lambda kv: kv[1].box[5])
     for i, (k, p) in enumerate(items):
         x0, x1, y0, y1, z0, z1 = p.box; fc, hatch = style(p.grp)
@@ -145,14 +167,14 @@ def ticks(a, xt, yt, xl="", yl="", xfmt=None, yfmt=None):
 def _note(self, kind, text):
     """encadré de bas de page (zone 0,05 → 0,10) : barre latérale de couleur, jamais pour de simples étiquettes"""
     f = self.fig; col = NOTE_COL.get(kind, "#8a8a8a")
-    f.patches.append(Rectangle((0.04, 0.045), 0.92, 0.055, transform=f.transFigure, fc="#fafafa", ec="#cfcfcf", lw=0.4))
-    f.patches.append(Rectangle((0.04, 0.045), 0.006, 0.055, transform=f.transFigure, fc=col, ec="none"))
-    t1 = f.text(0.052, 0.088, kind, fontsize=7, weight="bold", color=col, va="center")
-    t2 = f.text(0.052, 0.063, text, fontsize=7, va="center", wrap=True)
+    f.patches.append(Rectangle((0.04, 0.036), 0.92, 0.047, transform=f.transFigure, fc="#fafafa", ec="#cfcfcf", lw=0.4))
+    f.patches.append(Rectangle((0.04, 0.036), 0.006, 0.047, transform=f.transFigure, fc=col, ec="none"))
+    t1 = f.text(0.052, 0.071, kind, fontsize=7, weight="bold", color=col, va="center")
+    t2 = f.text(0.052, 0.049, text, fontsize=7, va="center", wrap=True)
     self.texts += [t1, t2]
 Page.note = _note
 
-def _ast(self, ref, tag_pos=(0.955, 0.905)):
+def _ast(self, ref, tag_pos=(0.965, 0.919)):
     """pose, UNE seule fois dans tout le PDF, les astérisques *Vn ancrés sur le chapitre ref"""
     codes = [v for v, r in M.ANCRES.items() if r == ref]
     codes.sort(key=lambda s: int(s[1:]))
@@ -195,6 +217,11 @@ def draw_cut(pg, a, axis, val, mode, label=True):
         else:
             a.add_patch(Rectangle((h0, v0), h1 - h0, v1 - v0, fc="#f4f4f4", ec="#aaa", lw=0.25, zorder=1))
     return cut
+
+def mezz_cut(x):
+    """mezzanine dans une coupe à X donné, repère h = -Y : plancher et S1 (le nez est oblique)"""
+    P = M.MEZZANINE; n = M.pi(x, 0)
+    return [(-n, -min(y for _, y in P["plancher_poly"]), *P["plancher_z"]), (-n, -(n - 80), *P["S1_z"])]
 
 import textwrap, math
 def auto_label(pg, a, text, target, unit=None, fs=6.5, offs=None, bg=True):

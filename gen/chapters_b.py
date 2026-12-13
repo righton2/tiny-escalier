@@ -5,9 +5,14 @@ from lib import M, Page, Rectangle, Polygon, plt, auto_label, dim, ticks, CTX, t
 from reg import chap
 from chapters_a import ossature_est, KEYS_ESC, FMT_Y
 
+JOUE = ("J7", "J8", "J9")                     # une seule pièce : J8/J9 ne sont que des boîtes de contrôle
+def joue_emprise():
+    bx = [M.PIECES[k].box for k in JOUE]
+    return (max(b[5] for b in bx) - min(b[4] for b in bx), max(b[3] for b in bx) - min(b[2] for b in bx), bx[0][1] - bx[0][0])
 REELLES = {"TQ1": (393, 45, 27), "PL1": (250, 40, 3), "PL2": (250, 40, 3)}      # dimensions réelles des pièces obliques étroites
 def dims3(k):
     if k in REELLES: return list(REELLES[k])
+    if k == "J7": return list(joue_emprise())
     b = M.PIECES[k].box; return sorted((b[1] - b[0], b[3] - b[2], b[5] - b[4]), reverse=True)
 
 # ------------------------------------------------------------------ chapitre 3 (suite)
@@ -31,14 +36,14 @@ def coupe_page(ref, titre, n, specs):
 @chap("3.3", "Coupes A-A, B-B, C-C, D-D")
 def c33(n):
     sudx = (-100, 1400); zt = list(range(0, 2800, 500))
-    mzS = [(0, 1400, *M.MEZZANINE["plancher_z"])]
+    mzS = [(0, 1400, *M.MEZZANINE["plancher_z"]), (0, 1400, *M.MEZZANINE["S1_z"])]
     p1 = coupe_page("3.3", "Coupes A-A (Y 200) et B-B (Y 700) — vue SUD, on regarde vers le nord", n, [
         ("Coupe A-A à Y 200 : volée 2 et frigo", 1, 200, "Y", sudx, (-100, 2300), list(range(0, 1400, 250)), zt, "X (mm)", "Z (mm)", None, mzS),
         ("Coupe B-B à Y 700 : volée 1 et penderie", 1, 700, "Y", sudx, (-100, 2300), list(range(0, 1400, 250)), zt, "X (mm)", "Z (mm)", None, mzS)])
     p1.triad(p1.fig.axes[0], (1200, 300), [(1, 0, "X"), (0, 1, "Z")], 200)
     p2 = coupe_page("3.3", "Coupes C-C (X 405, vue EST) et D-D (Y −600, vue NORD)", n + 1, [
-        ("Coupe C-C à X 405 : nez, platines, tiroirs", 0, 405, "X", (-1000, 950), (-100, 2300), list(range(-1000, 951, 250)), zt, "Y (mm)", "Z (mm)", lambda v: f"{-v:g}", [(-310, 920, *M.MEZZANINE["plancher_z"])]),
-        ("Coupe D-D à Y −600 : mur, cavité, plan, Fen-C", 1, -600, "YN", (-1400, 150), (-100, 2300), list(range(-1250, 101, 250)), zt, "−X (mm) : mur à droite", "Z (mm)", lambda v: f"{-v:g}", [(-1400, 0, *M.MEZZANINE["plancher_z"])])])
+        ("Coupe C-C à X 405 : nez, platines, tiroirs", 0, 405, "X", (-1000, 950), (-100, 2300), list(range(-1000, 951, 250)), zt, "Y (mm)", "Z (mm)", lambda v: f"{-v:g}", lib.mezz_cut(405)),
+        ("Coupe D-D à Y −600 : mur, cavité, plan, Fen-C", 1, -600, "YN", (-1400, 150), (-100, 2300), list(range(-1250, 101, 250)), zt, "−X (mm) : mur à droite", "Z (mm)", lambda v: f"{-v:g}", [(-1400, 0, *M.MEZZANINE["plancher_z"]), (-1400, 0, *M.MEZZANINE["S1_z"])])])
     b = p2.fig.axes[1]
     for k, (d, y0, y1, z0, z1, sec, role) in M.OSSATURE.items():
         if y0 <= -600 <= y1: b.add_patch(Rectangle((0, z0), 45, z1 - z0, fc=lib.ORANGE, ec="#a55a00", lw=0.4, alpha=0.6, zorder=2))
@@ -71,6 +76,8 @@ def small_cut(pg, rect, axis, val, mode, xlim, ylim, xt, yt, xl, yl, xf, title, 
     a = pg.fig.add_axes(rect); a.set_aspect("equal", adjustable="box")
     cut = lib.draw_cut(pg, a, axis, val, mode); a.set_xlim(*xlim); a.set_ylim(*ylim); ticks(a, xt, yt, xl, yl, xfmt=xf)
     pg.text(a, 0.5, 1.02, title, transform=a.transAxes, ha="center", fontsize=7.5, weight="bold")
+    if axis == 0:
+        for h0, h1, z0, z1 in lib.mezz_cut(val): a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=2.8))
     for k in ids:
         if k in cut:
             b = M.PIECES[k].box; c = ((b[0] + b[1]) / 2, (b[4] + b[5]) / 2) if mode == "Y" else (-(b[2] + b[3]) / 2, (b[4] + b[5]) / 2)
@@ -90,7 +97,7 @@ def c41(n):
 @chap("4.2", "Niches et étagères")
 def c42(n):
     pg = Page("Niches N1 à N4 (vue SUD) et étagères", "4.2", n)
-    a = pg.fig.add_axes((0.04, 0.50, 0.92, 0.40)); a.set_aspect("equal", adjustable="box")
+    a = pg.fig.add_axes((0.04, 0.41, 0.92, 0.49)); a.set_aspect("equal", adjustable="box")
     lib.draw_vue(pg, a, "SUD", pieces=set(M.PIECES) - set(M.ENVIRONNEMENT) - set(M.PLAN_DE_TRAVAIL)); a.set_xlim(380, 1320); a.set_ylim(-60, 960)
     ticks(a, list(range(400, 1301, 100)), list(range(0, 951, 250)), "X (mm)", "Z (mm)")
     for nm, x, z, *_ in M.NICHES:
@@ -98,7 +105,7 @@ def c42(n):
         a.add_patch(Rectangle((x0, z0), x1 - x0, z1 - z0, fc="none", ec="#7e57a8", lw=1.0, ls="--", zorder=7))
         pg.text(a, (x0 + x1) / 2, (z0 + z1) / 2, nm, fontsize=8, ha="center", va="center", weight="bold")
     rows = [[nm, x, z, bas, haut, g, d, ci] for nm, x, z, bas, haut, g, d, ci in M.NICHES]
-    t = pg.fig.add_axes((0.04, 0.13, 0.92, 0.32)); t.set_xlim(0, 1); t.set_ylim(0, 1); t.axis("off")
+    t = pg.fig.add_axes((0.04, 0.13, 0.92, 0.22)); t.set_xlim(0, 1); t.set_ylim(0, 1); t.axis("off")
     cols = ["Niche", "X", "Z intérieur", "Bas", "Haut", "Gauche", "Droite", "Cloison"]; xs = [0, .08, .22, .36, .50, .64, .78, .90]
     t.add_patch(Rectangle((0, .82), 1, .12, fc="#222", ec="none"))
     for x, c in zip(xs, cols): pg.text(t, x + .005, .88, c, color="white", fontsize=7, va="center", weight="bold")
@@ -121,8 +128,9 @@ def c43(n):
         poly = iso.piece_poly(k)
         dark = k in sap
         a.add_patch(Polygon([(x, -y) for x, y in poly], fc="#555" if dark else "#eeeeee", ec="#222" if dark else "#aaa", lw=0.4, alpha=1.0 if dark else 0.55, zorder=3 if dark else 1))
-    a.add_patch(Rectangle((-45, -950), 45, 1150, fc=lib.ORANGE, ec="#a55a00", lw=0.4, alpha=0.45, zorder=1))
-    a.set_xlim(-120, 1500); a.set_ylim(-950, 200); ticks(a, list(range(0, 1500, 250)), list(range(-950, 201, 250)), "X (mm)", "Y (mm)", yfmt=FMT_Y)
+    a.add_patch(Rectangle((-45, -950), 45, 1900, fc=lib.ORANGE, ec="#a55a00", lw=0.4, alpha=0.45, zorder=1))
+    a.plot([x for x, y in M.MEZZANINE["plancher_poly"] + M.MEZZANINE["plancher_poly"][:1]], [-y for x, y in M.MEZZANINE["plancher_poly"] + M.MEZZANINE["plancher_poly"][:1]], color="#555", lw=0.6, ls=":")
+    a.set_xlim(-120, 1500); a.set_ylim(-950, 950); ticks(a, list(range(0, 1500, 250)), list(range(-750, 751, 250)), "X (mm)", "Y (mm)", yfmt=FMT_Y)
     pg.triad(a, (1300, 120), [(1, 0, "X"), (0, 1, "−Y")], 120)
     for k in ("L1", "L2", "L3", "L4", "L5", "LM", "Tm6", "FM1", "FM2", "FM3", "TQ1", "Tv1", "Tv2", "Tv3", "L7", "Tv4", "Tv6"):
         b = M.PIECES[k].box; d = dims3(k)
@@ -142,6 +150,10 @@ def c44(n):
 def c45(n):
     rows = []
     for k, p in M.PIECES.items():
+        if k in ("J8", "J9"): continue
+        if k == "J7":
+            bx = [M.PIECES[j].box for j in JOUE]; d = dims3(k)
+            rows.append([k, "Joue unique en gradins C7-C8", p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}", f"{bx[0][0]:g}–{bx[0][1]:g}", f"{min(b[2] for b in bx):.0f}–{max(b[3] for b in bx):.0f}", f"{min(b[4] for b in bx):g}–{max(b[5] for b in bx):g}"]); continue
         d = dims3(k); rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}", f"{p.box[0]:g}–{p.box[1]:g}", f"{p.box[2]:.0f}–{p.box[3]:.0f}", f"{p.box[4]:g}–{p.box[5]:g}"])
     for k, mat, desc, (a_, b_, c_) in M.tiroirs():
         rows.append([k, desc + " (indicatif)", mat, f"{a_:g} × {b_:g} × {c_:g}", "—", "—", "—"])
@@ -156,7 +168,8 @@ def c46(n):
     pg.text(a, 0.5, 1.01, "vue de dessus", transform=a.transAxes, ha="center", fontsize=7.5, weight="bold")
     for k in ("PT", "PTa", "L7", "Tv4", "Tv6", "FRIGO", "Ta14", "J8"):
         if k in M.PIECES:
-            b = M.PIECES[k].box; auto_label(pg, a, k, ((b[0] + b[1]) / 2, -(b[2] + b[3]) / 2), unit=40, fs=6)
+            p = lib.visible("DESSUS", k)
+            if p: auto_label(pg, a, k, p, unit=40, fs=6)
     pg.triad(a, (650, -300), [(1, 0, "X"), (0, 1, "−Y")], 80)
     b = pg.fig.add_axes((0.44, 0.13, 0.52, 0.77)); b.set_aspect("equal", adjustable="box")
     lib.draw_vue(pg, b, "EST", pieces=set(M.PIECES) - {"CT1", "CT2", "CT3"}); b.set_xlim(-400, 1050); b.set_ylim(-60, 1500)
@@ -195,7 +208,7 @@ def panel_pieces():
     out = collections.defaultdict(list)
     for k, p in M.PIECES.items():
         if not (p.mat.startswith("CP") or p.mat in ("P9", "P6")): continue
-        if k == "PTa": continue
+        if k in ("PTa", "J8", "J9"): continue
         if k in M.OBLIQUES:
             xs = [x for x, y in iso.piece_poly(k)]; ys = [y for x, y in iso.piece_poly(k)]
             d = sorted((max(xs) - min(xs), max(ys) - min(ys), p.box[5] - p.box[4]), reverse=True)
@@ -204,7 +217,7 @@ def panel_pieces():
         else: d = dims3(k)
         out[p.mat].append((k if k != "PT" else "PT+PTa", d[0], d[1]))
     for k, mat, desc, (a, b, c) in M.tiroirs():
-        out[mat].append((k, max(a, b), min(a, b)))
+        out["CP 12" if mat == "CP 12 (hyp.)" else mat].append((k, max(a, b), min(a, b)))
     return out
 
 def shelf(pieces, fmt):
@@ -279,9 +292,22 @@ def c52(n):
             a.set_xlim(-50, fmt[0] + 50); a.set_ylim(fmt[1] + 60, -80); a.set_aspect("equal", adjustable="box"); a.axis("off")
             a.add_patch(Rectangle((0, 0), fmt[0], fmt[1], fc="white", ec="#222", lw=0.8))
             for k, x, y, L, W in pn["items"]:
-                a.add_patch(Rectangle((x, y), L, W, fc="#e6e6e6", ec="#333", lw=0.5, hatch="//" if "(hyp" in mat else None))
+                hyp = "(hyp" in mat or (k[:1] == "T" and "-" in k)
+                if k == "J7":                              # contour réel en gradins dans son emprise
+                    bx = [M.PIECES[j].box for j in JOUE]; z0 = min(b[4] for b in bx); y0 = min(b[2] for b in bx)
+                    a.add_patch(Rectangle((x, y), L, W, fc="none", ec="#999", lw=0.4, ls=":"))
+                    Z = sorted({b[i] for b in bx for i in (4, 5)}); haut, bas = [], []
+                    for za, zb in zip(Z, Z[1:]):
+                        act = [b for b in bx if b[4] <= za and b[5] >= zb]
+                        lo, hi = min(b[2] for b in act) - y0, max(b[3] for b in act) - y0
+                        bas += [(x + za - z0, y + lo), (x + zb - z0, y + lo)]; haut += [(x + za - z0, y + hi), (x + zb - z0, y + hi)]
+                    a.add_patch(Polygon(bas + haut[::-1], fc="#e6e6e6", ec="#333", lw=0.7))
+                    pg.text(a, x + L * 0.72, y + W * 0.3, f"J7 en gradins (emprise {L:g}×{W:g})", fontsize=5.6, ha="center", va="center")
+                    continue
+                a.add_patch(Rectangle((x, y), L, W, fc="#e6e6e6", ec="#333", lw=0.5, hatch="//" if hyp else None))
                 if L > 160 and W > 70: pg.text(a, x + L / 2, y + W / 2, f"{k}\n{L:g}×{W:g}", fontsize=5.6, ha="center", va="center")
-            pg.text(a, 0, -50, f"{mat} — {fmt[0]} × {fmt[1]} — panneau {idx}/{tot}", fontsize=7.5, weight="bold", va="center")
+            petites = [f"{k} {L:g}×{W:g}" for k, x, y, L, W in pn["items"] if not (L > 160 and W > 70) and k != "J7"]
+            pg.text(a, 0, -50, f"{mat} — {fmt[0]} × {fmt[1]} — panneau {idx}/{tot}" + (f"   (bandes étroites : {' ; '.join(petites)})" if petites else ""), fontsize=7.5, weight="bold", va="center")
         pages.append(pg)
     return pages
 
@@ -334,9 +360,9 @@ def c7(n):
     rows = []
     for v in V:
         ref = M.ANCRES.get(v["code"]); pgn = CTX["pages"].get(ref, "?")
-        rows.append([v["code"], v["titre"], _short(v["probleme"]), _short(v["solution"] or "voir texte intégral (model/vigilances.json)"), v["statut"], f"p. {pgn}"])
-    return table_pages("7", "Points de vigilance", n, ["Réf.", "Sujet", "Problème", "Solution provisoire", "Statut", "Astérisque"], rows, [.05, .15, .33, .30, .08, .09], fs=5.8,
-                       note=("À VALIDER", "Chaque astérisque *Vn est posée une seule fois dans le dossier ; texte intégral dans model/vigilances.json."))
+        rows.append([v["code"], v["titre"], v["texte"].replace("**", ""), v["statut"], f"p. {pgn}"])
+    return table_pages("7", "Points de vigilance", n, ["Réf.", "Sujet", "Texte intégral", "Statut", "Astérisque"], rows, [.05, .14, .64, .09, .08], fs=6.6,
+                       note=("À VALIDER", "Chaque astérisque *Vn est posée une seule fois dans le dossier."))
 
 @chap("A", "Annexes A (notes de modification) et B (contrôles)")
 def cA(n):

@@ -94,9 +94,11 @@ def persp(ref, cam, titre, n):
     pg = Page(titre, ref, n); a = pg.ax()
     iso.draw_iso(pg, a, cam, keys=KEYS_ESC, ossature=True, fenetres=True)
     iso.triad_iso(pg, a, cam, (a.get_xlim()[0] + 250, a.get_ylim()[0] + 300), 280)
-    pg.text(a, 0.5, 0.995, f"perspective {cam} (observateur au {'sud-est' if cam == 'SE' else 'nord-est'}) ; mur gauche en transparence", transform=a.transAxes, ha="center", fontsize=7)
+    pg.text(a, 0.5, 0.995, f"perspective {cam} (observateur au {'sud-est' if cam == 'SE' else 'nord-est'}) ; mur gauche et mezzanine en transparence", transform=a.transAxes, ha="center", fontsize=7)
     iso.label_ids(pg, a, cam, ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "PT", "FRIGO", "CL2", "T1", "L7", "PL1", "J7"])
-    pg.text(a, 0.99, 0.02, "Fen-C", transform=a.transAxes, fontsize=7, ha="right", color="#3b8aa3"); return [pg]
+    for k, (y0, y1, z0, z1) in M.FENETRES.items():
+        auto_label(pg, a, k, iso.proj(cam, -1, (y0 + y1) / 2, z1 - 60), fs=6.5)
+    return [pg]
 @chap("1.2", "Perspective SE")
 def c12(n): return persp("1.2", "SE", "Perspective SE", n)
 @chap("1.3", "Perspective NE")
@@ -106,26 +108,26 @@ def vue_page(ref, vue, titre, n, ossature=False, chain=True):
     pg = Page(titre, ref, n); a = pg.ax()
     lib.draw_vue(pg, a, vue, ossature=ossature)
     if vue == "SUD":
-        a.set_xlim(-150, 2400); a.set_ylim(-250, 2850)
-        ticks(a, list(range(0, 2400, 250)), list(range(0, 2850, 250)), "X (mm)", "Z (mm)")
+        a.set_xlim(-150, 2400); a.set_ylim(-250, 2200)
+        ticks(a, list(range(0, 2400, 250)), list(range(0, 2001, 250)), "X (mm)", "Z (mm)")
         xs = [0, 450, 650, 850, 1050, 1250]
         for x0, x1 in zip(xs, xs[1:]): dim(pg, a, (x0, 0), (x1, 0), -110, f"{x1 - x0:g}")
         pg.triad(a, (1500, 300), [(1, 0, "X"), (0, 1, "Z")], 250)
     elif vue == "NORD":
-        a.set_xlim(-2400, 150); a.set_ylim(-250, 2850)
-        ticks(a, list(range(-2250, 1, 250)), list(range(0, 2850, 250)), "−X (mm) : mur à droite", "Z (mm)", xfmt=lambda v: f"{-v:g}")
+        a.set_xlim(-2400, 150); a.set_ylim(-250, 2200)
+        ticks(a, list(range(-2250, 1, 250)), list(range(0, 2001, 250)), "−X (mm) : mur à droite", "Z (mm)", xfmt=lambda v: f"{-v:g}")
         dim(pg, a, (-1250, 0), (0, 0), -110, "1250")
         pg.triad(a, (-1900, 300), [(-1, 0, "−X"), (0, 1, "Z")], 250)
     else:
-        a.set_xlim(-1100, 1100); a.set_ylim(-250, 2850)
-        ticks(a, list(range(-1000, 1001, 250)), list(range(0, 2850, 250)), "Y (mm) : salon à gauche, mezzanine à droite", "Z (mm)", xfmt=lambda v: f"{-v:g}")
+        a.set_xlim(-1100, 1100); a.set_ylim(-250, 2200)
+        ticks(a, list(range(-1000, 1001, 250)), list(range(0, 2001, 250)), "Y (mm) : salon à gauche, mezzanine à droite", "Z (mm)", xfmt=lambda v: f"{-v:g}")
         ys = [850, 562.5, 375, 187.5, 0]
         for y0, y1 in zip(ys, ys[1:]): dim(pg, a, (-y0, 0), (-y1, 0), -110, f"{y0 - y1:g}")
         pg.triad(a, (700, 300), [(-1, 0, "−Y"), (0, 1, "Z")], 250)
     if vue in ("SUD", "NORD"):
         dim(pg, a, (1330 if vue == "SUD" else -1330, 0), (1330 if vue == "SUD" else -1330, 1800), 60, "1800", horiz=False)
         dim(pg, a, (1330 if vue == "SUD" else -1330, 1800), (1330 if vue == "SUD" else -1330, 2030), 60, "230", horiz=False)
-    pg.text(a, 0.5, 1.0, lib.VUES[vue]["title"], transform=a.transAxes, ha="center", fontsize=8)
+    pg.text(a, 0.5, 1.012, lib.VUES[vue]["title"], transform=a.transAxes, ha="center", fontsize=8)
     return pg
 
 @chap("1.4", "Vue SUD")
@@ -137,15 +139,20 @@ def c14(n):
     return [pg]
 @chap("1.5", "Vue EST")
 def c15(n):
-    pg = vue_page("1.5", "EST", "Vue EST — depuis l'entrée", n); a = pg.fig.axes[0]
+    pg = vue_page("1.5", "EST", "Vue EST — depuis l'entrée", n, ossature=True); a = pg.fig.axes[0]
+    nez = M.pi(450, 0); bout = max(y for _, y in M.MEZZANINE["S1_poly"])
+    pg.note("CONSEIL", f"Nez oblique : la mezzanine vue de l'est dépasse jusqu'à Y {bout:g} (loin du mur) ; au droit de l'escalier elle s'arrête à Y {nez:.0f} au plus.")
+    for k, (y0, y1, z0, z1) in M.FENETRES.items(): pg.text(a, -(y0 + y1) / 2, z1 - 100, k, fontsize=7, ha="center", color="#1f5a70", zorder=9)
     for k in ("M8", "M5", "M2", "PT", "FRIGO", "CL2", "J7", "T1"):
-        b = M.PIECES[k].box; auto_label(pg, a, k, (-(b[2] + b[3]) / 2, (b[4] + b[5]) / 2), unit=70)
+        p = lib.visible("EST", k)
+        if p: auto_label(pg, a, k, p, unit=70)
     return [pg]
 @chap("1.6", "Vue NORD")
 def c16(n):
     pg = vue_page("1.6", "NORD", "Vue NORD — depuis la cuisine, mur à droite", n); a = pg.fig.axes[0]
     for k in ("M8", "E5", "E3", "M5", "CL2", "PT"):
-        b = M.PIECES[k].box; auto_label(pg, a, k, (-(b[0] + b[1]) / 2, (b[4] + b[5]) / 2), unit=70)
+        p = lib.visible("NORD", k)
+        if p: auto_label(pg, a, k, p, unit=70)
     return [pg]
 
 def dessus_page(ref, titre, n, xl=(-120, 2400), yl=(-1100, 1000), keys=None, alpha_panels=False):
@@ -160,9 +167,10 @@ def c17(n):
     for x0, x1 in zip(xs, xs[1:]): dim(pg, a, (x0, -880), (x1, -880), -30, f"{x1 - x0:g}")
     dim(pg, a, (1330, -850), (1330, -300), 0, "550", horiz=False)
     pg.triad(a, (1700, -300), [(1, 0, "X"), (0, 1, "−Y")], 250)
-    for k in ("M1", "M4", "M5", "M8", "PT", "FRIGO", "CL2", "TQ1"):
-        b = M.PIECES[k].box; auto_label(pg, a, k, ((b[0] + b[1]) / 2, -(b[2] + b[3]) / 2), unit=90)
-    pg.text(a, 0.5, 1.0, "vue de dessus (depuis le plafond) ; la mezzanine est hachurée", transform=a.transAxes, ha="center", fontsize=7)
+    for k in ("M1", "M4", "M5", "M8", "PT", "FRIGO", "CL2"):
+        p = lib.visible("DESSUS", k)
+        if p: auto_label(pg, a, k, p, unit=90)
+    pg.text(a, 0.5, 1.0, "vue de dessus (depuis le plafond) ; mezzanine hachurée en transparence : elle est au-dessus de tout", transform=a.transAxes, ha="center", fontsize=7)
     return [pg]
 
 # ------------------------------------------------------------------ chapitre 2
@@ -180,7 +188,7 @@ def c21(n):
     for k in ("LB", "V1", "V2", "V3", "TR1", "TR2", "TR3", "TR4", "TR5", "R1", "MC1", "MC2", "TR6", "TR7", "TR8"):
         d, y0, y1, z0, z1, sec, role = M.OSSATURE[k]
         auto_label(pg, a, k, (-(y0 + y1) / 2, (z0 + z1) / 2), unit=65, fs=6.5)
-    for h0, h1, z0, z1 in lib.mezzanine_rect("EST"): a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=1))
+    for h0, h1, z0, z1 in lib.mezzanine_rect("EST"): a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=1.7))
     a.plot([-1100, 1100], [0, 0], color="k", lw=0.8); a.plot([-1100, 1100], [M.PLAFOND_Z] * 2, color="k", lw=0.8)
     ticks(a, list(range(-1000, 1001, 250)), list(range(0, 2850, 250)), "Y (mm) : salon à gauche", "Z (mm)", xfmt=lambda v: f"{-v:g}")
     pg.triad(a, (800, 300), [(-1, 0, "−Y"), (0, 1, "Z")], 250); pg.ast("2.1")
