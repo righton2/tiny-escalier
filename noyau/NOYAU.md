@@ -18,7 +18,7 @@
    - **d** PDF final : seulement si Henri écrit « feu vert ».
    Sans action précise : proposer a, b, c ou d et attendre.
 3. Règles du chat : le dépôt est la seule source des cotes ; modifications par remplacement ciblé, jamais réécriture complète ; après chaque modification du modèle : check.py, commit et push sur main ; valider avant de générer ; archives non utilisées sauf demande ; scripts et rendus ne persistent pas d'un chat à l'autre.
-4. En fin de chat, si l'état a changé : régénérer la table des vigilances (`python3 tools/noyau_vig.py`), mettre à jour NOYAU.md (§3 état), le pousser, et le renvoyer à Henri en fichier à recoller dans le projet.
+4. **Quand Henri dit « pousse » / « ok pousse »** (sans nommer de fichiers) : (a) lister les fichiers modifiés dans le clone (`git status`) ; (b) lancer `python3 tools/check.py` — s'il échoue, ne pas pousser et dire pourquoi ; (c) si une décision a été validée ou le modèle modifié, mettre à jour NOYAU.md (§3 état, décisions en attente), régénérer la table des vigilances (`python3 tools/noyau_vig.py`) ; (d) `git pull`, un seul commit avec un message clair, push sur main (git ou connecteur) ; (e) vérifier le commit sur main et répondre en 3 lignes : fichiers poussés, résultat des contrôles, message du commit. Ne rien pousser qui n'ait été demandé ou validé par Henri dans ce chat ; une décision seulement discutée mais non écrite dans model.py doit être signalée, pas devinée.
 
 ## 0. Règles de travail (par priorité)
 1. **Henri** : France (Orléans), bricoleur, construit seul sa tiny house sur remorque. **Français, précis, technique, sans bavardage. Économiser les ressources** (pas d'outil inutile, pas de redite). **Poids minimal** à chaque décision.
