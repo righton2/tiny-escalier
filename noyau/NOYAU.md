@@ -1,7 +1,7 @@
 # NOYAU — Escalier Tiny (plan A850) — état v14 (13/12/2026)
 *Lu au début de chaque chat (dépôt GitHub righton2/tiny-escalier). ≈ 8 000 jetons. Les COTES ne sont PAS ici : elles sont dans `model/model.py` (seule référence ; une décision n'existe que si elle est dans ce fichier). Archives (historique, anciens dossiers) : seulement si Henri les joint.*
 
-**Vocabulaire et versions :** PDF = « Escalier Tiny - étude complète vN.pdf », N = `VERSION` de `model/model.py`. L'historique est dans Git (commits) ; **un jalon validé = une étiquette Git `vN`** (et `VERSION` incrémentée) : décisions validées en bloc ou PDF final accordé par Henri. Message de commit : « vN : résumé ». Fichiers : lettres, chiffres, espaces, `. _ -`.
+**Vocabulaire et versions :** PDF = « Escalier Tiny - étude complète vN.pdf », N = `VERSION` de `model/model.py`. L'historique est dans Git (commits) ; **un jalon validé = une étiquette Git `vN`** (et `VERSION` incrémentée) : décisions validées en bloc ou PDF final accordé par Henri. Message de commit : « vN : résumé ». Si l'étiquette ne peut pas être poussée (certains chats refusent les tags), ne pas insister : le dire à Henri ; le commit « vN : … » et `VERSION` font foi, et Henri peut créer l'étiquette sur GitHub (Releases > Draft a new release > tag vN sur main). Fichiers : lettres, chiffres, espaces, `. _ -`.
 
 ## PROCÉDURE « Applique le noyau » (déclencheur : Henri écrit « Applique le noyau » suivi d'une prochaine action)
 1. **Accès au dépôt righton2/tiny-escalier (public en lecture ; écriture selon le type de chat) :**
