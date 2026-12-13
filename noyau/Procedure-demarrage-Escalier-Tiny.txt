@@ -1,0 +1,94 @@
+PROCÉDURE — NOUVEAU CHAT « ESCALIER TINY » (plan A850)
+Dépôt : https://github.com/righton2/tiny-escalier (branche main)
+Version : DP v14 — 13/12/2026
+
+====================================================================
+1. AVANT DE COMMENCER (à vérifier une seule fois)
+====================================================================
+[ ] Le dépôt righton2/tiny-escalier est PUBLIC (permet le clone sans identifiants).
+[ ] Le connecteur GitHub est connecté à ton compte (paramètres > connecteurs).
+[ ] L'application GitHub de Claude est installée sur le dépôt, avec écriture sur le contenu
+    (GitHub > Settings > Applications > Installed GitHub Apps).
+[ ] Les archives (DP v14 intégral, historique, anciens DP) sont sur ton PC : ne les joins JAMAIS
+    par défaut (≈ 50 000 jetons).
+
+====================================================================
+2. MESSAGE À COLLER DANS UN NOUVEAU CHAT
+====================================================================
+Applique le noyau : lis noyau/NOYAU.md dans le dépôt GitHub public righton2/tiny-escalier
+(clone https://github.com/righton2/tiny-escalier, puis git pull) et suis sa procédure de
+démarrage et d'accès GitHub.
+Prochaine action : [UNE seule demande précise, voir §4]. Quand les contrôles passent, pousse
+sur main et confirme-moi le commit.
+
+Le chat : clone et met à jour le dépôt, lance tools/check.py et gen/build.py --status, te fait un état
+en 5 lignes, traite la demande, pousse (git si possible, sinon le connecteur GitHub) et vérifie
+que le commit est bien sur main.
+
+====================================================================
+3. SI LE PUSH ÉCHOUE
+====================================================================
+- Le chat te donne l'erreur exacte et livre les fichiers modifiés en zip.
+- Joins ce zip dans un chat qui sait pousser, avec : « Applique ces fichiers au dépôt, lance
+  check.py, pousse sur main ».
+- Un seul chat modifie le dépôt à la fois (sinon : commits qui se croisent).
+- Un chat sans connecteur GitHub ne peut pas pousser : ajoute le connecteur ou passe par le zip.
+
+====================================================================
+4. ÉCONOMISER UN MAXIMUM DE JETONS
+====================================================================
+A. Ce que tu envoies
+ 1. Ne colle JAMAIS le DP intégral (≈ 50 000 jetons) : le noyau (≈ 6 000) + model.py (≈ 5 000) suffisent.
+ 2. Ne joins pas les archives, les anciens DP ni d'anciens PDF, sauf pour retrouver POURQUOI une
+    décision a été prise.
+ 3. Pas de capture d'écran si un texte suffit : cite le fichier ou le chapitre (ex. « chapters_b.py,
+    4.5 », « vue SUD ») et décris le défaut en une phrase.
+ 4. Une capture est utile seulement pour un défaut visuel précis : recadre-la sur la zone concernée.
+
+B. Comment tu demandes
+ 5. UNE action par chat ou par message, avec le fichier visé et le résultat attendu.
+    Exemple : « Vue SUD (chapitre 1.4) : agrandir et ajouter les cotes X de M1 à M8. »
+ 6. Regroupe tes décisions en un seul message (Tv4, KC1–KC7, V22–V25…) au lieu d'en envoyer une par une.
+ 7. Demande des REMPLACEMENTS ciblés (« remplace X par Y dans model.py »), jamais la réécriture
+    d'un fichier ou du dossier.
+ 8. « Réponds juste à ce point » : le chat traite ce seul point, sans élargir ni reformuler.
+ 9. Ne demande pas de récapitulatif de ce qui vient d'être fait : le commit et son message suffisent.
+10. Une décision n'existe que si elle est dans model/model.py : fais-la y écrire, puis pousser.
+
+C. Génération et relecture
+11. Aucun PDF complet pendant les retouches : demande seulement les chapitres touchés
+    (gen/build.py --only 1.4,4.5 -o test.pdf).
+12. Relecture visuelle par planches de 4 pages, en basse résolution, au lieu d'une page à la fois.
+13. PDF final UNIQUEMENT sur ton feu vert explicite (« feu vert »).
+14. Le contrôle automatique (check.py, chevauchements, astérisques) tourne avant toute relecture :
+    ne relis pas un rendu qui ne passe pas les contrôles.
+
+D. Gestion des chats
+15. Plus un chat est long, plus CHAQUE message coûte (tout l'historique est relu). Ouvre un nouveau
+    chat dès qu'une tâche est terminée ou qu'un chat devient long.
+16. Les scripts et rendus de test ne survivent pas à un chat : tout ce qui compte est dans le dépôt
+    (c'est la seule source des cotes).
+17. En fin de chat, demande : « Mets à jour le noyau (état) et pousse-le » seulement si une décision
+    a été validée ou si le modèle a changé.
+18. Pour les petites retouches (texte, un chiffre), baisse le niveau de réflexion du modèle si ton
+    interface le propose (sélecteur à côté du modèle) : « Élevé » est utile pour les calculs
+    de conception, pas pour une retouche de libellé.
+
+E. Règles déjà dans le noyau (rappel)
+19. Valider AVANT de générer. Pas de prix ni de liens non vérifiés. Poids minimal à chaque décision.
+20. Le noyau ne doit pas dépasser ≈ 8 000 jetons (tools/check.py le vérifie : ≤ 32 000 caractères).
+
+====================================================================
+5. MODÈLES DE DEMANDE (prochaine action)
+====================================================================
+a) Décisions en attente :
+   « Voici mes décisions : Tv4 = …, convention 84 = …, KC1 = …, … Écris-les dans model/model.py et
+     le noyau, lance check.py, pousse. »
+b) Meuble cuisine / AP1 / Tv5 :
+   « À partir de mes réponses KC1–KC7 ci-dessous, géométrise le meuble cuisine, AP1 et Tv5 dans model.py,
+     lance check.py (0 collision), pousse. »
+c) Retouche de mise en page :
+   « Rends en test les chapitres 1.4 et 1.5. Défauts : [liste courte]. Montre-moi une planche de
+     4 pages. Corrige, relance les contrôles, pousse. »
+d) PDF final :
+   « Feu vert : génère Escalier Tiny - étude complète v14.pdf et envoie-le-moi. »
