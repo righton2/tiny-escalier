@@ -1,0 +1,24 @@
+# tiny-escalier — pack de travail « Escalier Tiny » (plan A850)
+
+Objectif : réduire la consommation de jetons du dossier de passation (≈ 50 000 → ≈ 8 000 noyau + ≈ 5 000 modèle).
+
+| Dossier | Contenu | Chargé à chaque chat ? |
+|---|---|---|
+| `noyau/NOYAU.md` | règles, conventions, décisions, état, pièges, table V1–V26 (à coller dans le projet claude.ai) | oui |
+| `model/model.py` | **source unique des cotes** : 84 boîtes, ossature, fenêtres, fixations, mezzanine | oui (joint/cloné) |
+| `model/vigilances.json` | V1–V26 texte complet | à la demande |
+| `tools/check.py` | contrôles : 84 boîtes / 82 sans PL, 0 collision, contacts, vis, V1–V26, taille du noyau | avant toute génération |
+| `tools/noyau_vig.py` | régénère la table des vigilances du noyau | rarement |
+| `gen/lib.py`, `gen/build.py` | générateur PDF par chapitre (`--status`, `--only`), contrôle de chevauchement | pour générer |
+| archives (hors dépôt, PC d'Henri) | DP v14 intégral, historique (journaux §12, annexes A/B), anciens DP | non |
+
+## Utilisation
+```
+python3 tools/check.py                         # doit afficher « Tous les contrôles passent »
+python3 gen/build.py --status                  # chapitres FAIT / STUB
+python3 gen/build.py --only 1.4,1.5 -o t.pdf   # test d'un chapitre
+```
+Modifier le modèle par **remplacement ciblé** dans `model/model.py`, jamais par réécriture. Les scripts ne persistent pas d'un chat à l'autre : cloner ce dépôt (ou le joindre) au début de chaque chat.
+
+## Limites connues (v14)
+Générateur : chapitres 1.4–1.7, 2.1, 4.5, 7 (version de base, tableaux) ; tous les autres sont STUB (couverture, perspectives, coupes, débit, mise en œuvre, astérisques en deux passes). AP1, Tv5 et le meuble cuisine ne sont pas géométrisés (décisions KC1–KC7 en attente).

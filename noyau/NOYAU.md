@@ -1,0 +1,110 @@
+# NOYAU — Escalier Tiny (plan A850) — état v14 (13/12/2026)
+*À coller au début de chaque chat. ≈ 8 000 jetons. Les COTES ne sont PAS ici : elles sont dans `model/model.py` (seule référence ; une décision n'existe que si elle est dans ce fichier). Joindre aussi `model/` + `tools/` + `gen/` (dépôt GitHub righton2/tiny-escalier). Archives (historique, DP v14 intégral) : seulement si je les demande.*
+
+**Vocabulaire :** DP = dossier de passation ; PDF = « Escalier Tiny - étude complète vN.pdf » (N = version du DP en entrée). DP intégral : « Dossier de Passation vN - Escalier Tiny - étude complète.md » (archive). Fichiers : lettres, chiffres, espaces, `. _ -`.
+
+## 0. Règles de travail (par priorité)
+1. **Henri** : France (Orléans), bricoleur, construit seul sa tiny house sur remorque. **Français, précis, technique, sans bavardage. Économiser les ressources** (pas d'outil inutile, pas de redite). **Poids minimal** à chaque décision.
+2. **Valider AVANT de générer.** Rien de PDF sans feu vert (§3). Ne pas modifier un PDF sans demande.
+3. « Réponds juste à ce point » = traiter ce seul point, sans élargir, sans fichier, attendre.
+4. « Des solutions » = options + recommandation motivée, puis attendre son choix.
+5. **Revue :** liste des points (corrigé / solution proposée) → validation point par point → génération.
+6. **Cohérence avec le modèle.** Erreur ou oubli : le dire simplement, corriger, consigner. Les mesures relevées d'ossature sont fixes : ne pas les modifier sans demande. **Schéma d'ossature du 11/12/2026 = référence unique** (`OSSATURE`, `FENETRES`).
+7. Un complément daté d'Henri « annule et remplace » le dossier, sauf fait géométrique du modèle contredit ou collision de noms (le signaler).
+8. Statuts : **VALIDÉ** (dit/accepté par Henri) · **PROPOSÉ** (non contesté) · **OUVERT** (décision ou donnée manquante). Signaler « à vérifier » plutôt que bloquer, sauf collision réelle.
+9. **Un chiffre, une source** : jamais de cote recopiée dans un texte ; renvoyer à l'ID de pièce. Changements au dossier = **remplacements** (old → new), jamais réécriture complète.
+10. Pas de prix ni de liens commerciaux non vérifiés ; avant de recommander un produit/outil, vérifier ce qu'Henri possède. Schémas ASCII bienvenus pour le spatial.
+11. Avant toute génération : `python3 tools/check.py` (84 boîtes, 0 collision, vis, vigilances) doit passer.
+
+## 1. Repère et conventions (partout)
+- **X** profondeur depuis le mur gauche (ouest) vers l'est. **Y** le long du mur, **Y = 0 au nez de mezzanine AU MUR**, croît vers le salon (sud) ; mezzanine/évier Y < 0 ; paroi SDB Y = −920. **Z** au-dessus du plancher fini (Z = 0). Boîte = (x0,x1,y0,y1,z0,z1) en mm.
+- Nez oblique Π : **Y = 0,1348·X** (7,68°) ; platines/TQ1/M8/E3-E5 coupés à Π+3 (canal des platines).
+- Vues : **SUD** (depuis le salon) horiz = X ; **EST** (depuis l'entrée) horiz = −Y (salon à gauche, mezzanine à droite) ; **NORD** (depuis la cuisine) horiz = −X (mur à droite) ; **DESSUS** horiz = X, vert = −Y (mezzanine en haut). SUD/NORD/DESSUS voient le mur par la tranche : **fenêtres visibles seulement en EST, perspectives, coupe D-D, coupe horizontale E-E (Z 1500)**.
+- Règles de dessin (PDF) : (1) **aucun chevauchement de texte** (contrôle auto) ; (2) point de vue dans chaque titre de vue ; (3) axes X/Y/Z avec flèches et graduations partout ; (4) **mezzanine sur chaque vue** ; (5) gris distincts + hachures, **couleur seulement** couverture, ossature (orange `#f28c28` transparent), fenêtres (bleu `#9ed9ea`), encadrés ; (6) découpes/débits **uniquement chapitre 5** ; (7) noms : marche M1…M8 = caisson C1…C8, joues J, niches N, tiroirs T1–T3, penderie P, étagères E, cloisons CL/CM ; **S1 = solive du nez** ; **KC1–KC7** = questions meuble cuisine ; D3 = colle ; **J7 = joue unique en gradins C7-C8** (« J8 »/« J9 » = ses zones haute et intermédiaire) ; PTa = avancée du plan (pièce en L avec PT) ; (8) **vigilances : une seule astérisque *Vn dans tout le PDF**, tableau au chap. 7 avec page de l'astérisque (génération en deux passes) ; (9) étiquettes : identifiants jamais encadrés ; texte au bout d'une flèche fine sur fond `#fbf8ec` ; perspectives : flèches courtes + ID ; (10) encadrés (astuce, à ne pas oublier, attention, danger, à voir plus tard, à valider) réservés aux éléments à valoriser ; (11) tableaux : en-tête sombre, lignes alternées `#efefec` ; (12) bas de page 0,10 réservé aux encadrés : dessins s'arrêtent à 0,13 ; (13) ossature en orange transparent sur plans de fixation/renforts/coupes.
+- Gabarit A4 paysage 11,69×8,27 : bandeau noir 6,5 % + filet doré ; pied « Escalier Tiny - dossier de passation - plan A850 - cotes en mm » ; ≈ 40 pages. Couverture = seule page en couleur (perspective SE réaliste, titre « E S C A L I E R / T I N Y »).
+- **Chapitrage PDF :** Couverture/sommaire/lecture · 1 L'ouvrage (1.1 fiche, 1.2-1.3 perspectives SE/NE, 1.4-1.7 vues SUD/EST/NORD/DESSUS) · 2 Support (2.1 élévation ossature + coupe E-E, 2.2 nez oblique) · 3 Fixation (3.1 EST, 3.2 dessus, 3.3 coupes A-A/B-B/C-C/D-D, 3.4 tableau fixations, 3.5 éléments) · 4 Éléments (4.1 penderie/tiroirs, 4.2 niches, 4.3-4.4 renforts, 4.5 tableau des éléments, 4.6 plan de travail, 4.7 meuble cuisine) · 5 Débit/calepinage (Twin Okoumé 3100×1530 pour le plan ; 2500×1220 le reste ; tasseaux barres 2400 ; trait de scie 4 ; shelf-packing ; sections 27×45, 27×30, 27×27, 27×84, 27×70, 18×18) · 6 Mise en œuvre (phases 0-6) · 7 Vigilances V1–V26 · Annexes.
+
+## 2. Décisions de conception (VALIDÉES sauf mention) — cotes → model.py
+- **Escalier 850** : 8 marches/caissons, montée 225, dernière contremarche 230 ; volée 1 M1–M4 (Y 300–850), plate-forme M5, volée 2 M6–M8 ; toutes faces sud coplanaires (Y 850) ; marches CP bouleau 21, caissons CP peuplier ; C7-C8 **autoporteurs** (pas de Tm7/Tm8 ; pas de joue nord sur C8). Contrôle de rigidité avant de coller C7-C8 au mur ; renforts options 2/3 en réserve (R1 = ancrage haut possible).
+- **Dernière marche** : M8 et E3-E5 coupés à Π+3 ; **platines PL1/PL2 40×3 conservées sans coffrage**, droites, dans le canal ; haut 2 vis 4×30 dans S1 (Z 1955, 1980), bas 2 vis 4×25 dans **TQ1** (Z 1752, 1768) ; **TQ1 27×45** collé D3 sous M8 + 4×60 par le dessous (V12). Platines dépassent ≈ 190 au-dessus de M8 : signalé, non bloquant.
+- **Niches N1–N4** traversantes, carrés fermés sur 4 côtés avec cloison intermédiaire CI propre à chaque niche (jamais fusionnées) ; planchers E7/E8 ; J1, J2, J4 supprimées, J3 conservée ; **Ta14** (18×18 sous M4). **N5** fermée au sud (CM6 pleine), ouverte à l'est par fenêtre dans J6 ; FN5 ; Tm6 raccourci.
+- **Penderie P** (X 0–435) : tringle Ø25 Z 1050 ; porte PP + **3 paumelles de surface** sur FM3. **T1 maintenu** (décision 12/12) ; L2 sous sa façade = V25.
+- **M5 sur FM1** (« FM1 haute ») : 4×40 + D3 ; Lc1 supprimée ; Lc2 = colle D3 seule (CL2/FM2) ; Lc3 supprimée.
+- **Plan de travail (VALIDÉ 12/12)** : CP **Twin Okoumé CTBX 18**, **une couche**, pièce unique en L (PT+PTa), dessus Z 900 = dessus de M4, jusqu'à la SDB (Y −920) ; porte J8/J9 (+E3-E5). Appuis : **L7** (arrière, vissée dans MC1/MC2), **Tv4** (rail avant), **Tv6** (sur CL2, porte le plan X 0–435), **AP1** (côté évier), Tv5 (sous J8/J9). Au-dessus du frigo : pièces plates ≤ 27. CL2 au sol (ne pose pas sur le plan). **Plan en porte-à-faux au mur seul : écarté.** Ancrage mural : seulement MC1 et MC2 (entre eux, cavité vide : meuble autoportant). Ordre : **L7 avant frigo et plan ; CL2 avant le plan ; Tv4 après M4**.
+- **Ossature montée et isolée** : pas de traverse ajoutée ; vis 5×80 à travers bande de joint (Tescon/butyle) ; **pare-vapeur intact**. Mur X = 0 = membrane ; lambris posé après l'escalier.
+- **Plafond** : Z 2775 au mur, 3225 à X 1150, 2925 à X 500 ; interpolation = hypothèse d'Henri. Mezzanine : dessus 2030 (mesuré), rive au mur 1905, S1 dessous ≈ 1935 (V8), **S1 suit Π (pas droite)**, **R1 80 mm Z 1980–2060** porte la mezzanine ; ne pas « corriger » 1905/2030.
+- **Frigo** 600×600×850, sans jeu latéral, touche CL2, jeu 32 sous le plan. **Fenêtres** Fen-C (Y −165→−920) et Fen-S (Y 865→1000+) : dans le plan du mur (X < 0), hors collision ; escalier s'arrête à Y 850 (15 avant V3).
+- **PROPOSÉS v14** : **Tv4 prolongée Y 300, about sur Ta14** (réaction ≈ 55 kg/extrémité, cisaillement sur taquet collé à vérifier, vis de liaison à définir ; replis : équerre cachée, pied dans l'interstice Y 250–300) ; **W1/W2** 1×4×50 en biais **≈ 17°** (limite 21°) + colle PU ; **convention de comptage 84 boîtes (PL1/PL2 comprises ; 82 sans)**, toujours préciser laquelle.
+
+## 3. État (10 lignes)
+1. **v14 livrée** (DP intégral, 877 lignes). Pack allégé créé (ce noyau + `model.py` + `check.py` + générateur de base + archives).
+2. **Modèle** : 84 boîtes, 0 collision, vis 5×80 = 19, 5×70 = 25, 4×60 = 4, 4×50 = 3, 4×40 = 3, 4×25 = 4, 4×30 = 4, 3 paumelles. `tools/check.py` le vérifie.
+3. **Non géométrisés (OUVERT)** : AP1, Tv5 (V16/V17), meuble cuisine/évier (KC1–KC7, V26).
+4. **Générateur PDF** : base écrite (cadre, vues SUD/EST/NORD/DESSUS, élévation ossature, tableaux, contrôle de chevauchement) ; **chapitres STUB** : `python3 gen/build.py --status`. Aucun PDF v14 produit.
+5. **Prochaine action proposée** : (a) Henri tranche les décisions en attente ci-dessous ; (b) conception meuble cuisine/AP1/Tv5 (KC1–KC7) ; (c) complétion du générateur chapitre par chapitre ; (d) PDF **seulement sur feu vert**.
+
+**Décisions en attente d'Henri :** Tv4 about sur Ta14 · convention 84 · source des prix §4.6 (« message du 11/12 ») · KC1–KC7 · finition du plan (V22 : A époxy+PU bi-composant recommandée / B stratifié compact / C vernis marine) · densité du Twin Okoumé (V23, hypothèse 8 kg/m²) · épaisseurs ossature/MC2/ouvrants/Fen-S (V24) · T1/L2 (V25 : A entailler L2 10 / B remonter T1 de 5 / C L2 en deux tronçons) · tenue de CL2 posée seule · W1/W2 à 17° · cotes S1/mezzanine à confirmer au mètre (V8).
+
+## 4. Pièges (liste de contrôle)
+**Géométrie/modèle**
+- [ ] Niches : lister les 4 côtés et faces ouvertes ; niche au sol = plancher. Pas de J nord sur C8, pas de Tm7/Tm8.
+- [ ] Ne pas dessiner S1 droite ; mezzanine 2030 (pas 2025).
+- [ ] Au-dessus du frigo : rien > 27 de haut entre 850 et 882. Tout ajout près du frigo → collision.
+- [ ] CL2 au sol ; seuls J8/J9 (Y ≈ 63–250) posent sur le plan ; ne pas recopier « Y 0–265 ».
+- [ ] Montants atteignables dans Y −920→250 : MC1 et MC2 seulement (pas V1).
+- [ ] Plan en 18 : Ta14 sans contact avec l'avancée ; N4 non masqué.
+- [ ] Fenêtres = plan du mur, jamais dans le volume ; invisibles sur SUD/NORD/DESSUS.
+- [ ] Au droit de l'évier le mur est vide : ni traverse ni montant à hauteur du plan.
+- [ ] Pièces obliques (PL, TQ1, M8, E3-E5) : boîtes englobantes → faux positifs ; paires admises CL2/FM2, TQ1/PL1, TQ1/PL2.
+- [ ] Chaque extrémité d'un rail/lisse a un appui réel (Tv4 ne touche pas Tv6).
+- [ ] Ne pas mesurer des pixels d'un dessin d'Henri : cotes écrites seulement.
+- [ ] Longueurs de vis = épaisseurs traversées (TQ1 → 4×60 ; platine+TQ1 → 4×25 ; W1/W2 pointe au-dessus de Z 879).
+- [ ] Ordre de pose : une pièce collée sur une autre doit déjà exister.
+**Dessin**
+- [ ] EST : mezzanine à droite ; NORD : mur à droite (x = −X) ; DESSUS : SDB en haut, polygone mezzanine du côté Y < Π.
+- [ ] Astérisques posées à l'exécution, en deux passes, une seule par V.
+- [ ] Dessins démarrent à 0,13 ; pas de graduations hors limites (fixer les ticks) ; pas de `twinx` avec aspect égal (utiliser `secondary_xaxis`).
+- [ ] Aucun tasseau/taquet visible ni espace visible panneau/plancher (vérifier SUD, EST, NORD).
+- [ ] Noms de lignes de tableau ≠ noms de pièces (« N1 », « S1 à S15 »).
+**Procédure**
+- [ ] Collision (avec enveloppes de tiroirs CT1–CT3) avant toute génération ; contrôle de chevauchement + contrôle visuel de chaque page ; 26 lignes au chap. 7, une astérisque par V.
+- [ ] Un complément ou une pièce nouvelle : vérifier les noms existants (R1, V10–V15…).
+- [ ] Ne pas élargir quand Henri demande un point ; ne plus générer les plans séparés (fusionnés dans le PDF).
+
+## 5. Vigilances V1–V26 (texte complet : `model/vigilances.json`)
+<!-- VIG:BEGIN -->
+| Réf. | Sujet | Statut |
+|---|---|---|
+| V1 | fond des niches N1 et N2 (planchers E7, E8) | À VÉRIFIER |
+| V2 | avancée du plan de travail et ouverture nord de N4 (17 mm) | À VOIR PLUS TARD |
+| V3 | liaison M4 / plan de travail (W1, W2) | À VÉRIFIER |
+| V4 | rigidité de la volée 1 sans les joues J1, J2, J4 | À VÉRIFIER |
+| V5 | platines dépassant au-dessus de M8 | À VÉRIFIER |
+| V6 | longueur des vis basses des platines | À VÉRIFIER |
+| V7 | linteau de J6 de 15 | À VÉRIFIER |
+| V8 | cotes de la mezzanine (remplace la « cote de 203 cm ») | À VÉRIFIER |
+| V9 | jeu entre FM3 et la porte PP | À VÉRIFIER |
+| V10 | fixation de Tm6 | À VÉRIFIER |
+| V11 | liaisons Lc2 et Lc3 | À VÉRIFIER |
+| V12 | fixation de TQ1 sous M8 | À VÉRIFIER |
+| V13 | vis de sol des lisses | À VÉRIFIER |
+| V14 | plan de travail porteur | À VÉRIFIER |
+| V15 | garde-corps / main courante | À VOIR PLUS TARD |
+| V16 | descente de charges de J8 et J9 sur le plan de travail | À VÉRIFIER |
+| V17 | appui avant impossible sur le frigo | À VÉRIFIER |
+| V18 | jeu et ventilation du frigo | À VÉRIFIER |
+| V19 | étanchéité de la découpe d'évier et des chants | À VÉRIFIER |
+| V20 | vissage dans un CP à noyau de peuplier | À VÉRIFIER |
+| V21 | fixation de L7 dans l'ossature | À VÉRIFIER |
+| V22 | finition du plan non choisie | OUVERT |
+| V23 | données matériau manquantes | OUVERT |
+| V24 | relevé d'ossature, reste à confirmer | OUVERT |
+| V25 | tiroir T1 (bas) et lisse L2 | OUVERT |
+| V26 | meuble cuisine et fenêtres — données et décisions manquantes (mis à jour v14) | OUVERT |
+<!-- VIG:END -->
+
+## 6. Comment travailler avec ce pack
+- `model/model.py` : pièces (ID → groupe, matériau, désignation, boîte, rôle), ossature, fenêtres, fixations/vis, mezzanine. **Modifier par remplacement ciblé** ; puis `python3 tools/check.py`.
+- `gen/build.py --status` liste les chapitres FAIT/STUB ; `--only 1.4,4.5 -o t.pdf` teste un chapitre ; relecture visuelle par **planches de 4 pages**.
+- Le détail historique (journaux des décisions, annexes A/B, anciens extraits) est dans `archives/` (en local chez Henri) : ne le demander que pour retrouver *pourquoi* une décision a été prise.
+- Les scripts ne persistent pas d'un chat à l'autre : Henri rejoint le dépôt (ou je le clone).
