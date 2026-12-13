@@ -20,7 +20,7 @@ def cover(n):
     f.patches.append(Rectangle((0.06, 0.675), 0.2, 0.004, transform=f.transFigure, fc=lib.GOLD, ec="none"))
     f.text(0.06, 0.63, "Étude complète — plan A850", fontsize=13, color="#444")
     for i, (a, b) in enumerate((("Ouvrage", "escalier le long du mur gauche vers la mezzanine"), ("Dimensions", "L 850 × P 1250 × H 2030 (mm)"),
-                                ("Contenu", "plans, fixation, éléments, débit, mise en œuvre"), ("Édition", "dossier de passation v14"))):
+                                ("Contenu", "plans, fixation, éléments, débit, mise en œuvre"), ("Édition", f"version {M.VERSION}"))):
         f.text(0.06, 0.52 - i * 0.05, a, fontsize=8, weight="bold", color=lib.GOLD); f.text(0.16, 0.52 - i * 0.05, b, fontsize=8, color="#333")
     a = f.add_axes((0.34, 0.06, 0.64, 0.88)); a.set_aspect("equal"); a.axis("off")
     iso.draw_iso(pg, a, "SE", keys=KEYS_ESC, color_mode="bois", ossature=True, fenetres=True)

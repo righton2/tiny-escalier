@@ -7,6 +7,7 @@ sont données par leur boîte englobante ; Π : Y = 0,1348·X.
 Une décision n'existe que si elle est dans ce fichier. Modifier ici, puis lancer tools/check.py.
 """
 from collections import namedtuple
+VERSION = 14                      # version du modèle = numéro du PDF « Escalier Tiny - étude complète vN.pdf »
 K = 0.1348
 def pi(x, off=0): return K * x + off
 P = namedtuple("P", "grp mat desc box role")   # groupe, matériau, désignation, boîte, rôle

@@ -1,6 +1,6 @@
 PROCÉDURE — NOUVEAU CHAT « ESCALIER TINY » (plan A850)
 Dépôt : https://github.com/righton2/tiny-escalier (branche main)
-Version : DP v14 — 13/12/2026
+Version : v14 — 13/12/2026 (VERSION dans model/model.py ; jalons = étiquettes Git vN)
 
 ====================================================================
 1. AVANT DE COMMENCER (à vérifier une seule fois)
@@ -9,7 +9,7 @@ Version : DP v14 — 13/12/2026
 [ ] Le connecteur GitHub est connecté à ton compte (paramètres > connecteurs).
 [ ] L'application GitHub de Claude est installée sur le dépôt, avec écriture sur le contenu
     (GitHub > Settings > Applications > Installed GitHub Apps).
-[ ] Les archives (DP v14 intégral, historique, anciens DP) sont sur ton PC : ne les joins JAMAIS
+[ ] Les archives (dossier intégral v14, historique, anciens dossiers) sont sur ton PC : ne les joins JAMAIS
     par défaut (≈ 50 000 jetons).
 
 ====================================================================
@@ -34,6 +34,13 @@ que le commit est bien sur main.
 - Push partiel ou échec : rapport « mis à jour / NON mis à jour » + les fichiers non poussés livrés en téléchargement pour les pousser plus tard.
 
 ====================================================================
+2ter. VERSIONS
+====================================================================
+- Une seule version : VERSION dans model/model.py ; le PDF s'appelle « Escalier Tiny - étude complète vN.pdf ».
+- L'historique = les commits Git. Un jalon validé (décisions en bloc ou PDF final) = version incrémentée + étiquette Git vN.
+- Dis « version suivante » pour demander ce jalon ; le chat propose le numéro et attend ta validation.
+
+====================================================================
 3. SI LE PUSH ÉCHOUE
 ====================================================================
 - Le chat te donne l'erreur exacte et livre les fichiers modifiés en zip.
@@ -46,8 +53,8 @@ que le commit est bien sur main.
 4. ÉCONOMISER UN MAXIMUM DE JETONS
 ====================================================================
 A. Ce que tu envoies
- 1. Ne colle JAMAIS le DP intégral (≈ 50 000 jetons) : le noyau (≈ 6 000) + model.py (≈ 5 000) suffisent.
- 2. Ne joins pas les archives, les anciens DP ni d'anciens PDF, sauf pour retrouver POURQUOI une
+ 1. N'envoie JAMAIS l'ancien dossier intégral (≈ 50 000 jetons) : le chat lit lui-même le noyau (≈ 6 000) et model.py (≈ 5 000) dans GitHub.
+ 2. Ne joins pas les archives, les anciens dossiers ni d'anciens PDF, sauf pour retrouver POURQUOI une
     décision a été prise.
  3. Pas de capture d'écran si un texte suffit : cite le fichier ou le chapitre (ex. « chapters_b.py,
     4.5 », « vue SUD ») et décris le défaut en une phrase.

@@ -1,6 +1,6 @@
 # tiny-escalier — pack de travail « Escalier Tiny » (plan A850)
 
-Objectif : réduire la consommation de jetons du dossier de passation (≈ 50 000 → ≈ 8 000 noyau + ≈ 5 000 modèle).
+Objectif : réduire la consommation de jetons (≈ 50 000 → ≈ 8 000 noyau + ≈ 5 000 modèle). Version courante : `VERSION` dans `model/model.py` ; jalons = étiquettes Git `vN`.
 
 | Dossier | Contenu | Chargé à chaque chat ? |
 |---|---|---|
@@ -10,7 +10,7 @@ Objectif : réduire la consommation de jetons du dossier de passation (≈ 50 00
 | `tools/check.py` | contrôles : 84 boîtes / 82 sans PL, 0 collision, contacts, vis, V1–V26, taille du noyau | avant toute génération |
 | `tools/noyau_vig.py` | régénère la table des vigilances du noyau | rarement |
 | `gen/lib.py`, `gen/build.py` | générateur PDF par chapitre (`--status`, `--only`), contrôle de chevauchement | pour générer |
-| archives (hors dépôt, PC d'Henri) | DP v14 intégral, historique (journaux §12, annexes A/B), anciens DP | non |
+| archives (hors dépôt, PC d'Henri) | dossier intégral v14, historique, anciens dossiers | non |
 
 ## Utilisation
 ```

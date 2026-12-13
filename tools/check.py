@@ -16,6 +16,7 @@ def inter(a, b):
 
 B = {k: p.box for k, p in m.PIECES.items()}
 N = len(B)
+chk("VERSION définie (entier) et citée dans le titre du noyau", isinstance(m.VERSION, int) and f"état v{m.VERSION}" in open(os.path.join(os.path.dirname(__file__), "..", "noyau", "NOYAU.md"), encoding="utf-8").read().split("\n")[0], str(m.VERSION))
 chk("nombre de boîtes = 84", N == 84, str(N))
 chk("sans PL1/PL2 = 82", N - len([k for k in m.PLATINES if k in B]) == 82)
 chk("boîtes bien formées (x0<x1…)", all(b[0] < b[1] and b[2] < b[3] and b[4] < b[5] for b in B.values()))
@@ -54,7 +55,7 @@ chk("ossature : sections cohérentes (y0<y1, z0<z1)", all(v[1] < v[2] and v[3] <
 tot = collections.Counter()
 for f in m.FIXATIONS: tot[f[1]] += f[2]
 att = {"5×80": 19, "5×70": 25, "4×60": 4, "4×50": 3, "4×40": 3, "4×25": 4, "4×30": 4, "paumelle de surface": 3}
-chk("vis par type conformes au DP v14", dict(tot) == att, f"{dict(tot)}")
+chk("vis par type conformes aux comptes validés (v14)", dict(tot) == att, f"{dict(tot)}")
 
 # vigilances
 vp = os.path.join(os.path.dirname(__file__), "..", "model", "vigilances.json")
@@ -67,7 +68,7 @@ if os.path.exists(vp):
 # ancrage des astérisques : chaque V a exactement un chapitre d'ancrage
 chk("ANCRES : V1…V26 chacune une fois", sorted(m.ANCRES, key=lambda v: int(v[1:])) == [f"V{i}" for i in range(1, 27)], str(sorted(set(f"V{i}" for i in range(1, 27)) - set(m.ANCRES))))
 
-# DP / noyau : renvois V
+# noyau : renvois V
 npath = os.path.join(os.path.dirname(__file__), "..", "noyau", "NOYAU.md")
 if os.path.exists(npath):
     t = open(npath, encoding="utf-8").read()

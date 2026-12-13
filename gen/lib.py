@@ -10,7 +10,7 @@ import model as M
 
 W, H = 11.69, 8.27
 GOLD, ORANGE, BLEU, PALE, ALT = "#b8964a", "#f28c28", "#9ed9ea", "#fbf8ec", "#efefec"
-FOOT = "Escalier Tiny - dossier de passation - plan A850 - cotes en mm"
+FOOT = "Escalier Tiny - étude complète - plan A850 - cotes en mm"
 DRAW = (0.04, 0.13, 0.92, 0.77)          # x, y, w, h (fraction) ; bas 0.13 : en dessous = encadrés
 
 class Page:
