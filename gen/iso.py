@@ -1,0 +1,121 @@
+"""Perspectives axonométriques (SE / NE) : projection, tri de profondeur par relation d'ordre des boîtes, faces ombrées.
+Aucune cote ici : tout vient de model/model.py."""
+import math
+from matplotlib.patches import Polygon
+import lib
+from lib import M
+
+PHI = math.radians(24)
+S2 = math.sqrt(2) / 2
+CAM = {  # r = vecteur écran-droite (x,y), d = vers l'observateur ; faces visibles : +x, (+y | -y), +z
+ "SE": dict(r=(S2, -S2), d=(S2, S2), fy=+1, shade=(1.0, 0.92, 0.80)),
+ "NE": dict(r=(-S2, -S2), d=(S2, -S2), fy=-1, shade=(1.0, 0.92, 0.80)),
+}
+WOOD = {"CP bouleau 21": "#e9d1a3", "CP peuplier 15": "#dfc596", "CP 12": "#dfc596", "P9": "#dfc596", "P6": "#dfc596",
+        "Sapin": "#cfa968", "Acier": "#7d838a", "CP Twin": "#8d9096", "—": "#f4f4f4"}
+
+def proj(cam, x, y, z):
+    c = CAM[cam]; sx = c["r"][0] * x + c["r"][1] * y; dd = c["d"][0] * x + c["d"][1] * y
+    return sx, z * math.cos(PHI) - dd * math.sin(PHI)
+
+def piece_poly(k):
+    """polygone (x,y) de la pièce : forme réelle pour les pièces obliques, rectangle sinon"""
+    x0, x1, y0, y1, z0, z1 = M.PIECES[k].box
+    if k in M.OBLIQUES:
+        o = M.OBLIQUES[k]; lo = o[1]
+        if o[0] == "const": return [(x0, M.pi(x0, lo)), (x1, M.pi(x1, lo)), (x1, y1), (x0, y1)]
+        return [(x0, M.pi(x0, lo)), (x1, M.pi(x1, lo)), (x1, M.pi(x1, o[2])), (x0, M.pi(x0, o[2]))]
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+def mat_color(mat):
+    for k, v in WOOD.items():
+        if mat.startswith(k): return v
+    return "#cccccc"
+
+def shade(hexc, f):
+    h = hexc.lstrip("#"); r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return "#%02x%02x%02x" % tuple(min(255, int(c * f)) for c in (r, g, b))
+
+def solid(a, cam, poly, z0, z1, color, ec="#333", lw=0.25, z=2, alpha=1.0, hatch=None):
+    """extrusion d'un polygone (x,y) entre z0 et z1 : dessus + parois tournées vers l'observateur"""
+    c = CAM[cam]; sh = c["shade"]; n = len(poly)
+    area = sum(poly[i][0] * poly[(i + 1) % n][1] - poly[(i + 1) % n][0] * poly[i][1] for i in range(n))
+    sgn = 1 if area > 0 else -1
+    for i in range(n):
+        (xa, ya), (xb, yb) = poly[i], poly[(i + 1) % n]
+        nx, ny = sgn * (yb - ya), -sgn * (xb - xa)           # normale sortante
+        if nx * c["d"][0] + ny * c["d"][1] <= 1e-9: continue
+        f = sh[1] if abs(nx) >= abs(ny) else sh[2]
+        pts = [proj(cam, xa, ya, z0), proj(cam, xb, yb, z0), proj(cam, xb, yb, z1), proj(cam, xa, ya, z1)]
+        a.add_patch(Polygon(pts, fc=shade(color, f), ec=ec, lw=lw, zorder=z, alpha=alpha))
+    a.add_patch(Polygon([proj(cam, x, y, z1) for x, y in poly], fc=shade(color, sh[0]), ec=ec, lw=lw, zorder=z, alpha=alpha, hatch=hatch))
+
+def order(cam, keys):
+    """tri topologique far -> near ; A devant B si A est séparée de B du côté de l'observateur"""
+    c = CAM[cam]; B = {k: M.PIECES[k].box for k in keys}
+    def front(a, b):
+        return a[0] >= b[1] or (a[2] >= b[3] if c["fy"] > 0 else a[3] <= b[2]) or a[4] >= b[5]
+    behind = {k: [j for j in keys if j != k and front(B[k], B[j]) and not front(B[j], B[k])] for k in keys}
+    out, seen = [], set()
+    def visit(k):
+        if k in seen: return
+        seen.add(k)
+        for j in behind[k]: visit(j)
+        out.append(k)
+    for k in sorted(keys, key=lambda k: (B[k][4], B[k][0] * c["d"][0] + B[k][2] * c["d"][1])): visit(k)
+    return out
+
+def bounds(cam, keys):
+    pts = [proj(cam, x, y, z) for k in keys for x in M.PIECES[k].box[0:2] for y in M.PIECES[k].box[2:4] for z in M.PIECES[k].box[4:6]]
+    return pts
+
+def draw_iso(pg, a, cam, keys=None, color_mode="gris", ossature=False, fenetres=False, mezzanine=True,
+             ylim=(-950, 1000), zmax=2200, ids=None):
+    """color_mode : 'gris' (gris du groupe), 'bois' (couverture)"""
+    keys = list(keys or M.PIECES.keys())
+    allpts = []
+    # sol (plancher Z=0) : bande de repère
+    floor = [(0, ylim[0]), (1400, ylim[0]), (1400, ylim[1]), (0, ylim[1])]
+    a.add_patch(Polygon([proj(cam, x, y, 0) for x, y in floor], fc="#e8e8e8" if color_mode == "gris" else "#efe9dc", ec="#aaa", lw=0.3, zorder=0.5))
+    # mur gauche : plan X = 0 (+ prismes d'ossature X -45 -> 0)
+    wall = [(0, ylim[0], 0), (0, ylim[1], 0), (0, ylim[1], zmax), (0, ylim[0], zmax)]
+    a.add_patch(Polygon([proj(cam, *p) for p in wall], fc="#f3f3f3" if color_mode == "gris" else "#ebe6da", ec="#bbb", lw=0.3, zorder=0.6))
+    if ossature:
+        for k, (d, y0, y1, z0, z1, sec, role) in M.OSSATURE.items():
+            yy0, yy1 = max(y0, ylim[0]), min(y1, ylim[1]); zz1 = min(z1, zmax)
+            if yy0 < yy1 and z0 < zz1:
+                solid(a, cam, [(-45, yy0), (0, yy0), (0, yy1), (-45, yy1)], z0, zz1, M_OR, ec="#a55a00", lw=0.25, z=0.8, alpha=0.45)
+    if fenetres:
+        for k, (y0, y1, z0, z1) in M.FENETRES.items():
+            a.add_patch(Polygon([proj(cam, -1, y0, z0), proj(cam, -1, y1, z0), proj(cam, -1, y1, z1), proj(cam, -1, y0, z1)],
+                                fc="#9ed9ea", ec="#3b8aa3", lw=0.6, alpha=0.65, zorder=0.9))
+    if mezzanine:
+        P = M.MEZZANINE; xm = 1400
+        poly = [(0, 0), (xm, M.pi(xm)), (xm, ylim[0]), (0, ylim[0])]
+        solid(a, cam, poly, P["plancher_z"][0], P["plancher_z"][1], "#c9c9c9" if color_mode == "gris" else "#d9c9a8", z=1.0, hatch="////" if color_mode == "gris" else None)
+        solid(a, cam, [(0, M.pi(0, 0) - 80), (xm, M.pi(xm) - 80), (xm, M.pi(xm)), (0, 0)], P["S1_z"][0], P["S1_z"][1], "#b8b8b8" if color_mode == "gris" else "#cfa968", z=0.95)
+    for i, k in enumerate(order(cam, keys)):
+        p = M.PIECES[k]
+        if color_mode == "bois": col = WOOD["Sapin"] if p.mat.startswith("Sapin") else mat_color(p.mat)
+        else: col = M.GROUPES[p.grp][0]
+        if k == "FRIGO" and color_mode == "bois": col = "#fafafa"
+        solid(a, cam, piece_poly(k), p.box[4], p.box[5], col, z=2 + i * 1e-3)
+    pts = [proj(cam, x, y, z) for x in (0, 1400) for y in ylim for z in (0, zmax)]
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    a.set_xlim(min(xs) - 60, max(xs) + 60); a.set_ylim(min(ys) - 60, max(ys) + 60)
+    return a
+
+M_OR = "#f28c28"
+
+def triad_iso(pg, a, cam, origin, L=300):
+    ox, oy = origin
+    for (v, n) in (((1, 0, 0), "X"), ((0, 1, 0), "Y"), ((0, 0, 1), "Z")):
+        x, y = proj(cam, v[0] * L, v[1] * L, v[2] * L); x0, y0 = proj(cam, 0, 0, 0)
+        a.annotate("", xy=(ox + x - x0, oy + y - y0), xytext=(ox, oy), arrowprops=dict(arrowstyle="->", lw=0.9), zorder=10)
+        pg.texts.append(a.text(ox + (x - x0) * 1.2, oy + (y - y0) * 1.2, n, fontsize=8, weight="bold", ha="center", va="center", zorder=10))
+
+def label_ids(pg, a, cam, ids, unit=None):
+    """étiquettes courtes (flèche fine, ID au bout, sans cadre)"""
+    for k in ids:
+        x0, x1, y0, y1, z0, z1 = M.PIECES[k].box
+        lib.auto_label(pg, a, k, proj(cam, (x0 + x1) / 2, (y0 + y1) / 2, z1), unit=unit, fs=6.5)

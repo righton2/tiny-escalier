@@ -21,4 +21,4 @@ python3 gen/build.py --only 1.4,1.5 -o t.pdf   # test d'un chapitre
 Modifier le modèle par **remplacement ciblé** dans `model/model.py`, jamais par réécriture. Les scripts ne persistent pas d'un chat à l'autre : cloner ce dépôt (ou le joindre) au début de chaque chat.
 
 ## Limites connues (v14)
-Générateur : chapitres 1.4–1.7, 2.1, 4.5, 7 (version de base, tableaux) ; tous les autres sont STUB (couverture, perspectives, coupes, débit, mise en œuvre, astérisques en deux passes). AP1, Tv5 et le meuble cuisine ne sont pas géométrisés (décisions KC1–KC7 en attente).
+Générateur complet (tous les chapitres, 53 pages, 0 chevauchement, une astérisque par vigilance) mais mise en page de base : vues petites, cotes partielles, perspectives axonométriques, photo du nez absente, pièces de tiroirs (épaisseurs) en hypothèse, calepinage par rangées sans optimisation. AP1, Tv5 et le meuble cuisine ne sont pas géométrisés (KC1–KC7 en attente). Aucun PDF final n'est produit sans feu vert d'Henri.

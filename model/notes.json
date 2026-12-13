@@ -1,0 +1,415 @@
+[
+ {
+  "id": "A1",
+  "origine": "Fixation v2",
+  "avant": "FM1 en 27×70, Z 1020–1090",
+  "maintenant": "FM1 27×84, Z 1020–1104 (M5 vissée par le dessus ; Ta13/E6)",
+  "surveiller": "vis F1-F5 inchangées ; Y 790 à 10 du bout de FM1"
+ },
+ {
+  "id": "A2",
+  "origine": "Fixation v2",
+  "avant": "Lc1 (joue murale C5/C6)",
+  "maintenant": "supprimée ; M5 vissée sur FM1 (Y 600, 700, 790)",
+  "surveiller": "aucune joue murale en v8"
+ },
+ {
+  "id": "A3",
+  "origine": "Fixation v2, ossature v4",
+  "avant": "équerres PL de 205, Z 1740→1905, patte sous S1, vis 4×40 à travers une joue",
+  "maintenant": "platines droites 40×3 × 250, Z 1740→1990, canal [Π, Π+3] ; 4×30 dans S1, 4×25 dans TQ1",
+  "surveiller": "dépassement 105 → 190 (V5) ; V6"
+ },
+ {
+  "id": "A4",
+  "origine": "Fixation v2",
+  "avant": "TQ1 L 390, Y 15→42 derrière la joue, 4 vis 4×40",
+  "maintenant": "TQ1 L 393, Y [Π+3 → Π+30], colle D3 + 4 vis 4×60 par le dessous",
+  "surveiller": "V12"
+ },
+ {
+  "id": "A5",
+  "origine": "Ossature v4",
+  "avant": "girons de M8 sans canal : 181 / 157 / 133 / 127",
+  "maintenant": "avec canal de 3 : 184,5 (mur), 178, 154, 130, 124",
+  "surveiller": "Y du nez inchangés"
+ },
+ {
+  "id": "A6",
+  "origine": "Ossature, fixation",
+  "avant": "pente notée 0,135 et 0,1348",
+  "maintenant": "partout 0,1348 (7,68°, 82,32°)",
+  "surveiller": "—"
+ },
+ {
+  "id": "A7",
+  "origine": "Fixation v2",
+  "avant": "gris des tasseaux différents du plan général",
+  "maintenant": "palette du plan général",
+  "surveiller": "—"
+ },
+ {
+  "id": "A8",
+  "origine": "Fixation v2",
+  "avant": "S1 (solive du nez) et S1 à S15 (solives de sol) ; ligne « N1 »",
+  "maintenant": "plus de collision de noms (solives de sol sans nom)",
+  "surveiller": "—"
+ },
+ {
+  "id": "A9",
+  "origine": "Fixation v2",
+  "avant": "entailler dans les pieds de caissons si LB gêne",
+  "maintenant": "obsolète : LB ne déborde pas de plus de 27",
+  "surveiller": "—"
+ },
+ {
+  "id": "A10",
+  "origine": "Fixation v2",
+  "avant": "ordre de pose avec Lc1-Lc3, sans contrôle V4",
+  "maintenant": "ordre de pose réécrit (§7)",
+  "surveiller": "—"
+ },
+ {
+  "id": "A11",
+  "origine": "Ossature v4",
+  "avant": "R1 : Z 1975–2025 (50) ; TR3 « se prolonge »",
+  "maintenant": "R1 : Z 1980–2060 (80) ; TR3 : Y −755 → 400 (v11 : −165 → 400)",
+  "surveiller": "données d'Henri"
+ },
+ {
+  "id": "A12",
+  "origine": "Ossature v4, plan v1.2",
+  "avant": "S1 droite (Y −35→0) ; plancher 2025 ; dessous 1930 ; CP 12",
+  "maintenant": "S1 oblique ; plancher 2030 ; CP ≈ 15 ; dessous de S1 ≈ 1935 ; rive 1905",
+  "surveiller": "V8 ; épaisseur de S1 en Y (80 ou 35) à relever"
+ },
+ {
+  "id": "A13",
+  "origine": "Plan v1.2",
+  "avant": "J8 à 125,9 de large ; E3/E4 à « 250 au mur »",
+  "maintenant": "J8 à 124,5 ; E3/E4 à 247",
+  "surveiller": "à surveiller au traçage"
+ },
+ {
+  "id": "A14",
+  "origine": "Fixation v2",
+  "avant": "W1/W2 à Z 760–850 (sous le plan)",
+  "maintenant": "v9 : supprimés, avancée collée ; v11 : rétablis, vis 4×50 en biais depuis le dessus",
+  "surveiller": "V3"
+ },
+ {
+  "id": "A15",
+  "origine": "Fixation v2",
+  "avant": "Lc2 : 4 vis à Y 40–340 ; Lc3 sur un « montant de porte »",
+  "maintenant": "Lc2 : colle seule ; Lc3 supprimée",
+  "surveiller": "V11"
+ },
+ {
+  "id": "A16",
+  "origine": "Nouveau",
+  "avant": "pas de vis pour L3, L4, L5 ; Tm6 sans fixation ; paumelles sans cote",
+  "maintenant": "ajoutés : L3-L5, F14-F15, paumelles Z 180/565/950",
+  "surveiller": "V9, V10, V13"
+ },
+ {
+  "id": "A17",
+  "origine": "Plan v1.2",
+  "avant": "« colonnes C7-C8 posent sur le plan (Y 0 → 265) »",
+  "maintenant": "J8, J9 (Y ≈ 63–250) posent sur le plan ; CL2 descend au sol (Y 250–265)",
+  "surveiller": "V14"
+ },
+ {
+  "id": "A18",
+  "origine": "Plan v1.2",
+  "avant": "mezzanine « dessus 2025 », « 130 sous la mezzanine », contremarche 225",
+  "maintenant": "2030, ≈ 135, dernière contremarche 230",
+  "surveiller": "V8"
+ },
+ {
+  "id": "A19",
+  "origine": "Plan v1.2",
+  "avant": "Ta1/Ta3 « 18×18 »",
+  "maintenant": "15×18 (Y 235–250)",
+  "surveiller": "voir §10"
+ },
+ {
+  "id": "A20",
+  "origine": "Dossier v9 (V14), nid d'abeille v8",
+  "avant": "plan 38 (nid d'abeille, ou 2 CP 18 collés + 2), dessous 862, jeu frigo 12-14",
+  "maintenant": "CP Twin Okoumé CTBX 18, une couche, dessous 882, jeu frigo 32",
+  "surveiller": "V14, V18, V23"
+ },
+ {
+  "id": "A21",
+  "origine": "Dossier v9 (V14, §5)",
+  "avant": "tasseau 27×45, Z 817–862, sur la face nord de CL2",
+  "maintenant": "Tv6 plat, Z 855–882 (le tasseau pénétrait dans le frigo de 33)",
+  "surveiller": "V16"
+ },
+ {
+  "id": "A22",
+  "origine": "Complément du 11/12",
+  "avant": "« J8, J9, CL2 et E3–E5 reposent sur le plan (Y 0–265) »",
+  "maintenant": "J8, J9 (Y ≈ 63–250) seulement ; CL2 descend au sol",
+  "surveiller": "V16"
+ },
+ {
+  "id": "A23",
+  "origine": "Complément du 11/12",
+  "avant": "rail avant nommé « R1 »",
+  "maintenant": "Tv4 (R1 = traverse de mezzanine)",
+  "surveiller": "—"
+ },
+ {
+  "id": "A24",
+  "origine": "Complément du 11/12",
+  "avant": "rail avant « sur chant »",
+  "maintenant": "plat, 27 de haut au plus au-dessus du frigo",
+  "surveiller": "V17"
+ },
+ {
+  "id": "A25",
+  "origine": "Complément du 11/12",
+  "avant": "vigilances V10 à V17",
+  "maintenant": "V16 à V23 (V10 à V15 existaient) ; + V24",
+  "surveiller": "—"
+ },
+ {
+  "id": "A26",
+  "origine": "Complément du 11/12",
+  "avant": "lisse vissée dans 3 montants (Y −920, −165, 400–435)",
+  "maintenant": "V1 (Y 400–435) hors plage du plan : MC1 et montant de rive (−920) seulement ; appui Tv6",
+  "surveiller": "V21"
+ },
+ {
+  "id": "A27",
+  "origine": "Complément du 11/12",
+  "avant": "plan « jusqu'à la cloison SDB » (Y −920)",
+  "maintenant": "v10 : Y −850→250 (v9) ; v11 : Y −920→250 (Henri : « c'est 920 »)",
+  "surveiller": "V21"
+ },
+ {
+  "id": "A28",
+  "origine": "Complément du 11/12",
+  "avant": "V3 : W1/W2 à redéfinir",
+  "maintenant": "v10 : W1/W2 laissés supprimés (v9) ; v11 : rétablis, redéfinis (vis 4×50 en biais) ; Ta14 sans rôle d'appui",
+  "surveiller": "V3"
+ },
+ {
+  "id": "A29",
+  "origine": "Complément du 11/12",
+  "avant": "V2 : avancée masque 17 mm de N4",
+  "maintenant": "ne masque plus (dessous 882 > 879)",
+  "surveiller": "V2"
+ },
+ {
+  "id": "A30",
+  "origine": "Complément du 11/12",
+  "avant": "impacts reportés dans « Plan escalier v1.2 », fixation v1.1, ossature v1.1, « Plan escalier v1.3 »",
+  "maintenant": "un seul document : « Escalier Tiny - étude complète v14 »",
+  "surveiller": "—"
+ },
+ {
+  "id": "A31",
+  "origine": "Complément du 11/12",
+  "avant": "mezzanine « Z 1930–2030, solives 1905–1930 »",
+  "maintenant": "v9 : S1 ≈ 1935–2015, plancher 2015–2030, rive 1905",
+  "surveiller": "V8"
+ },
+ {
+  "id": "A32",
+  "origine": "Schéma d'ossature du 11/12",
+  "avant": "TR3 : −755 → 400 (v9, confirmée)",
+  "maintenant": "v11 : 400 → −165 (tranché) ; MC1, TR6-TR8, fenêtre cuisine nouveaux",
+  "surveiller": "V24"
+ },
+ {
+  "id": "A33",
+  "origine": "Henri, 12/12",
+  "avant": "plan CP « envisagé » (« je pense prendre »)",
+  "maintenant": "plan CP Twin Okoumé CTBX 18 VALIDÉ, une couche ; finition ouverte",
+  "surveiller": "V14, V22"
+ },
+ {
+  "id": "A34",
+  "origine": "Henri, 12/12",
+  "avant": "règle : le dossier précédent prime",
+  "maintenant": "le complément du 11/12 prime ; exceptions signalées : CL2 au sol, V1 hors plage, mezzanine mesurée, noms Tv4 et V16-V25",
+  "surveiller": "—"
+ },
+ {
+  "id": "A35",
+  "origine": "Dossier v10",
+  "avant": "plan, L7, Tv4 à Y −850 (L7 à −920)",
+  "maintenant": "PT, L7, Tv4 à Y −920 ; L7 prend MC1 et le montant de rive",
+  "surveiller": "V21"
+ },
+ {
+  "id": "A36",
+  "origine": "Henri, 12/12",
+  "avant": "tiroir T1 « disparu » (document non identifié)",
+  "maintenant": "T1 maintenu (X 452–836, Z 30–245) ; lisse L2 : jeu 3 sous la façade, 13 sous le fond",
+  "surveiller": "V25"
+ },
+ {
+  "id": "A37",
+  "origine": "Henri, 12/12 (image annotée)",
+  "avant": "CM6 X 27–435, bout de Tm6 visible (X 0–27)",
+  "maintenant": "CM6 X 0–435 (feuillure 27 × 2) ; Tm6 raccourci à Y 375–550,5",
+  "surveiller": "—"
+ },
+ {
+  "id": "A38",
+  "origine": "Henri, 12/12",
+  "avant": "FM3 Z 60–1010 : 49 mm sous Tv3 et 60 mm au-dessus du sol",
+  "maintenant": "FM3 Z 0–1059 ; PS échancrée (X 0–27, Y 805–835)",
+  "surveiller": "V9"
+ },
+ {
+  "id": "A39",
+  "origine": "Henri, 12/12",
+  "avant": "CM1 Z 27–204 : 27 mm de vide sous la contremarche 1",
+  "maintenant": "CM1 Z 0–204 ; L1 et L2 à X 1238",
+  "surveiller": "—"
+ },
+ {
+  "id": "A40",
+  "origine": "Henri, 12/12",
+  "avant": "J7, J9, J8 : trois pièces",
+  "maintenant": "J7 unique en gradins (géométrie inchangée)",
+  "surveiller": "—"
+ },
+ {
+  "id": "A41",
+  "origine": "Henri, 12/12",
+  "avant": "PT et avancée PTa : deux boîtes",
+  "maintenant": "une seule pièce en L, sans joint",
+  "surveiller": "—"
+ },
+ {
+  "id": "A42",
+  "origine": "Henri, 12/12 (image annotée)",
+  "avant": "Tm6 : interprétation « à confirmer »",
+  "maintenant": "confirmé : le tasseau du point 1 est Tm6",
+  "surveiller": "—"
+ },
+ {
+  "id": "A43",
+  "origine": "Henri, 12/12",
+  "avant": "J7, J9, J8 « à confirmer » ; pourquoi trois pièces ?",
+  "maintenant": "confirmé ; une seule pièce (déjà J7 unique depuis la v12)",
+  "surveiller": "—"
+ },
+ {
+  "id": "A44",
+  "origine": "Schéma d'ossature (autoritaire v13)",
+  "avant": "MC1 (≈ −185 → −150), TR6-TR8 « à confirmer (V24) »",
+  "maintenant": "MC1 centre −165 (≈ −182 → −148) ; TR6, TR7, TR8 confirmées ; V24 réduite",
+  "surveiller": "V24"
+ },
+ {
+  "id": "A45",
+  "origine": "Schéma d'ossature",
+  "avant": "R1 : Y 0–400 (v9), « semble aller à 435 »",
+  "maintenant": "R1 : Y −165 → 400 (entre MC1 et V1)",
+  "surveiller": "V24"
+ },
+ {
+  "id": "A46",
+  "origine": "Schéma d'ossature",
+  "avant": "TR4, TR5 : « longueur à définir »",
+  "maintenant": "Y 865 → 1000+ (se prolongent côté salon)",
+  "surveiller": "V24"
+ },
+ {
+  "id": "A47",
+  "origine": "Schéma d'ossature",
+  "avant": "montant de rive « mince », sans nom",
+  "maintenant": "MC2 (Y −920 → −895, ≈ 25)",
+  "surveiller": "V21, V24"
+ },
+ {
+  "id": "A48",
+  "origine": "Schéma d'ossature",
+  "avant": "fenêtre cuisine seule, fenêtre salon non notée",
+  "maintenant": "Fen-C (Y −165→−920) et Fen-S (Y 865→1000+), Z 1225–1695, dans le plan du mur",
+  "surveiller": "V26"
+ },
+ {
+  "id": "A49",
+  "origine": "Henri, 12/12",
+  "avant": "plans sans fenêtres ni ossature voisine",
+  "maintenant": "fenêtres et ossature dans les vues du PDF (§8.2) ; meuble cuisine : §9.2, KC1 à KC7",
+  "surveiller": "V26"
+ },
+ {
+  "id": "A50",
+  "origine": "Second lecteur, 12/12 (#1)",
+  "avant": "Tv4 « portée par AP1 et Tv6 » (elles ne se touchent pas)",
+  "maintenant": "Tv4 prolongée à Y 300, about sur Ta14 (PROPOSÉ) ; Tv6 porte le plan sur X 0–435 seulement",
+  "surveiller": "V16, V17"
+ },
+ {
+  "id": "A51",
+  "origine": "Second lecteur (#2)",
+  "avant": "« 79 pièces » (v9) puis « 82 » : deux conventions",
+  "maintenant": "84 boîtes, PL1 et PL2 comprises (82 sans) ; convention écrite au §5 et §13",
+  "surveiller": "—"
+ },
+ {
+  "id": "A52",
+  "origine": "Henri, 12/12 (#3)",
+  "avant": "§1 « Escalier Tiny - dossier A850 vN »",
+  "maintenant": "PDF « Escalier Tiny - étude complète vN.pdf » ; DP « Dossier de Passation vxxx - Escalier Tiny - étude complète.md »",
+  "surveiller": "—"
+ },
+ {
+  "id": "A53",
+  "origine": "Second lecteur (#4, #5)",
+  "avant": "fenêtres sur les vues EST et NORD ; limite d'ossature Y ≥ −300, Z ≤ 2150 partout",
+  "maintenant": "fenêtres sur la vue EST seulement (+ perspectives, coupes) ; limites par vue (§8.1)",
+  "surveiller": "—"
+ },
+ {
+  "id": "A54",
+  "origine": "Second lecteur (#6, #7)",
+  "avant": "V25 : L2 jusqu'à X 1250 ; §4.3 : E3/E4 250, E5 187,5 au mur",
+  "maintenant": "L2 à X 1238 ; E3/E4 247, E5 184,5 au mur",
+  "surveiller": "V25"
+ },
+ {
+  "id": "A55",
+  "origine": "Second lecteur (#8, #9, #10)",
+  "avant": "vis 5×80 : 15 ; 5×70 : ≈ 32 ; panneaux 2500 × 1220 seuls ; pas de 27×27",
+  "maintenant": "5×80 : 19 ; 5×70 : 25 ; 4×50 ≥ 3 ; 4×40 : 3 ; deux formats de panneau ; 27×27 ajouté",
+  "surveiller": "—"
+ },
+ {
+  "id": "A56",
+  "origine": "Second lecteur (#11)",
+  "avant": "Tv6 posée avant C7-C8 mais collée sur CL2",
+  "maintenant": "CL2 d'abord, puis Tv6, L7, plan",
+  "surveiller": "§7"
+ },
+ {
+  "id": "A57",
+  "origine": "Second lecteur (#12)",
+  "avant": "W1/W2 : 4×50 « ≤ 30° »",
+  "maintenant": "≈ 17° (limite 21° sans marge)",
+  "surveiller": "V3"
+ },
+ {
+  "id": "A58",
+  "origine": "Second lecteur (mineurs)",
+  "avant": "LB « affleure le plancher » ; section « 35 en Y » pour tout ; règle 5 sans les fenêtres ; Y < 0 pour le plan ; axe « Y » du schéma ; penderie sans C7 ; « 9 pièces de tiroirs » ; phrase du §13",
+  "maintenant": "LB dépasse de 15 ; section en Y ou en Z ; règle 5 mise à jour ; plan jusqu'à Y 250 ; axe −Y ; P déborde sur C7 ; 12 pièces ; phrase corrigée",
+  "surveiller": "—"
+ },
+ {
+  "id": "A59",
+  "origine": "Second lecteur (agencement)",
+  "avant": "pas de sommaire ; historique dans le §5 ; §4.7 ouvert dans « validé » ; V26 après « Résolus » ; §9 mélangé ; §11 non classé ; annexe B cumulée ; « NOUVEAU » partout",
+  "maintenant": "sommaire ; §5 propre ; meuble cuisine en §9.2 ; V26 après V25 ; §9 en 9.1 / 9.2 / 9.3 ; §11 par thème ; annexe B v14 ; « NOUVEAU » = v14",
+  "surveiller": "—"
+ }
+]

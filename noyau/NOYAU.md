@@ -40,8 +40,8 @@
 1. **v14 livrée** (DP intégral, 877 lignes). Pack allégé créé (ce noyau + `model.py` + `check.py` + générateur de base + archives).
 2. **Modèle** : 84 boîtes, 0 collision, vis 5×80 = 19, 5×70 = 25, 4×60 = 4, 4×50 = 3, 4×40 = 3, 4×25 = 4, 4×30 = 4, 3 paumelles. `tools/check.py` le vérifie.
 3. **Non géométrisés (OUVERT)** : AP1, Tv5 (V16/V17), meuble cuisine/évier (KC1–KC7, V26).
-4. **Générateur PDF** : base écrite (cadre, vues SUD/EST/NORD/DESSUS, élévation ossature, tableaux, contrôle de chevauchement) ; **chapitres STUB** : `python3 gen/build.py --status`. Aucun PDF v14 produit.
-5. **Prochaine action proposée** : (a) Henri tranche les décisions en attente ci-dessous ; (b) conception meuble cuisine/AP1/Tv5 (KC1–KC7) ; (c) complétion du générateur chapitre par chapitre ; (d) PDF **seulement sur feu vert**.
+4. **Générateur PDF complet** (`gen/`) : tous les chapitres écrits (`python3 gen/build.py --status`), 53 pages, 2 passes (sommaire, ch. 7), 0 chevauchement, une astérisque par V (contrôle intégré). Rendu de test relu par planches ; **aucun PDF livré** (feu vert attendu). Limites : mise en page des vues à affiner (cotes partielles, vues petites), couverture/perspectives en axonométrie, photo du nez non incluse, pièces de tiroirs et épaisseurs = hypothèses (marquées), calepinage par rangées sans optimisation (chutes élevées).
+5. **Prochaine action proposée** : (a) Henri tranche les décisions en attente ci-dessous ; (b) conception meuble cuisine/AP1/Tv5 (KC1–KC7) ; (c) Henri relit un rendu de test et liste les retouches de mise en page ; (d) PDF final **seulement sur feu vert**.
 
 **Décisions en attente d'Henri :** Tv4 about sur Ta14 · convention 84 · source des prix §4.6 (« message du 11/12 ») · KC1–KC7 · finition du plan (V22 : A époxy+PU bi-composant recommandée / B stratifié compact / C vernis marine) · densité du Twin Okoumé (V23, hypothèse 8 kg/m²) · épaisseurs ossature/MC2/ouvrants/Fen-S (V24) · T1/L2 (V25 : A entailler L2 10 / B remonter T1 de 5 / C L2 en deux tronçons) · tenue de CL2 posée seule · W1/W2 à 17° · cotes S1/mezzanine à confirmer au mètre (V8).
 

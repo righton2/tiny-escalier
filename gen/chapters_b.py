@@ -1,0 +1,354 @@
+"""Chapitres : 3 (suite), 4 (éléments), 5 (débit), 6 (mise en œuvre), 7 (vigilances), annexes."""
+import json, os, math, collections
+import lib, iso
+from lib import M, Page, Rectangle, Polygon, plt, auto_label, dim, ticks, CTX, table_pages
+from reg import chap
+from chapters_a import ossature_est, KEYS_ESC, FMT_Y
+
+REELLES = {"TQ1": (393, 45, 27), "PL1": (250, 40, 3), "PL2": (250, 40, 3)}      # dimensions réelles des pièces obliques étroites
+def dims3(k):
+    if k in REELLES: return list(REELLES[k])
+    b = M.PIECES[k].box; return sorted((b[1] - b[0], b[3] - b[2], b[5] - b[4]), reverse=True)
+
+# ------------------------------------------------------------------ chapitre 3 (suite)
+def coupe_page(ref, titre, n, specs):
+    """specs : liste de (titre, axis, val, mode, xlim, ylim, xt, yt, xl, yl, xfmt, mezz)"""
+    pg = Page(titre, ref, n); w = 0.92 / len(specs)
+    for i, (t, axis, val, mode, xlim, ylim, xt, yt, xl, yl, xf, mz) in enumerate(specs):
+        a = pg.fig.add_axes((0.04 + i * w + 0.01, 0.13, w - 0.02, 0.74)); a.set_aspect("equal", adjustable="box")
+        cut = lib.draw_cut(pg, a, axis, val, mode)
+        if mz:
+            for h0, h1, z0, z1 in mz: a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=1))
+        a.set_xlim(*xlim); a.set_ylim(*ylim); ticks(a, xt, yt, xl, yl, xfmt=xf)
+        a.plot([xlim[0], xlim[1]], [0, 0], color="k", lw=0.8)
+        pg.text(a, 0.5, 1.02, t, transform=a.transAxes, ha="center", fontsize=7.5, weight="bold")
+        for k in sorted(cut)[:14]:
+            b = M.PIECES[k].box
+            c = {"Y": ((b[0] + b[1]) / 2, (b[4] + b[5]) / 2), "YN": (-(b[0] + b[1]) / 2, (b[4] + b[5]) / 2), "X": (-(b[2] + b[3]) / 2, (b[4] + b[5]) / 2)}[mode]
+            auto_label(pg, a, k, c, unit=(xlim[1] - xlim[0]) / 22, fs=5.8)
+    return pg
+
+@chap("3.3", "Coupes A-A, B-B, C-C, D-D")
+def c33(n):
+    sudx = (-100, 1400); zt = list(range(0, 2800, 500))
+    mzS = [(0, 1400, *M.MEZZANINE["plancher_z"])]
+    p1 = coupe_page("3.3", "Coupes A-A (Y 200) et B-B (Y 700) — vue SUD, on regarde vers le nord", n, [
+        ("Coupe A-A à Y 200 : volée 2 et frigo", 1, 200, "Y", sudx, (-100, 2300), list(range(0, 1400, 250)), zt, "X (mm)", "Z (mm)", None, mzS),
+        ("Coupe B-B à Y 700 : volée 1 et penderie", 1, 700, "Y", sudx, (-100, 2300), list(range(0, 1400, 250)), zt, "X (mm)", "Z (mm)", None, mzS)])
+    p1.triad(p1.fig.axes[0], (1200, 300), [(1, 0, "X"), (0, 1, "Z")], 200)
+    p2 = coupe_page("3.3", "Coupes C-C (X 405, vue EST) et D-D (Y −600, vue NORD)", n + 1, [
+        ("Coupe C-C à X 405 : nez, platines, tiroirs", 0, 405, "X", (-1000, 950), (-100, 2300), list(range(-1000, 951, 250)), zt, "Y (mm)", "Z (mm)", lambda v: f"{-v:g}", [(-310, 920, *M.MEZZANINE["plancher_z"])]),
+        ("Coupe D-D à Y −600 : mur, cavité, plan, Fen-C", 1, -600, "YN", (-1400, 150), (-100, 2300), list(range(-1250, 101, 250)), zt, "−X (mm) : mur à droite", "Z (mm)", lambda v: f"{-v:g}", [(-1400, 0, *M.MEZZANINE["plancher_z"])])])
+    b = p2.fig.axes[1]
+    for k, (d, y0, y1, z0, z1, sec, role) in M.OSSATURE.items():
+        if y0 <= -600 <= y1: b.add_patch(Rectangle((0, z0), 45, z1 - z0, fc=lib.ORANGE, ec="#a55a00", lw=0.4, alpha=0.6, zorder=2))
+    y0, y1, z0, z1 = M.FENETRES["Fen-C"]; b.add_patch(Rectangle((0, z0), 45, z1 - z0, fc=lib.BLEU, ec="#3b8aa3", lw=0.5, zorder=2.5))
+    p2.text(b, 100, 1460, "Fen-C", fontsize=7, color="#1f5a70", ha="center")
+    p2.triad(p2.fig.axes[0], (700, 250), [(-1, 0, "−Y"), (0, 1, "Z")], 200)
+    p2.note("CONSEIL", "Les coupes A-A et B-B regardent vers le nord (vue SUD) ; C-C vue de l'est ; D-D vue du nord, mur à droite, ossature orange.")
+    return [p1, p2]
+
+@chap("3.4", "Tableau des fixations")
+def c34(n):
+    rows = [[r, v, q, e, c, nt] for r, v, q, e, c, nt in M.FIXATIONS]
+    tot = collections.Counter()
+    for r, v, q, e, c, nt in M.FIXATIONS: tot[v] += q
+    rows.append(["Total", " ; ".join(f"{v} : {q}" for v, q in tot.items()), "", "", "", "autres vis (liaison de Tv4, tourillons) à recompter"])
+    return table_pages("3.4", "Tableau des fixations", n, ["Réf.", "Vis", "Qté", "Élément", "Fixé sur", "Position et remarque"], rows, [.10, .13, .05, .12, .14, .46], fs=7, ast="3.4")
+
+@chap("3.5", "Éléments de fixation")
+def c35(n):
+    rows = []
+    for k in ("FM1", "FM2", "FM3", "Tm6", "TQ1", "PL1", "PL2", "L7", "Tv4", "Tv6"):
+        p = M.PIECES[k]; d = dims3(k); b = p.box
+        rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}", f"X {b[0]:g}–{b[1]:g} ; Y {b[2]:.0f}–{b[3]:.0f} ; Z {b[4]:g}–{b[5]:g}", p.role])
+    rows += [["Bande de joint", "Tescon Vana ou butyle, 50 mm", "—", "≈ 2 m", "sous FM1 (400), FM2 (400), FM3 (1060)", "vis 5×80 à travers, patch sous chaque tête"],
+             ["Paumelles", "3 de surface", "—", "—", "Z 180, 565, 950 sur FM3 et PP", "V9"]]
+    return table_pages("3.5", "Éléments de fixation", n, ["ID", "Désignation", "Matériau", "Dimensions (mm)", "Position", "Rôle"], rows, [.08, .20, .13, .15, .22, .22], fs=6.8)
+
+# ------------------------------------------------------------------ chapitre 4
+def small_cut(pg, rect, axis, val, mode, xlim, ylim, xt, yt, xl, yl, xf, title, ids):
+    a = pg.fig.add_axes(rect); a.set_aspect("equal", adjustable="box")
+    cut = lib.draw_cut(pg, a, axis, val, mode); a.set_xlim(*xlim); a.set_ylim(*ylim); ticks(a, xt, yt, xl, yl, xfmt=xf)
+    pg.text(a, 0.5, 1.02, title, transform=a.transAxes, ha="center", fontsize=7.5, weight="bold")
+    for k in ids:
+        if k in cut:
+            b = M.PIECES[k].box; c = ((b[0] + b[1]) / 2, (b[4] + b[5]) / 2) if mode == "Y" else (-(b[2] + b[3]) / 2, (b[4] + b[5]) / 2)
+            auto_label(pg, a, k, c, unit=(xlim[1] - xlim[0]) / 22, fs=5.8)
+    return a
+
+@chap("4.1", "Penderie et tiroirs")
+def c41(n):
+    pg = Page("Penderie (coupe Y-Z à X 100) et tiroirs T1-T3 (coupe à X 600)", "4.1", n)
+    small_cut(pg, (0.05, 0.13, 0.43, 0.74), 0, 100, "X", (-950, 100), (-100, 2000), list(range(-900, 101, 250)), list(range(0, 2001, 250)), "Y (mm)", "Z (mm)", lambda v: f"{-v:g}",
+              "Coupe à X 100 : penderie P", ["PS", "PSb", "M5", "M6", "M7", "E6", "CM7", "CL2", "CM6", "E3", "E5", "PT", "L7", "FRIGO"])
+    small_cut(pg, (0.53, 0.13, 0.43, 0.74), 0, 600, "X", (-950, 100), (-100, 1300), list(range(-900, 101, 250)), list(range(0, 1301, 250)), "Y (mm)", "Z (mm)", lambda v: f"{-v:g}",
+              "Coupe à X 600 : niche N4, tiroirs, plan", ["M4", "Ta14", "PT", "Tv4", "FRIGO", "T1", "T2", "T3", "CT1", "CT2", "CT3", "L2", "Tv1", "Tv2", "Tv3"])
+    pg.ast("4.1"); pg.note("ATTENTION", "T1 (tiroir du bas) maintenu : la lisse L2 passe sous sa façade (jeu 3) et sous le fond (jeu 13), vérifier à blanc (V25).")
+    return [pg]
+
+@chap("4.2", "Niches et étagères")
+def c42(n):
+    pg = Page("Niches N1 à N4 (vue SUD) et étagères", "4.2", n)
+    a = pg.fig.add_axes((0.04, 0.50, 0.92, 0.40)); a.set_aspect("equal", adjustable="box")
+    lib.draw_vue(pg, a, "SUD", pieces=set(M.PIECES) - set(M.ENVIRONNEMENT) - set(M.PLAN_DE_TRAVAIL)); a.set_xlim(380, 1320); a.set_ylim(-60, 960)
+    ticks(a, list(range(400, 1301, 100)), list(range(0, 951, 250)), "X (mm)", "Z (mm)")
+    for nm, x, z, *_ in M.NICHES:
+        x0, x1 = (float(v) for v in x.split("–")); z0, z1 = (float(v) for v in z.split("–"))
+        a.add_patch(Rectangle((x0, z0), x1 - x0, z1 - z0, fc="none", ec="#7e57a8", lw=1.0, ls="--", zorder=7))
+        pg.text(a, (x0 + x1) / 2, (z0 + z1) / 2, nm, fontsize=8, ha="center", va="center", weight="bold")
+    rows = [[nm, x, z, bas, haut, g, d, ci] for nm, x, z, bas, haut, g, d, ci in M.NICHES]
+    t = pg.fig.add_axes((0.04, 0.13, 0.92, 0.32)); t.set_xlim(0, 1); t.set_ylim(0, 1); t.axis("off")
+    cols = ["Niche", "X", "Z intérieur", "Bas", "Haut", "Gauche", "Droite", "Cloison"]; xs = [0, .08, .22, .36, .50, .64, .78, .90]
+    t.add_patch(Rectangle((0, .82), 1, .12, fc="#222", ec="none"))
+    for x, c in zip(xs, cols): pg.text(t, x + .005, .88, c, color="white", fontsize=7, va="center", weight="bold")
+    for i, r in enumerate(rows):
+        y = .82 - .13 * (i + 1)
+        if i % 2 == 0: t.add_patch(Rectangle((0, y), 1, .13, fc=lib.ALT, ec="none"))
+        for x, v in zip(xs, r): pg.text(t, x + .005, y + .065, v, fontsize=7, va="center")
+    pg.text(t, 0, 0.1, "N5 : Y 375–562,5, Z 1102–1329 ; fermée au sud (CM6), ouverte à l'est par une fenêtre dans J6.", fontsize=7, va="center")
+    pg.ast("4.2"); pg.note("ATTENTION", "Fonds de N1/N2 sur planchers E7/E8 (V1) ; stabilité de la volée 1 sans J1, J2, J4 : à contrôler avant collage (V4).")
+    return [pg]
+
+def sapin_keys(): return [k for k, p in M.PIECES.items() if p.mat.startswith("Sapin") or p.grp in ("PL", "FM")]
+
+@chap("4.3", "Renforts en sapin (vue de dessus)")
+def c43(n):
+    pg = Page("Renforts en sapin : vue de dessus (sapin gris foncé, panneaux transparents)", "4.3", n); a = pg.ax()
+    sap = set(sapin_keys())
+    for k, p in sorted(M.PIECES.items(), key=lambda kv: kv[1].box[5]):
+        if k in M.ENVIRONNEMENT or k in ("PT", "PTa"): continue
+        poly = iso.piece_poly(k)
+        dark = k in sap
+        a.add_patch(Polygon([(x, -y) for x, y in poly], fc="#555" if dark else "#eeeeee", ec="#222" if dark else "#aaa", lw=0.4, alpha=1.0 if dark else 0.55, zorder=3 if dark else 1))
+    a.add_patch(Rectangle((-45, -950), 45, 1150, fc=lib.ORANGE, ec="#a55a00", lw=0.4, alpha=0.45, zorder=1))
+    a.set_xlim(-120, 1500); a.set_ylim(-950, 200); ticks(a, list(range(0, 1500, 250)), list(range(-950, 201, 250)), "X (mm)", "Y (mm)", yfmt=FMT_Y)
+    pg.triad(a, (1300, 120), [(1, 0, "X"), (0, 1, "−Y")], 120)
+    for k in ("L1", "L2", "L3", "L4", "L5", "LM", "Tm6", "FM1", "FM2", "FM3", "TQ1", "Tv1", "Tv2", "Tv3", "L7", "Tv4", "Tv6"):
+        b = M.PIECES[k].box; d = dims3(k)
+        auto_label(pg, a, f"{k}  {d[2]:g}×{d[1]:g} - L {d[0]:g}", ((b[0] + b[1]) / 2, -(b[2] + b[3]) / 2), unit=45, fs=5.8)
+    return [pg]
+
+@chap("4.4", "Renforts : perspective SE")
+def c44(n):
+    pg = Page("Renforts : perspective SE (sapin et platines)", "4.4", n); a = pg.ax()
+    keys = [k for k in sapin_keys() if k not in M.ENVIRONNEMENT]
+    iso.draw_iso(pg, a, "SE", keys=keys + ["M8"], ossature=True, fenetres=False, mezzanine=False, zmax=2200)
+    iso.triad_iso(pg, a, "SE", (a.get_xlim()[0] + 250, a.get_ylim()[0] + 300), 280)
+    iso.label_ids(pg, a, "SE", ["FM1", "FM2", "FM3", "Tm6", "TQ1", "PL1", "PL2", "L7", "Tv4", "Tv6", "LM", "L1", "L2", "Ta14"])
+    return [pg]
+
+@chap("4.5", "Tableau des éléments")
+def c45(n):
+    rows = []
+    for k, p in M.PIECES.items():
+        d = dims3(k); rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}", f"{p.box[0]:g}–{p.box[1]:g}", f"{p.box[2]:.0f}–{p.box[3]:.0f}", f"{p.box[4]:g}–{p.box[5]:g}"])
+    for k, mat, desc, (a_, b_, c_) in M.tiroirs():
+        rows.append([k, desc + " (indicatif)", mat, f"{a_:g} × {b_:g} × {c_:g}", "—", "—", "—"])
+    return table_pages("4.5", "Tableau des éléments", n, ["ID", "Désignation", "Matériau", "Dim. (emprise, mm)", "X", "Y", "Z"], rows, [.08, .26, .17, .17, .10, .11, .11], fs=6.6, maxrows=17)
+
+@chap("4.6", "Plan de travail")
+def c46(n):
+    pg = Page("Plan de travail et ses appuis : dessus et vue EST", "4.6", n)
+    a = pg.fig.add_axes((0.04, 0.13, 0.36, 0.77)); a.set_aspect("equal", adjustable="box")
+    lib.draw_dessus(pg, a); a.set_xlim(-100, 800); a.set_ylim(-400, 1100)
+    ticks(a, list(range(0, 801, 200)), list(range(-400, 1101, 200)), "X (mm)", "Y (mm) : mezzanine en haut", yfmt=FMT_Y)
+    pg.text(a, 0.5, 1.01, "vue de dessus", transform=a.transAxes, ha="center", fontsize=7.5, weight="bold")
+    for k in ("PT", "PTa", "L7", "Tv4", "Tv6", "FRIGO", "Ta14", "J8"):
+        if k in M.PIECES:
+            b = M.PIECES[k].box; auto_label(pg, a, k, ((b[0] + b[1]) / 2, -(b[2] + b[3]) / 2), unit=40, fs=6)
+    pg.triad(a, (650, -300), [(1, 0, "X"), (0, 1, "−Y")], 80)
+    b = pg.fig.add_axes((0.44, 0.13, 0.52, 0.77)); b.set_aspect("equal", adjustable="box")
+    lib.draw_vue(pg, b, "EST", pieces=set(M.PIECES) - {"CT1", "CT2", "CT3"}); b.set_xlim(-400, 1050); b.set_ylim(-60, 1500)
+    ticks(b, list(range(-400, 1001, 200)), list(range(0, 1501, 250)), "Y (mm)", "Z (mm)", xfmt=lambda v: f"{-v:g}")
+    pg.text(b, 0.5, 1.01, "vue EST (salon à gauche, mezzanine à droite)", transform=b.transAxes, ha="center", fontsize=7.5, weight="bold")
+    for k in ("PT", "L7", "Tv4", "Tv6", "FRIGO", "CL2"):
+        bb = M.PIECES[k].box; auto_label(pg, b, k, (-(bb[2] + bb[3]) / 2, (bb[4] + bb[5]) / 2), unit=45, fs=6)
+    pg.triad(b, (850, 150), [(-1, 0, "−Y"), (0, 1, "Z")], 130)
+    pg.ast("4.6"); pg.note("ATTENTION", "Au-dessus du frigo : pièces plates de 27 au plus (jeu 32) ; descente de charges de J8/J9 et about de Tv4 sur Ta14 à vérifier (V16, V17).")
+    rows = []
+    for k in ("PT", "PTa", "L7", "Tv4", "Tv6", "Ta14", "FRIGO"):
+        p = M.PIECES[k]; d = dims3(k); rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}", p.role])
+    rows += [["Tv5", "Reprise sous J8/J9", "à définir", "—", "non géométrisée (V16)"], ["AP1", "Appui côté évier", "à définir", "—", "non géométrisée (V16, V17, KC5)"]]
+    return [pg] + table_pages("4.6", "Plan de travail : pièces et appuis", n + 1, ["ID", "Désignation", "Matériau", "Dimensions (mm)", "Rôle"], rows, [.07, .24, .20, .17, .32], fs=7)
+
+@chap("4.7", "Meuble cuisine (OUVERT)")
+def c47(n):
+    zones = [["Escalier", "223 → 300", "Tv6 sur CL2 ; about de Tv4 sur Ta14 ; J8, J9, E3-E5, M4, PTa au-dessus", "aucune"],
+             ["Frigo", "−350 → 250", "frigo 600 × 600 × 850, jeu 32 : pièces plates ≤ 27", "Fen-C dès Y −165"],
+             ["Meuble / évier", "−920 → −350 (570)", "libre de Z 0 à 882 ; cavité vide derrière, MC2 en bout", "Fen-C, appui Z 1225"]]
+    kc = [["KC1", "Évier : modèle ou cotes de découpe, bac simple ou double, égouttoir, position en Y"],
+          ["KC2", "Fen-C : fixe ou ouvrante, sens d'ouverture, cadre, tablette, store ; hauteur du robinet"],
+          ["KC3", "Structure du meuble : A cadre sapin et chutes (recommandée), B caisson CP, C pieds seuls"],
+          ["KC4", "Façade : portes, tiroirs ou ouvert"], ["KC5", "AP1 : position et jeu latéral contre le frigo"],
+          ["KC6", "Crédence : matériau, hauteur, étanchéité"], ["KC7", "Réseaux (eau, évacuation, 230 V) et nature de la cloison SDB"]]
+    p1 = table_pages("4.7", "Meuble cuisine : zones sous le plan (rien n'est décidé ni dessiné)", n, ["Zone", "Y", "Sous le plan", "Fenêtre au-dessus"], zones, [.14, .16, .50, .20], fs=7.5, ast="4.7")
+    p2 = table_pages("4.7", "Meuble cuisine : décisions attendues (KC1 à KC7)", n + 1, ["Réf.", "Question à Henri"], kc, [.08, .92], fs=7.5,
+                     note=("À VALIDER", "Direction proposée : meuble autoportant (cadre sapin 27×45 et chutes de CP 18), L7 en traverse arrière, plan collé D3 et vissé par le dessous."))
+    return p1 + p2
+
+# ------------------------------------------------------------------ chapitre 5 : débit et calepinage
+KERF = 4
+FORMATS = {"CP Twin Okoumé CTBX 18": (3100, 1530)}; DEFAULT_FMT = (2500, 1220)
+
+def panel_pieces():
+    out = collections.defaultdict(list)
+    for k, p in M.PIECES.items():
+        if not (p.mat.startswith("CP") or p.mat in ("P9", "P6")): continue
+        if k == "PTa": continue
+        if k in M.OBLIQUES:
+            xs = [x for x, y in iso.piece_poly(k)]; ys = [y for x, y in iso.piece_poly(k)]
+            d = sorted((max(xs) - min(xs), max(ys) - min(ys), p.box[5] - p.box[4]), reverse=True)
+        elif k == "PT":
+            d = sorted((600, 1220, 18), reverse=True)           # PT + PTa en une seule pièce en L (emprise)
+        else: d = dims3(k)
+        out[p.mat].append((k if k != "PT" else "PT+PTa", d[0], d[1]))
+    for k, mat, desc, (a, b, c) in M.tiroirs():
+        out[mat].append((k, max(a, b), min(a, b)))
+    return out
+
+def shelf(pieces, fmt):
+    """rangées : tri par largeur décroissante ; retourne liste de panneaux [(k,x,y,L,W)] et pièces trop grandes"""
+    Lp, Wp = fmt; panels = []; big = []
+    cur = None
+    for k, L, W in sorted(pieces, key=lambda t: (-t[2], -t[1])):
+        if L > Lp or W > Wp: big.append(k); continue
+        placed = False
+        for pn in panels:
+            for row in pn["rows"]:
+                if W <= row["h"] and row["x"] + L <= Lp:
+                    pn["items"].append((k, row["x"], row["y"], L, W)); row["x"] += L + KERF; placed = True; break
+            if placed: break
+            if pn["y"] + W <= Wp:
+                row = {"y": pn["y"], "h": W, "x": 0}; pn["rows"].append(row); pn["y"] += W + KERF
+                pn["items"].append((k, 0, row["y"], L, W)); row["x"] = L + KERF; placed = True; break
+        if not placed:
+            pn = {"rows": [], "items": [], "y": 0}; row = {"y": 0, "h": W, "x": L + KERF}; pn["rows"].append(row); pn["y"] = W + KERF
+            pn["items"].append((k, 0, 0, L, W)); panels.append(pn)
+    return panels, big
+
+def tasseaux():
+    g = collections.defaultdict(list)
+    for k, p in M.PIECES.items():
+        if not p.mat.startswith("Sapin"): continue
+        d = dims3(k); sec = f"{max(d[2], d[1]):g}×{min(d[2], d[1]):g}" if False else None
+        a_, b_ = sorted((d[1], d[2]), reverse=True)
+        sect = {(27, 45): "27×45", (45, 27): "27×45", (30, 27): "27×30", (27, 27): "27×27", (84, 27): "27×84", (70, 27): "27×70", (18, 18): "18×18"}.get((round(a_), round(b_)), f"{b_:g}×{a_:g}")
+        g[sect].append((k, d[0]))
+    return g
+
+def ffd(items, L=2400):
+    bars = []
+    for k, l in sorted(items, key=lambda t: -t[1]):
+        for b in bars:
+            if b["used"] + l + KERF <= L: b["items"].append((k, l)); b["used"] += l + KERF; break
+        else: bars.append({"items": [(k, l)], "used": l + KERF})
+    return bars
+
+@chap("5.1", "Récapitulatif du débit")
+def c51(n):
+    rows = []
+    for mat, items in panel_pieces().items():
+        fmt = FORMATS.get(mat, DEFAULT_FMT); panels, big = shelf(items, fmt)
+        surf = sum(L * W for k, L, W in items) / 1e6; tot = len(panels) * fmt[0] * fmt[1] / 1e6
+        rows.append([mat, f"{fmt[0]} × {fmt[1]}", len(items), f"{surf:.2f} m²", len(panels), f"{tot - surf:.2f} m² ({(tot - surf) / tot * 100:.0f} %)" if tot else "", ", ".join(big)])
+    t1 = table_pages("5.1", "Débit : panneaux (trait de scie 4)", n, ["Panneau", "Format", "Pièces", "Surface", "Panneaux", "Chute", "Trop grandes"], rows, [.20, .12, .08, .11, .10, .22, .17], fs=7.2)
+    rows2 = []
+    for sect, items in tasseaux().items():
+        bars = ffd(items); tl = sum(l for k, l in items) / 1000
+        rows2.append([f"Sapin {sect}", len(items), f"{tl:.2f} m", len(bars), f"{len(bars) * 2.4 - tl:.2f} m"])
+    rows2 += [["Platines acier 40×3", 2, "0,5 m", "1 bande de 500", "—"]]
+    t2 = table_pages("5.1", "Débit : tasseaux (barres de 2400, trait de scie 4)", n + len(t1), ["Section", "Pièces", "Longueur utile", "Barres", "Chute"], rows2, [.30, .12, .22, .18, .18], fs=7.2)
+    tot = collections.Counter()
+    for r, v, q, e, c, nt in M.FIXATIONS: tot[v] += q
+    rows3 = [[v, q] for v, q in tot.items()] + [["Colle D3, colle PU, silicone", "selon besoin"], ["Coulisses 500 (25 kg)", "3 paires"]]
+    t3 = table_pages("5.1", "Fournitures indicatives", n + len(t1) + len(t2), ["Fourniture", "Quantité"], rows3, [.6, .4], fs=7.2,
+                     note=("CONSEIL", "Panneaux 2500 × 1220 supposés pour le reste : à adapter au stock réel ; chutes du Twin Okoumé (≈ 4 m²) réutilisables pour le meuble."))
+    return t1 + t2 + t3
+
+@chap("5.2", "Calepinage des panneaux")
+def c52(n):
+    pages = []; blocks = []
+    for mat, items in panel_pieces().items():
+        fmt = FORMATS.get(mat, DEFAULT_FMT); panels, big = shelf(items, fmt)
+        for i, pn in enumerate(panels): blocks.append((mat, fmt, i + 1, len(panels), pn))
+    for j in range(0, len(blocks), 2):
+        pg = Page("Calepinage des panneaux", "5.2", n + j // 2)
+        for i, (mat, fmt, idx, tot, pn) in enumerate(blocks[j:j + 2]):
+            a = pg.fig.add_axes((0.05, 0.50 - i * 0.37, 0.90, 0.34)) if False else pg.fig.add_axes((0.05, 0.13 + (1 - i) * 0.375, 0.90, 0.33))
+            a.set_xlim(-50, fmt[0] + 50); a.set_ylim(fmt[1] + 60, -80); a.set_aspect("equal", adjustable="box"); a.axis("off")
+            a.add_patch(Rectangle((0, 0), fmt[0], fmt[1], fc="white", ec="#222", lw=0.8))
+            for k, x, y, L, W in pn["items"]:
+                a.add_patch(Rectangle((x, y), L, W, fc="#e6e6e6", ec="#333", lw=0.5, hatch="//" if "(hyp" in mat else None))
+                if L > 160 and W > 70: pg.text(a, x + L / 2, y + W / 2, f"{k}\n{L:g}×{W:g}", fontsize=5.6, ha="center", va="center")
+            pg.text(a, 0, -50, f"{mat} — {fmt[0]} × {fmt[1]} — panneau {idx}/{tot}", fontsize=7.5, weight="bold", va="center")
+        pages.append(pg)
+    return pages
+
+@chap("5.3", "Calepinage des tasseaux")
+def c53(n):
+    blocks = []
+    for sect, items in tasseaux().items():
+        for i, b in enumerate(ffd(items)): blocks.append((sect, i + 1, b))
+    per = 9; pages = []
+    for j in range(0, len(blocks), per):
+        pg = Page("Calepinage des tasseaux (barres de 2400)", "5.3", n + j // per)
+        a = pg.fig.add_axes((0.04, 0.13, 0.92, 0.77)); a.set_xlim(-60, 2480); a.set_ylim(per + 0.5, -0.5); a.axis("off")
+        for i, (sect, idx, b) in enumerate(blocks[j:j + per]):
+            a.add_patch(Rectangle((0, i), 2400, 0.7, fc="white", ec="#222", lw=0.7)); x = 0
+            for k, l in b["items"]:
+                a.add_patch(Rectangle((x, i), l, 0.7, fc="#d9d9d9", ec="#333", lw=0.5))
+                if l > 120: pg.text(a, x + l / 2, i + 0.35, f"{k} {l:g}", fontsize=5.5, ha="center", va="center")
+                x += l + KERF
+            pg.text(a, 0, i - 0.1, f"Sapin {sect} — barre {idx}", fontsize=6.5, va="bottom")
+        pages.append(pg)
+    return pages
+
+# ------------------------------------------------------------------ chapitre 6, 7, annexes
+PHASES = [("0", "Repérage", "Repérer V1, V3, TR2, TR3, MC1 et MC2 sur la membrane (cotes depuis le nez et le plancher) ; trous tests Ø2 ; tracer le nez oblique sur le plancher de la mezzanine."),
+          ("1", "Mur", "Bande de joint ; FM1 à FM3 (F1 à F13) ; Tm6 (F14, F15)."),
+          ("2", "Sol", "Lisses LM, L1 à L5 ; plancher PS."),
+          ("3", "Volée 1", "C1 à C4 à blanc ; contrôle de rigidité (V4) avant le collage définitif de M1 à M4."),
+          ("4", "Plan de travail et colonnes", "CL2 d'abord (posée seule : tenue à vérifier), puis L7 (avant frigo et plan), Tv6 sur CL2, AP1, Tv4 en about sur Ta14 (après M4), Tv5, puis PT ; évier découpé, chants imprégnés et finition AVANT la pose ; contrôle du jeu au-dessus du frigo ; puis C5-C6, puis C7-C8 (contrôle de rigidité avant de coller les étagères au mur)."),
+          ("5", "Nez", "M8, TQ1, platines."),
+          ("6", "Finitions", "Porte PP, tringle, coulisses, silicone ; lambris après l'escalier ; contrôle final : pousser latéralement le haut de la volée 2, aucun jeu à hauteur de FM1/FM2.")]
+@chap("6", "Mise en œuvre")
+def c6(n):
+    rows = [["☐ " + a, b, c] for a, b, c in PHASES]
+    p1 = table_pages("6", "Ordre de pose (phases 0 à 6)", n, ["Phase", "Étape", "Contenu"], rows, [.08, .20, .72], fs=7.5, ast="6")
+    tips = [["À sec d'abord", "assembler à blanc avant tout collage"], ["Repérer tout", "cotes depuis le nez Y = 0 et le plancher Z = 0"],
+            ["Membrane", "ne jamais ouvrir le pare-vapeur : bande de joint + patch sous chaque tête de vis"], ["Pré-percer", "avant-trous, jamais de vis dans un chant"],
+            ["Nez oblique", "tracer Π sur le plancher de la mezzanine avant de couper M8 et E3-E5"], ["Frigo et plan", "L7 se visse avant le frigo ; jeu de 5 au-dessus du frigo à contrôler"],
+            ["Colle", "D3 pour les assemblages bois ; PU pour l'avancée PTa"], ["Points à valider", "V22 (finition du plan), V15 (garde-corps) : à voir plus tard"]]
+    p2 = table_pages("6", "Conseils de chantier", n + len(p1), ["Thème", "Conseil"], tips, [.2, .8], fs=7.5)
+    return p1 + p2
+
+def _short(s, n=300):
+    s = s.replace("**", "").strip()
+    if len(s) <= n: return s
+    cut = s[:n]; i = max(cut.rfind(". "), cut.rfind("; "))
+    return (cut[:i + 1] if i > n * 0.5 else cut.rstrip()) + " …"
+@chap("7", "Vigilances V1 à V26", late=True)
+def c7(n):
+    V = json.load(open(os.path.join(os.path.dirname(__file__), "..", "model", "vigilances.json"), encoding="utf-8"))
+    rows = []
+    for v in V:
+        ref = M.ANCRES.get(v["code"]); pgn = CTX["pages"].get(ref, "?")
+        rows.append([v["code"], v["titre"], _short(v["probleme"]), _short(v["solution"] or "voir texte intégral (model/vigilances.json)"), v["statut"], f"p. {pgn}"])
+    return table_pages("7", "Points de vigilance", n, ["Réf.", "Sujet", "Problème", "Solution provisoire", "Statut", "Astérisque"], rows, [.05, .15, .33, .30, .08, .09], fs=5.8,
+                       note=("À VALIDER", "Chaque astérisque *Vn est posée une seule fois dans le dossier ; texte intégral dans model/vigilances.json."))
+
+@chap("A", "Annexes A (notes de modification) et B (contrôles)")
+def cA(n):
+    N = json.load(open(os.path.join(os.path.dirname(__file__), "..", "model", "notes.json"), encoding="utf-8"))
+    rows = [[x["id"], x["origine"], x["avant"], x["maintenant"], x["surveiller"]] for x in N]
+    pa = table_pages("A", "Annexe A : notes de modification", n, ["#", "Origine", "Avant", "Maintenant", "À surveiller"], rows, [.05, .13, .30, .34, .18], fs=5.8)
+    nb, bad = M.collisions(); tot = collections.Counter()
+    for r, v, q, e, c, nt in M.FIXATIONS: tot[v] += q
+    ymax = max(p.box[3] for k, p in M.PIECES.items() if k not in M.ENVIRONNEMENT and k not in M.PLAN_DE_TRAVAIL)
+    rows = [["Collision", f"{nb} boîtes (82 sans PL1 et PL2), {len(bad)} collision ; paires admises : CL2/FM2, TQ1/PL1, TQ1/PL2"],
+            ["Vis", " ; ".join(f"{v} : {q}" for v, q in tot.items())], ["Emprise de l'escalier", f"Y maximal {ymax:g} ; X minimal {min(p.box[0] for p in M.PIECES.values()):g}"],
+            ["Vigilances", f"{len(json.load(open(os.path.join(os.path.dirname(__file__), '..', 'model', 'vigilances.json'), encoding='utf-8')))} (V1 à V26), une astérisque chacune"],
+            ["Orientations", "EST : salon à gauche (−Y) ; dessus : mezzanine en haut ; NORD : mur à droite (−X)"]]
+    pb = table_pages("A", "Annexe B : contrôles de cohérence (calculés à partir du modèle)", n + len(pa), ["Contrôle", "Résultat"], rows, [.2, .8], fs=7.5)
+    return pa + pb

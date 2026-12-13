@@ -123,3 +123,125 @@ def table(pg, a, cols, rows, widths, y0=0.97, rh=0.052, fs=7.5):
         if i % 2 == 0: a.add_patch(Rectangle((0, y), 1, rh, fc=ALT, ec="none"))
         for x, w, c in zip(xs, widths, r):
             pg.text(a, x + 0.004, y + rh / 2, str(c), fontsize=fs, va="center", clip_on=True)
+
+# ---- ajouts : graduations, cotes, encadrés, astérisques, coupes --------------------------------------------
+NOTE_COL = {"CONSEIL": "#8a8a8a", "TRUC & ASTUCE": "#4f9d5d", "À NE PAS OUBLIER": "#d9b500", "ATTENTION": "#c0504d",
+            "DANGER": "#a00000", "À VALIDER": "#3b78b0", "À REVOIR PLUS TARD": "#7e57a8"}
+CTX = {"pages": {}, "total": 0}          # rempli à la 1re passe : réf de chapitre -> page ; placement des astérisques
+
+def ticks(a, xt, yt, xl="", yl="", xfmt=None, yfmt=None):
+    a.axis("on")
+    for s in a.spines.values(): s.set_visible(False)
+    a.set_xticks(xt); a.set_yticks(yt)
+    if xfmt: a.set_xticklabels([xfmt(v) for v in xt])
+    if yfmt: a.set_yticklabels([yfmt(v) for v in yt])
+    a.tick_params(labelsize=5.5, length=2, color="#888", labelcolor="#555")
+    a.grid(True, color="#e6e6e6", lw=0.3, zorder=0); a.set_axisbelow(True)
+    a.spines["bottom"].set_visible(True); a.spines["left"].set_visible(True)
+    a.spines["bottom"].set_color("#888"); a.spines["left"].set_color("#888")
+    if xl: a.set_xlabel(xl, fontsize=6.5, labelpad=1)
+    if yl: a.set_ylabel(yl, fontsize=6.5, labelpad=1)
+
+def _note(self, kind, text):
+    """encadré de bas de page (zone 0,05 → 0,10) : barre latérale de couleur, jamais pour de simples étiquettes"""
+    f = self.fig; col = NOTE_COL.get(kind, "#8a8a8a")
+    f.patches.append(Rectangle((0.04, 0.045), 0.92, 0.055, transform=f.transFigure, fc="#fafafa", ec="#cfcfcf", lw=0.4))
+    f.patches.append(Rectangle((0.04, 0.045), 0.006, 0.055, transform=f.transFigure, fc=col, ec="none"))
+    t1 = f.text(0.052, 0.088, kind, fontsize=7, weight="bold", color=col, va="center")
+    t2 = f.text(0.052, 0.063, text, fontsize=7, va="center", wrap=True)
+    self.texts += [t1, t2]
+Page.note = _note
+
+def _ast(self, ref, tag_pos=(0.955, 0.905)):
+    """pose, UNE seule fois dans tout le PDF, les astérisques *Vn ancrés sur le chapitre ref"""
+    codes = [v for v, r in M.ANCRES.items() if r == ref]
+    codes.sort(key=lambda s: int(s[1:]))
+    if not codes: return
+    t = self.fig.text(tag_pos[0], tag_pos[1], " ".join("*" + c for c in codes), fontsize=8, weight="bold", color="#c0504d", ha="right", va="center")
+    self.texts.append(t)
+Page.ast = _ast
+
+def dim(pg, a, p0, p1, off, txt, fs=6.5, horiz=True):
+    """cote d'architecte : ligne avec flèches, texte au milieu ; off = décalage perpendiculaire (unités de données)"""
+    (x0, y0), (x1, y1) = p0, p1
+    if horiz: y0 += off; y1 += off; a.plot([p0[0], x0], [p0[1], y0], lw=0.3, color="#666"); a.plot([p1[0], x1], [p1[1], y1], lw=0.3, color="#666")
+    else: x0 += off; x1 += off; a.plot([p0[0], x0], [p0[1], y0], lw=0.3, color="#666"); a.plot([p1[0], x1], [p1[1], y1], lw=0.3, color="#666")
+    a.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="<->", lw=0.5, color="#333"), zorder=8)
+    t = a.text((x0 + x1) / 2, (y0 + y1) / 2, txt, fontsize=fs, ha="center", va="center", zorder=9, rotation=0 if horiz else 90,
+               bbox=dict(fc=PALE, ec="none", pad=0.6))
+    pg.texts.append(t); return t
+
+def cut_rects(axis, val, keys=None):
+    """pièces coupées par le plan axis(0=X,1=Y,2=Z)=val : liste (k, boîte)"""
+    i = 2 * axis; out = []
+    for k, p in M.PIECES.items():
+        if keys is not None and k not in keys: continue
+        b = p.box
+        if b[i] < val < b[i + 1]: out.append((k, b))
+    return out
+
+def draw_cut(pg, a, axis, val, mode, label=True):
+    """coupe : mode 'Y' → (X,Z) ; 'X' → (-Y,Z) ; 'Z' → (X,-Y) ; pièces coupées hachurées, autres en fond pâle"""
+    def rect(b):
+        if mode == "Y": return b[0], b[1], b[4], b[5]
+        if mode == "YN": return -b[1], -b[0], b[4], b[5]
+        if mode == "X": return -b[3], -b[2], b[4], b[5]
+        return b[0], b[1], -b[3], -b[2]
+    cut = {k for k, b in cut_rects(axis, val)}
+    for k, p in M.PIECES.items():
+        h0, h1, v0, v1 = rect(p.box)
+        if k in cut:
+            a.add_patch(Rectangle((h0, v0), h1 - h0, v1 - v0, fc=M.GROUPES[p.grp][0], ec="#000", lw=0.7, hatch="////", zorder=3))
+        else:
+            a.add_patch(Rectangle((h0, v0), h1 - h0, v1 - v0, fc="#f4f4f4", ec="#aaa", lw=0.25, zorder=1))
+    return cut
+
+import textwrap, math
+def auto_label(pg, a, text, target, unit=None, fs=6.5, offs=None, bg=True):
+    """texte au bout d'une flèche fine (sans cadre, fond très clair), placé sans recouvrir un autre texte ni sortir de l'axe"""
+    a.apply_aspect(); r = pg.fig.canvas.get_renderer(); xl, yl = a.get_xlim(), a.get_ylim()
+    unit = unit or (xl[1] - xl[0]) / 24
+    offs = offs or [(-1, 1), (1, 1), (-1, -1), (1, -1), (0, 1.5), (0, -1.5), (-2, 0), (2, 0), (-2, 1), (2, 1), (-2, -1), (2, -1)]
+    axbb = a.get_window_extent(r)
+    for sc in (1.0, 1.7, 2.5, 3.5, 5.0):
+        for dx, dy in offs:
+            t = a.text(target[0] + dx * unit * sc, target[1] + dy * unit * sc, text, fontsize=fs, ha="center", va="center", zorder=9,
+                       bbox=dict(fc=PALE, ec="none", pad=0.5) if bg else None)
+            bb = t.get_window_extent(r)
+            if all(not bb.overlaps(o.get_window_extent(r)) for o in pg.texts if o.get_text()) and \
+               axbb.x0 + 2 < bb.x0 and bb.x1 < axbb.x1 - 2 and axbb.y0 + 2 < bb.y0 and bb.y1 < axbb.y1 - 2:
+                a.annotate("", xy=target, xytext=(t.get_position()), arrowprops=dict(arrowstyle="-", lw=0.4, color="#444", shrinkA=3, shrinkB=0), zorder=8)
+                pg.texts.append(t); return t
+            t.remove()
+    return None
+
+def table_pages(ref, titre, n, cols, rows, widths, fs=6.2, maxrows=99, ast=None, note=None):
+    """tableau à cellules multilignes, paginé ; en-tête sombre, lignes alternées ; retourne la liste des pages"""
+    cw = [int(w * 0.92 * W / (fs * 0.0069)) for w in widths]       # caractères par ligne et colonne (approx.)
+    lh = fs / 72 / H * 1.25
+    def nl(r): return max(len(textwrap.wrap(str(c), max(4, k))) or 1 for c, k in zip(r, cw))
+    pages, cur, h = [], [], 0.0
+    avail = 0.77 - 0.034
+    for r in rows:
+        hr = nl(r) * lh + 0.012
+        if cur and (h + hr > avail or len(cur) >= maxrows): pages.append(cur); cur, h = [], 0.0
+        cur.append((r, hr)); h += hr
+    if cur: pages.append(cur)
+    out = []
+    for i, pr in enumerate(pages):
+        pg = Page(f"{titre} ({i + 1}/{len(pages)})" if len(pages) > 1 else titre, ref, n + i)
+        a = pg.fig.add_axes((0.04, 0.13, 0.92, 0.77)); a.set_xlim(0, 1); a.set_ylim(0, 0.77); a.axis("off")
+        xs = [sum(widths[:j]) for j in range(len(widths))]
+        top = 0.77; hh = 0.034
+        a.add_patch(Rectangle((0, top - hh), 1, hh, fc="#222", ec="none"))
+        for x, c in zip(xs, cols): pg.text(a, x + 0.004, top - hh / 2, c, color="white", fontsize=fs + 0.8, va="center", weight="bold")
+        y = top - hh
+        for j, (r, hr) in enumerate(pr):
+            y -= hr
+            if j % 2 == 0: a.add_patch(Rectangle((0, y), 1, hr, fc=ALT, ec="none"))
+            for x, w, c, k in zip(xs, widths, r, cw):
+                pg.text(a, x + 0.004, y + hr - 0.006, "\n".join(textwrap.wrap(str(c), max(4, k))), fontsize=fs, va="top")
+        if i == 0 and ast: pg.ast(ast)
+        if note and i == len(pages) - 1: pg.note(*note)
+        out.append(pg)
+    return out

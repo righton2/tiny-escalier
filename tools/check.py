@@ -64,6 +64,9 @@ if os.path.exists(vp):
     chk("vigilances V1…V26 uniques et complètes", codes == [f"V{i}" for i in range(1, 27)], str(codes))
     chk("chaque vigilance a un texte (problème, solution ou décision)", all(v.get("probleme") and v.get("texte") for v in V))
 
+# ancrage des astérisques : chaque V a exactement un chapitre d'ancrage
+chk("ANCRES : V1…V26 chacune une fois", sorted(m.ANCRES, key=lambda v: int(v[1:])) == [f"V{i}" for i in range(1, 27)], str(sorted(set(f"V{i}" for i in range(1, 27)) - set(m.ANCRES))))
+
 # DP / noyau : renvois V
 npath = os.path.join(os.path.dirname(__file__), "..", "noyau", "NOYAU.md")
 if os.path.exists(npath):

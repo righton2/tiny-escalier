@@ -171,3 +171,49 @@ OBLIQUES = {
  "M8": ("const", 3), "E3": ("const", 3), "E4": ("const", 3), "E5": ("const", 3),
  "TQ1": ("pente", 3, 30), "PL1": ("pente", 0, 3), "PL2": ("pente", 0, 3),
 }
+
+# ---- Données complémentaires v14 (pour les plans et tableaux) -----------------------------------------
+# Points de vis de fixation murale : (réf, Y, Z, cible, élément)
+FPOINTS = [("F1", 417, 1037, "V1", "FM1")] + [(f"F{i+2}", y, 1037, "TR2", "FM1") for i, y in enumerate((500, 600, 700, 790))] + \
+          [(f"F{i+6}", y, 997, "TR3", "FM2") for i, y in enumerate((60, 160, 260, 360))] + \
+          [(f"F{i+10}", 840, z, "V3", "FM3") for i, z in enumerate((200, 450, 700, 950))] + \
+          [("F14", 417, 1295, "V1", "Tm6"), ("F15", 417, 1318, "V1", "Tm6")]
+# Vis de sol (vue de dessus) : (X, Y) ; 5×70 dans le plancher
+SOLVIS = [(49.5, y) for y in (300, 420, 540, 660, 780)] + [(x, 322.5) for x in (500, 700, 900, 1100, 1225)] + \
+         [(x, 827.5) for x in (500, 700, 900, 1100, 1225)] + [(x, 827.5) for x in (130, 260, 390)] + \
+         [(x, 272.5) for x in (130, 255, 380)] + [(427.5, y) for y in (350, 470, 590, 710)]
+TQ1_VIS_X = (100, 190, 280, 350)           # 4×60 par le dessous, au milieu du bandeau [Π+3, Π+30]
+# Caissons (h, l, p) : C1…C8
+CAISSONS = [("C1", 225, 550, 200, "niche N1"), ("C2", 450, 550, 200, "niches N2 (bas), N3 (haut)"),
+            ("C3", 675, 550, 200, "tiroirs T1-T3, niche N4"), ("C4", 900, 550, 200, "tiroirs T1-T3, niche N4"),
+            ("C5", 1125, 287.5, 450, "penderie P"), ("C6", 1350, 187.5, 450, "penderie P, niche N5"),
+            ("C7", 1575, 187.5, 450, "étagères E3-E4 ; bas de la penderie"), ("C8", 1800, 187.5, 450, "étagères E3-E4, E5")]
+# Niches N1–N4 : (X, Z intérieur, bas, haut, gauche, droite, CI)
+NICHES = [("N1", "1050–1238", "36–204", "E7", "dessous M1", "CM2", "CM1", "CI1"),
+          ("N2", "850–1038", "36–228", "E8", "E1", "CM3", "CM2", "CI2"),
+          ("N3", "850–1038", "240–429", "E1", "dessous M2", "CM3", "CM2", "CI3"),
+          ("N4", "450–638", "666–879", "E2", "dessous M4", "J5-J6-J7", "CM4", "CI4")]
+# Ancrage unique de chaque astérisque de vigilance : référence de chapitre du PDF
+ANCRES = {"V5": "1.1", "V8": "1.1", "V14": "1.1", "V24": "2.1", "V10": "3.1", "V12": "3.2", "V13": "3.2",
+          "V3": "3.4", "V6": "3.4", "V9": "3.4", "V11": "3.4", "V21": "3.4", "V25": "4.1",
+          "V1": "4.2", "V2": "4.2", "V4": "4.2", "V7": "4.2", "V16": "4.6", "V17": "4.6", "V18": "4.6",
+          "V19": "4.6", "V20": "4.6", "V23": "4.6", "V26": "4.7", "V22": "6", "V15": "6"}
+# Tiroirs (caisses) : enveloppes CT1-CT3 ; pièces indicatives (2 flancs, arrière, fond) — épaisseurs hypothèses
+
+def collisions():
+    """(nb de boîtes, collisions hors paires admises) ; recouvrement strictement positif sur les 3 axes"""
+    import itertools
+    B = {k: p.box for k, p in PIECES.items()}; bad = []
+    for a, b in itertools.combinations(B, 2):
+        d = [min(B[a][2*i+1], B[b][2*i+1]) - max(B[a][2*i], B[b][2*i]) for i in range(3)]
+        if all(x > 0 for x in d) and frozenset((a, b)) not in ADMIS: bad.append((a, b))
+    return len(B), bad
+
+def tiroirs():
+    """12 pièces de caisses de tiroir (indicatif, déduites des enveloppes CT1-CT3 ; épaisseurs = hypothèses)"""
+    out = []
+    for i, ct in enumerate(("CT1", "CT2", "CT3"), 1):
+        x0, x1, y0, y1, z0, z1 = PIECES[ct].box; h = z1 - z0
+        out += [(f"T{i}-flanc a", "CP 12 (hyp.)", "Flanc de caisse", (y1 - y0, h, 12)), (f"T{i}-flanc b", "CP 12 (hyp.)", "Flanc de caisse", (y1 - y0, h, 12)),
+                (f"T{i}-arrière", "CP 12 (hyp.)", "Arrière de caisse", (x1 - x0 - 24, h, 12)), (f"T{i}-fond", "CP 6 (hyp.)", "Fond de caisse", (y1 - y0, x1 - x0, 6))]
+    return out
