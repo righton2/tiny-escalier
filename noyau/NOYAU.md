@@ -3,6 +3,17 @@
 
 **Vocabulaire :** DP = dossier de passation ; PDF = « Escalier Tiny - étude complète vN.pdf » (N = version du DP en entrée). DP intégral : « Dossier de Passation vN - Escalier Tiny - étude complète.md » (archive). Fichiers : lettres, chiffres, espaces, `. _ -`.
 
+## PROCÉDURE « Applique le noyau » (déclencheur : Henri écrit « Applique le noyau » suivi d'une prochaine action)
+1. Cloner righton2/tiny-escalier (add_repo puis git clone ; connecteur GitHub activé). Lancer `python3 tools/check.py` et `python3 gen/build.py --status`. Répondre en 5 lignes : contrôles, chapitres, décisions en attente. Ne rien générer d'autre.
+2. Ensuite, traiter UNIQUEMENT la prochaine action donnée par Henri :
+   - **a** décisions en attente (§3) : point par point, sans générer ;
+   - **b** meuble cuisine / AP1 / Tv5 (KC1–KC7) : modifier `model/model.py`, puis check.py ;
+   - **c** chapitres rendus en test (`gen/build.py --only X,Y -o test.pdf`), relus en planches de 4 pages, retouches listées avec Henri ;
+   - **d** PDF final : seulement si Henri écrit « feu vert ».
+   Sans action précise : proposer a, b, c ou d et attendre.
+3. Règles du chat : le dépôt est la seule source des cotes ; modifications par remplacement ciblé, jamais réécriture complète ; après chaque modification du modèle : check.py, commit et push sur main ; valider avant de générer ; archives non utilisées sauf demande ; scripts et rendus ne persistent pas d'un chat à l'autre.
+4. En fin de chat, si l'état a changé : régénérer la table des vigilances (`python3 tools/noyau_vig.py`), mettre à jour NOYAU.md (§3 état), le pousser, et le renvoyer à Henri en fichier à recoller dans le projet.
+
 ## 0. Règles de travail (par priorité)
 1. **Henri** : France (Orléans), bricoleur, construit seul sa tiny house sur remorque. **Français, précis, technique, sans bavardage. Économiser les ressources** (pas d'outil inutile, pas de redite). **Poids minimal** à chaque décision.
 2. **Valider AVANT de générer.** Rien de PDF sans feu vert (§3). Ne pas modifier un PDF sans demande.
