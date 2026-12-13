@@ -55,7 +55,15 @@ def order(cam, keys):
     c = CAM[cam]; B = {k: M.PIECES[k].box for k in keys}
     def front(a, b):
         return a[0] >= b[1] or (a[2] >= b[3] if c["fy"] > 0 else a[3] <= b[2]) or a[4] >= b[5]
-    behind = {k: [j for j in keys if j != k and front(B[k], B[j]) and not front(B[j], B[k])] for k in keys}
+    def ivals(b):
+        """projection d'une boîte sur les 3 normales d'arêtes de son hexagone écran"""
+        pts = [proj(cam, x, y, z) for x in b[0:2] for y in b[2:4] for z in b[4:6]]
+        e = [(1.0, 0.0)] + [(-v[1], v[0]) for v in (proj(cam, 1, 0, 0), proj(cam, 0, 1, 0))]
+        return [(min(a * x + b_ * y for x, y in pts), max(a * x + b_ * y for x, y in pts)) for a, b_ in e]
+    I = {k: ivals(B[k]) for k in keys}
+    def recouvre(j, k):                                  # les deux silhouettes se superposent à l'écran
+        return all(min(u1, v1) - max(u0, v0) > 0.5 for (u0, u1), (v0, v1) in zip(I[j], I[k]))
+    behind = {k: [j for j in keys if j != k and recouvre(j, k) and front(B[k], B[j]) and not front(B[j], B[k])] for k in keys}
     out, seen = [], set()
     def visit(k):
         if k in seen: return
@@ -89,17 +97,20 @@ def draw_iso(pg, a, cam, keys=None, color_mode="gris", ossature=False, fenetres=
         for k, (y0, y1, z0, z1) in M.FENETRES.items():
             a.add_patch(Polygon([proj(cam, -1, y0, z0), proj(cam, -1, y1, z0), proj(cam, -1, y1, z1), proj(cam, -1, y0, z1)],
                                 fc="#9ed9ea", ec="#3b8aa3", lw=0.6, alpha=0.65, zorder=0.9))
-    if mezzanine:
-        P = M.MEZZANINE; xm = 1400
-        poly = [(0, 0), (xm, M.pi(xm)), (xm, ylim[0]), (0, ylim[0])]
-        solid(a, cam, poly, P["plancher_z"][0], P["plancher_z"][1], "#c9c9c9" if color_mode == "gris" else "#d9c9a8", z=1.0, hatch="////" if color_mode == "gris" else None)
-        solid(a, cam, [(0, M.pi(0, 0) - 80), (xm, M.pi(xm) - 80), (xm, M.pi(xm)), (0, 0)], P["S1_z"][0], P["S1_z"][1], "#b8b8b8" if color_mode == "gris" else "#cfa968", z=0.95)
     for i, k in enumerate(order(cam, keys)):
         p = M.PIECES[k]
         if color_mode == "bois": col = WOOD["Sapin"] if p.mat.startswith("Sapin") else mat_color(p.mat)
         else: col = M.GROUPES[p.grp][0]
         if k == "FRIGO" and color_mode == "bois": col = "#fafafa"
         solid(a, cam, piece_poly(k), p.box[4], p.box[5], col, z=2 + i * 1e-3)
+    if mezzanine:                                        # au-dessus de tout : peinte en dernier, en transparence
+        P = M.MEZZANINE; xm = 1400; yn = max(ylim[0], min(y for _, y in P["plancher_poly"])); g = color_mode == "gris"
+        solid(a, cam, [(0, M.pi(0, 0) - 80), (xm, M.pi(xm) - 80), (xm, M.pi(xm)), (0, 0)], P["S1_z"][0], P["S1_z"][1], "#b8b8b8" if g else "#cfa968", z=4.0, alpha=0.55)
+        solid(a, cam, [(0, 0), (xm, M.pi(xm)), (xm, yn), (0, yn)], P["plancher_z"][0], P["plancher_z"][1], "#c9c9c9" if g else "#d9c9a8", ec="#777", z=4.1, alpha=0.45, hatch="////" if g else None)
+        if cam == "SE":                                  # platines au sud du nez : devant S1
+            for k in M.PLATINES:
+                if k in keys: solid(a, cam, piece_poly(k), M.PIECES[k].box[4], M.PIECES[k].box[5], M.GROUPES[M.PIECES[k].grp][0] if g else mat_color(M.PIECES[k].mat), z=4.5)
+    a.iso_keys = keys
     pts = [proj(cam, x, y, z) for x in (0, 1400) for y in ylim for z in (0, zmax)]
     xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
     a.set_xlim(min(xs) - 60, max(xs) + 60); a.set_ylim(min(ys) - 60, max(ys) + 60)
@@ -114,8 +125,28 @@ def triad_iso(pg, a, cam, origin, L=300):
         a.annotate("", xy=(ox + x - x0, oy + y - y0), xytext=(ox, oy), arrowprops=dict(arrowstyle="->", lw=0.9), zorder=10)
         pg.texts.append(a.text(ox + (x - x0) * 1.2, oy + (y - y0) * 1.2, n, fontsize=8, weight="bold", ha="center", va="center", zorder=10))
 
+def visible_point(cam, k, keys):
+    """point écran d'une face tournée vers l'observateur que rien ne masque (hors mezzanine transparente), sinon None"""
+    c = CAM[cam]; d = (c["d"][0], c["d"][1], math.tan(PHI)); x0, x1, y0, y1, z0, z1 = M.PIECES[k].box
+    mid = lambda a, b: [a + (b - a) * t for t in (0.5, 0.3, 0.7, 0.12, 0.88)]
+    pts = [(x, y, z1) for x in mid(x0, x1) for y in mid(y0, y1)]
+    pts += [(x1, y, z) for y in mid(y0, y1) for z in mid(z0, z1)]
+    pts += [(x, y1 if c["fy"] > 0 else y0, z) for x in mid(x0, x1) for z in mid(z0, z1)]
+    def masque(p):
+        for j in keys:
+            if j == k: continue
+            b = M.PIECES[j].box; lo, hi = 0.5, 1e9
+            for i in range(3):
+                t0 = (b[2 * i] - p[i]) / d[i]; t1 = (b[2 * i + 1] - p[i]) / d[i]
+                lo = max(lo, min(t0, t1)); hi = min(hi, max(t0, t1))
+            if hi - lo > 1: return True
+        return False
+    for p in pts:
+        if not masque(p): return proj(cam, *p)
+    return None
+
 def label_ids(pg, a, cam, ids, unit=None):
-    """étiquettes courtes (flèche fine, ID au bout, sans cadre)"""
+    """étiquettes courtes (flèche fine) posées uniquement sur une partie visible de la pièce"""
     for k in ids:
-        x0, x1, y0, y1, z0, z1 = M.PIECES[k].box
-        lib.auto_label(pg, a, k, proj(cam, (x0 + x1) / 2, (y0 + y1) / 2, z1), unit=unit, fs=6.5)
+        p = visible_point(cam, k, a.iso_keys)
+        if p: lib.auto_label(pg, a, k, p, unit=unit, fs=6.5)
