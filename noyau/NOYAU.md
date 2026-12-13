@@ -4,7 +4,13 @@
 **Vocabulaire :** DP = dossier de passation ; PDF = « Escalier Tiny - étude complète vN.pdf » (N = version du DP en entrée). DP intégral : « Dossier de Passation vN - Escalier Tiny - étude complète.md » (archive). Fichiers : lettres, chiffres, espaces, `. _ -`.
 
 ## PROCÉDURE « Applique le noyau » (déclencheur : Henri écrit « Applique le noyau » suivi d'une prochaine action)
-1. Attacher righton2/tiny-escalier avec l'outil **add_repo en demandant l'accès `push`** (access: "push" ; l'accès par défaut est en lecture seule et fait échouer tout push), puis git clone dans /home/claude/tiny-escalier. Push : `git -c push.negotiate=true push origin main`. Si le push échoue quand même, ne pas abandonner : dire à Henri que le push a échoué et pourquoi (message d'erreur), et livrer un patch (`git format-patch`) en dernier recours. Lancer `python3 tools/check.py` et `python3 gen/build.py --status`. Répondre en 5 lignes : contrôles, chapitres, décisions en attente. Ne rien générer d'autre.
+1. **Accès au dépôt righton2/tiny-escalier (public en lecture ; écriture selon le type de chat) :**
+   - **Lire / exécuter :** `git clone https://github.com/righton2/tiny-escalier /home/claude/tiny-escalier` (sinon dans le dossier de travail), puis `git pull` : toujours partir de la dernière version de `main`. Si un outil `add_repo` existe, l'utiliser avec `access: "push"`.
+   - **Écrire (push) :** si `add_repo` (push) a marché : `git -c push.negotiate=true push origin main`. **Sinon**, utiliser les outils du connecteur GitHub (`push_files`, un seul commit, uniquement les fichiers modifiés, branche `main`, contenu lu depuis le clone). Aucun identifiant ne se demande à Henri.
+   - **Après tout push :** vérifier que le commit est bien sur `main` (`git ls-remote` ou `get_commit`), et le dire à Henri avec le message du commit.
+   - **Si ni push git ni connecteur ne marchent :** le dire en une phrase avec l'erreur exacte, livrer les fichiers modifiés en zip, ne pas insister.
+   - Un seul chat pousse à la fois : `git pull` juste avant de modifier, pousser dès que `check.py` passe.
+   Puis lancer `python3 tools/check.py` et `python3 gen/build.py --status`. Répondre en 5 lignes : contrôles, chapitres, décisions en attente. Ne rien générer d'autre.
 2. Ensuite, traiter UNIQUEMENT la prochaine action donnée par Henri :
    - **a** décisions en attente (§3) : point par point, sans générer ;
    - **b** meuble cuisine / AP1 / Tv5 (KC1–KC7) : modifier `model/model.py`, puis check.py ;
