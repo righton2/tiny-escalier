@@ -4,7 +4,7 @@
 **Vocabulaire :** DP = dossier de passation ; PDF = « Escalier Tiny - étude complète vN.pdf » (N = version du DP en entrée). DP intégral : « Dossier de Passation vN - Escalier Tiny - étude complète.md » (archive). Fichiers : lettres, chiffres, espaces, `. _ -`.
 
 ## PROCÉDURE « Applique le noyau » (déclencheur : Henri écrit « Applique le noyau » suivi d'une prochaine action)
-1. Cloner righton2/tiny-escalier (add_repo puis git clone ; connecteur GitHub activé). Lancer `python3 tools/check.py` et `python3 gen/build.py --status`. Répondre en 5 lignes : contrôles, chapitres, décisions en attente. Ne rien générer d'autre.
+1. Attacher righton2/tiny-escalier avec l'outil **add_repo en demandant l'accès `push`** (access: "push" ; l'accès par défaut est en lecture seule et fait échouer tout push), puis git clone dans /home/claude/tiny-escalier. Push : `git -c push.negotiate=true push origin main`. Si le push échoue quand même, ne pas abandonner : dire à Henri que le push a échoué et pourquoi (message d'erreur), et livrer un patch (`git format-patch`) en dernier recours. Lancer `python3 tools/check.py` et `python3 gen/build.py --status`. Répondre en 5 lignes : contrôles, chapitres, décisions en attente. Ne rien générer d'autre.
 2. Ensuite, traiter UNIQUEMENT la prochaine action donnée par Henri :
    - **a** décisions en attente (§3) : point par point, sans générer ;
    - **b** meuble cuisine / AP1 / Tv5 (KC1–KC7) : modifier `model/model.py`, puis check.py ;
