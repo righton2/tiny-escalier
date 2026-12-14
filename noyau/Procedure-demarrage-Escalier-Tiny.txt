@@ -24,7 +24,8 @@ en 5 lignes, traite la demande, puis te prévient et ATTEND TON ACCORD avant tou
 ====
 2bis. QUAND TU DIS « POUSSE »
 ====================================================================
-- Le chat ne pousse JAMAIS sans ton accord : il te prévient avant et attend ton oui.
+- Le chat ne pousse JAMAIS sans ton accord : il te prévient avant et te propose les boutons VALIDER / ANNULER.
+- Après ANNULER : pour chaque action non poussée, OUI (mise en attente dans noyau/DECISIONS.md) ou NON (abandon).
 - Le chat ne pousse QUE ce que vous avez validé ensemble : il te présente la liste « à pousser » et la liste « douteux ».
 - Doute ou oubli : il ne pousse pas ce point, te le signale et te propose « oui / non » avant d'agir.
 - Tout problème (incohérence, accès refusé, versioning, fusion…) : il explique l'erreur et propose une solution, sans écraser le dépôt sans ton accord.
