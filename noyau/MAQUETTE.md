@@ -17,12 +17,14 @@
 
 ## Lot C — Plans : cotes et vis · témoins 1.7, 3.1, 3.2 · À FAIRE
 - Cotes X, Y, Z de chaque élément utile à la construction, sur tous les axes (1.7, zooms 3.1) ; si trop chargé, garder les plus utiles.
-- Vis : cercle avec croix, une variante par type, types en légende, positions cotées (3.2).
+- Vis : cercle avec croix, **une couleur par type** (7 types : 5×80, 5×70, 4×60, 4×50, 4×40, 4×30, 4×25 ; exception à la règle couleur du noyau), types en légende, positions cotées (3.2).
 
 ## Lot D — Contenu · témoins 0l, 1.1, 2.2, 3.3 · À FAIRE
 - Supprimer les notes internes (ex. « Les identifiants ne sont jamais encadrés »).
 - Titres compréhensibles ; « Coupe A, B, C, D, E » au lieu de « A-A, E-E ».
 - Remplacer « Π » par « nez oblique » (ex. « nez oblique + 3mm »).
 - Lecture du dossier : « Un repère *Vn signale un point à vérifier, détaillé au chapitre 7. »
-- Tableaux d'éléments : groupes et sous-groupes (penderie, etc.).
+- Tableau des éléments (4.5) : groupé **par ensemble** (marches, penderie, niches, tiroirs, C7-C8, renforts et fixations, plan de travail), pas par caisson.
+- Annexes A (notes de modification) et B (contrôles) : **retirées du PDF** (sommaire et renvois à jour).
+- Coupe E : **conservée**, avec étiquettes, pour situer montants et fenêtres en plan.
 - 1.1 : ajouter la hauteur, les chiffres utiles et le poids estimé (densités supposées, signalées).
