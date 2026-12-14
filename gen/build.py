@@ -29,6 +29,8 @@ def main():
         for r, (t, f, late) in CH.items(): print(("FAIT  " if f else "STUB  ") + f"{r:6s} {t}" + ("  [2 passes]" if late else ""))
         return 0
     refs = a.only.split(",") if a.only else list(CH)
+    if a.only and "0s" in refs:                      # sommaire de test : numéros de page du document complet
+        for r_, pg_ in run([r for r in CH if CH[r][1]]): lib.plt.close(pg_.fig)
     pages = run(refs)
     if not a.only:                                   # 2e passe : chapitres dépendant de la pagination
         for r in refs:
