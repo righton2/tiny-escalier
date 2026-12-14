@@ -1,5 +1,5 @@
 """Chapitres : 3 (suite), 4 (éléments), 5 (débit), 6 (mise en œuvre), 7 (vigilances), annexes."""
-import json, os, math, collections
+import json, os, math, collections, re
 import lib, iso
 from lib import M, Page, Rectangle, Polygon, plt, auto_label, dim, ticks, CTX, table_pages
 from reg import chap
@@ -50,7 +50,7 @@ def c33(n):
     y0, y1, z0, z1 = M.FENETRES["Fen-C"]; b.add_patch(Rectangle((0, z0), 45, z1 - z0, fc=lib.BLEU, ec="#3b8aa3", lw=0.5, zorder=2.5))
     p2.text(b, 100, 1460, "Fen-C", fontsize=7, color="#1f5a70", ha="center")
     p2.triad(p2.fig.axes[0], (700, 250), [(-1, 0, "−Y"), (0, 1, "Z")], 200)
-    p2.note("CONSEIL", "Les coupes A-A et B-B regardent vers le nord (vue SUD) ; C-C vue de l'est ; D-D vue du nord, mur à droite, ossature orange.")
+    p2.note("INFO", "Les coupes A-A et B-B regardent vers le nord (vue SUD) ; C-C vue de l'est ; D-D vue du nord, mur à droite, ossature orange.")
     return [p1, p2]
 
 @chap("3.4", "Tableau des fixations")
@@ -153,11 +153,11 @@ def c45(n):
         if k in ("J8", "J9"): continue
         if k == "J7":
             bx = [M.PIECES[j].box for j in JOUE]; d = dims3(k)
-            rows.append([k, "Joue unique en gradins C7-C8", p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}", f"{bx[0][0]:g}–{bx[0][1]:g}", f"{min(b[2] for b in bx):.0f}–{max(b[3] for b in bx):.0f}", f"{min(b[4] for b in bx):g}–{max(b[5] for b in bx):g}"]); continue
-        d = dims3(k); rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}", f"{p.box[0]:g}–{p.box[1]:g}", f"{p.box[2]:.0f}–{p.box[3]:.0f}", f"{p.box[4]:g}–{p.box[5]:g}"])
+            rows.append([k, "Joue unique en gradins C7-C8", p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}mm", f"{bx[0][0]:g}–{bx[0][1]:g}mm", f"{min(b[2] for b in bx):.0f}–{max(b[3] for b in bx):.0f}mm", f"{min(b[4] for b in bx):g}–{max(b[5] for b in bx):g}mm"]); continue
+        d = dims3(k); rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}mm", f"{p.box[0]:g}–{p.box[1]:g}mm", f"{p.box[2]:.0f}–{p.box[3]:.0f}mm", f"{p.box[4]:g}–{p.box[5]:g}mm"])
     for k, mat, desc, (a_, b_, c_) in M.tiroirs():
-        rows.append([k, desc + " (indicatif)", mat, f"{a_:g} × {b_:g} × {c_:g}", "—", "—", "—"])
-    return table_pages("4.5", "Tableau des éléments", n, ["ID", "Désignation", "Matériau", "Dim. (emprise, mm)", "X", "Y", "Z"], rows, [.08, .26, .17, .17, .10, .11, .11], fs=6.6, maxrows=17)
+        rows.append([k, desc + " (indicatif)", mat, f"{a_:g} × {b_:g} × {c_:g}mm", "—", "—", "—"])
+    return table_pages("4.5", "Tableau des éléments", n, ["ID", "Désignation", "Matériau", "Dim. (emprise)", "X", "Y", "Z"], rows, [.08, .26, .17, .17, .10, .11, .11], fs=6.6, sub="Matériau, dimensions et position de chaque pièce", grp=lambda r: re.match(r"[A-Za-z]+", r[0]).group())
 
 @chap("4.6", "Plan de travail")
 def c46(n):
@@ -197,7 +197,7 @@ def c47(n):
           ["KC6", "Crédence : matériau, hauteur, étanchéité"], ["KC7", "Réseaux (eau, évacuation, 230 V) et nature de la cloison SDB"]]
     p1 = table_pages("4.7", "Meuble cuisine : zones sous le plan (rien n'est décidé ni dessiné)", n, ["Zone", "Y", "Sous le plan", "Fenêtre au-dessus"], zones, [.14, .16, .50, .20], fs=7.5, ast="4.7")
     p2 = table_pages("4.7", "Meuble cuisine : décisions attendues (KC1 à KC7)", n + 1, ["Réf.", "Question à Henri"], kc, [.08, .92], fs=7.5,
-                     note=("À VALIDER", "Direction proposée : meuble autoportant (cadre sapin 27×45 et chutes de CP 18), L7 en traverse arrière, plan collé D3 et vissé par le dessous."))
+                     note=("INFO", "Direction proposée : meuble autoportant (cadre sapin 27×45 et chutes de CP 18), L7 en traverse arrière, plan collé D3 et vissé par le dessous."))
     return p1 + p2
 
 # ------------------------------------------------------------------ chapitre 5 : débit et calepinage
@@ -362,7 +362,7 @@ def c7(n):
         ref = M.ANCRES.get(v["code"]); pgn = CTX["pages"].get(ref, "?")
         rows.append([v["code"], v["titre"], v["texte"].replace("**", ""), v["statut"], f"p. {pgn}"])
     return table_pages("7", "Points de vigilance", n, ["Réf.", "Sujet", "Texte intégral", "Statut", "Astérisque"], rows, [.05, .14, .64, .09, .08], fs=6.6,
-                       note=("À VALIDER", "Chaque astérisque *Vn est posée une seule fois dans le dossier."))
+                       note=("INFO", "Chaque astérisque *Vn est posée une seule fois dans le dossier."))
 
 @chap("A", "Annexes A (notes de modification) et B (contrôles)")
 def cA(n):
