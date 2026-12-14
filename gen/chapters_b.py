@@ -40,7 +40,7 @@ def c33(n):
     p1 = coupe_page("3.3", "Coupes A-A (Y 200) et B-B (Y 700) — vue SUD, on regarde vers le nord", n, [
         ("Coupe A-A à Y 200 : volée 2 et frigo", 1, 200, "Y", sudx, (-100, 2300), list(range(0, 1400, 250)), zt, "X (mm)", "Z (mm)", None, mzS),
         ("Coupe B-B à Y 700 : volée 1 et penderie", 1, 700, "Y", sudx, (-100, 2300), list(range(0, 1400, 250)), zt, "X (mm)", "Z (mm)", None, mzS)])
-    p1.triad(p1.fig.axes[0], (1200, 300), [(1, 0, "X"), (0, 1, "Z")], 200)
+    for i, c in enumerate(("gauche", "droite")): p1.triad(p1.fig.axes[i], None, [(1, 0, "X"), (0, 1, "Z")], 0, cote=c)
     p2 = coupe_page("3.3", "Coupes C-C (X 405, vue EST) et D-D (Y −600, vue NORD)", n + 1, [
         ("Coupe C-C à X 405 : nez, platines, tiroirs", 0, 405, "X", (-1000, 950), (-100, 2300), list(range(-1000, 951, 250)), zt, "Y (mm)", "Z (mm)", lambda v: f"{-v:g}", lib.mezz_cut(405)),
         ("Coupe D-D à Y −600 : mur, cavité, plan, Fen-C", 1, -600, "YN", (-1400, 150), (-100, 2300), list(range(-1250, 101, 250)), zt, "−X (mm) : mur à droite", "Z (mm)", lambda v: f"{-v:g}", [(-1400, 0, *M.MEZZANINE["plancher_z"]), (-1400, 0, *M.MEZZANINE["S1_z"])])])
@@ -49,7 +49,8 @@ def c33(n):
         if y0 <= -600 <= y1: b.add_patch(Rectangle((0, z0), 45, z1 - z0, fc=lib.ORANGE, ec="#a55a00", lw=0.4, alpha=0.6, zorder=2))
     y0, y1, z0, z1 = M.FENETRES["Fen-C"]; b.add_patch(Rectangle((0, z0), 45, z1 - z0, fc=lib.BLEU, ec="#3b8aa3", lw=0.5, zorder=2.5))
     p2.text(b, 100, 1460, "Fen-C", fontsize=7, color="#1f5a70", ha="center")
-    p2.triad(p2.fig.axes[0], (700, 250), [(-1, 0, "−Y"), (0, 1, "Z")], 200)
+    p2.triad(p2.fig.axes[0], None, [(-1, 0, "Y"), (0, 1, "Z")], 0, cote="gauche")
+    p2.triad(p2.fig.axes[1], None, [(-1, 0, "X"), (0, 1, "Z")], 0)
     p2.note("INFO", "Les coupes A-A et B-B regardent vers le nord (vue SUD) ; C-C vue de l'est ; D-D vue du nord, mur à droite, ossature orange.")
     return [p1, p2]
 
@@ -72,26 +73,37 @@ def c35(n):
     return table_pages("3.5", "Éléments de fixation", n, ["ID", "Désignation", "Matériau", "Dimensions (mm)", "Position", "Rôle"], rows, [.08, .20, .13, .15, .22, .22], fs=6.8)
 
 # ------------------------------------------------------------------ chapitre 4
-def small_cut(pg, rect, axis, val, mode, xlim, ylim, xt, yt, xl, yl, xf, title, ids):
+def small_cut(pg, rect, axis, val, mode, xw, yw, xt, yt, xl, yl, xf, title):
+    """coupe avec toutes les pièces coupées étiquetées en marge ; retourne les ID étiquetés"""
     a = pg.fig.add_axes(rect); a.set_aspect("equal", adjustable="box")
-    cut = lib.draw_cut(pg, a, axis, val, mode); a.set_xlim(*xlim); a.set_ylim(*ylim); ticks(a, xt, yt, xl, yl, xfmt=xf)
+    cut = lib.draw_cut(pg, a, axis, val, mode); ticks(a, xt, yt, xl, yl, xfmt=xf)
     pg.text(a, 0.5, 1.02, title, transform=a.transAxes, ha="center", fontsize=7.5, weight="bold")
-    if axis == 0:
-        for h0, h1, z0, z1 in lib.mezz_cut(val): a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=2.8))
-    for k in ids:
-        if k in cut:
-            b = M.PIECES[k].box; c = ((b[0] + b[1]) / 2, (b[4] + b[5]) / 2) if mode == "Y" else (-(b[2] + b[3]) / 2, (b[4] + b[5]) / 2)
-            auto_label(pg, a, k, c, unit=(xlim[1] - xlim[0]) / 22, fs=5.8)
-    return a
+    mz = lib.mezz_cut(val) if axis == 0 else []
+    for h0, h1, z0, z1 in mz: a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=2.8))
+    lib.clip(a, xw, yw, (230, 230))
+    items = []
+    for k in M.PIECES:
+        if k not in cut: continue
+        b = M.PIECES[k].box; h0, h1 = max(-b[3], xw[0]), min(-b[2], xw[1]); v0, v1 = max(b[4], yw[0]), min(b[5], yw[1])
+        if h0 < h1 and v0 < v1: items.append((k, ((h0 + h1) / 2, (v0 + v1) / 2)))
+    if any(z1 > yw[0] and z0 < yw[1] and h0 < xw[1] and h1 > xw[0] for h0, h1, z0, z1 in mz):
+        h0, h1, z0, z1 = mz[-1]; items.append(("Mezz.", ((max(h0, xw[0]) + min(h1, xw[1])) / 2, (z0 + min(z1, yw[1])) / 2)))
+    lib.side_labels(pg, a, items, xl=xw[0] - 45, xr=xw[1] + 45)
+    return [k for k, _ in items]
 
-@chap("4.1", "Penderie et tiroirs")
+@chap("4.1", "Penderie et tiroirs", late=True)
 def c41(n):
     pg = Page("Penderie (coupe Y-Z à X 100) et tiroirs T1-T3 (coupe à X 600)", "4.1", n)
-    small_cut(pg, (0.05, 0.13, 0.43, 0.74), 0, 100, "X", (-950, 100), (-100, 2000), list(range(-900, 101, 250)), list(range(0, 2001, 250)), "Y (mm)", "Z (mm)", lambda v: f"{-v:g}",
-              "Coupe à X 100 : penderie P", ["PS", "PSb", "M5", "M6", "M7", "E6", "CM7", "CL2", "CM6", "E3", "E5", "PT", "L7", "FRIGO"])
-    small_cut(pg, (0.53, 0.13, 0.43, 0.74), 0, 600, "X", (-950, 100), (-100, 1300), list(range(-900, 101, 250)), list(range(0, 1301, 250)), "Y (mm)", "Z (mm)", lambda v: f"{-v:g}",
-              "Coupe à X 600 : niche N4, tiroirs, plan", ["M4", "Ta14", "PT", "Tv4", "FRIGO", "T1", "T2", "T3", "CT1", "CT2", "CT3", "L2", "Tv1", "Tv2", "Tv3"])
-    pg.ast("4.1"); pg.note("ATTENTION", "T1 (tiroir du bas) maintenu : la lisse L2 passe sous sa façade (jeu 3) et sous le fond (jeu 13), vérifier à blanc (V25).")
+    i1 = small_cut(pg, (0.045, 0.13, 0.335, 0.75), 0, 100, "X", (-950, 100), (-100, 2100), list(range(-750, 101, 250)), list(range(0, 2001, 250)), "Y (mm)", "Z (mm)", lambda v: f"{-v:g}",
+                   "Coupe à X 100 : penderie P")
+    i2 = small_cut(pg, (0.405, 0.13, 0.335, 0.75), 0, 600, "X", (-950, 100), (-100, 1300), list(range(-750, 101, 250)), list(range(0, 1301, 250)), "Y (mm)", "Z (mm)", lambda v: f"{-v:g}",
+                   "Coupe à X 600 : niche N4, tiroirs, plan")
+    ids = [k for k in M.PIECES if k in i1 or k in i2]
+    ent = [(k, M.PIECES[k].desc) for k in ids] + ([("Mezz.", "Mezzanine (plancher et S1)")] if "Mezz." in i1 + i2 else [])
+    lib.legend(pg, (0.755, 0.235, 0.228, 0.665), ent, "4.1", n)
+    pg.triad(pg.fig.axes[0], None, [(-1, 0, "Y"), (0, 1, "Z")], 0, cote="gauche")
+    pg.triad(pg.fig.axes[1], None, [(-1, 0, "Y"), (0, 1, "Z")], 0)
+    pg.ast("4.1"); pg.note("ATTENTION", "T1 (tiroir du bas) maintenu : la lisse L2 passe sous sa façade (jeu 3mm) et sous le fond (jeu 13mm), vérifier à blanc (V25).")
     return [pg]
 
 @chap("4.2", "Niches et étagères")
@@ -157,28 +169,46 @@ def c45(n):
         d = dims3(k); rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}mm", f"{p.box[0]:g}–{p.box[1]:g}mm", f"{p.box[2]:.0f}–{p.box[3]:.0f}mm", f"{p.box[4]:g}–{p.box[5]:g}mm"])
     for k, mat, desc, (a_, b_, c_) in M.tiroirs():
         rows.append([k, desc + " (indicatif)", mat, f"{a_:g} × {b_:g} × {c_:g}mm", "—", "—", "—"])
-    return table_pages("4.5", "Tableau des éléments", n, ["ID", "Désignation", "Matériau", "Dim. (emprise)", "X", "Y", "Z"], rows, [.08, .26, .17, .17, .10, .11, .11], fs=6.6, sub="Matériau, dimensions et position de chaque pièce", grp=lambda r: re.match(r"[A-Za-z]+", r[0]).group())
+    out = table_pages("4.5", "Tableau des éléments", n, ["ID", "Désignation", "Matériau", "Dim. (emprise)", "X", "Y", "Z"], rows, [.08, .26, .17, .17, .10, .11, .11], fs=6.6, sub="Matériau, dimensions et position de chaque pièce", grp=lambda r: re.match(r"[A-Za-z]+", r[0]).group())
+    for i, pg in enumerate(out):
+        for t in pg.texts:
+            if t.get_text() in M.PIECES: lib.CTX["elem"][t.get_text()] = n + i
+    return out
 
-@chap("4.6", "Plan de travail")
+@chap("4.6", "Plan de travail", late=True)
 def c46(n):
     pg = Page("Plan de travail et ses appuis : dessus et vue EST", "4.6", n)
-    a = pg.fig.add_axes((0.04, 0.13, 0.36, 0.77)); a.set_aspect("equal", adjustable="box")
-    lib.draw_dessus(pg, a); a.set_xlim(-100, 800); a.set_ylim(-400, 1100)
+    seen = []
+    def pointilles(a, k, r):
+        a.add_patch(Rectangle((r[0], r[2]), r[1] - r[0], r[3] - r[2], fc="none", ec="#000", lw=0.7, ls=(0, (3, 2)), zorder=6))
+    a = pg.fig.add_axes((0.045, 0.13, 0.27, 0.75)); a.set_aspect("equal", adjustable="box")
+    lib.draw_dessus(pg, a)
     ticks(a, list(range(0, 801, 200)), list(range(-400, 1101, 200)), "X (mm)", "Y (mm) : mezzanine en haut", yfmt=FMT_Y)
-    pg.text(a, 0.5, 1.01, "vue de dessus", transform=a.transAxes, ha="center", fontsize=7.5, weight="bold")
+    pg.text(a, 0.5, 1.02, "vue de dessus", transform=a.transAxes, ha="center", fontsize=7.5, weight="bold")
+    items = []
     for k in ("PT", "PTa", "L7", "Tv4", "Tv6", "FRIGO", "Ta14", "J8"):
-        if k in M.PIECES:
-            p = lib.visible("DESSUS", k)
-            if p: auto_label(pg, a, k, p, unit=40, fs=6)
-    pg.triad(a, (650, -300), [(1, 0, "X"), (0, 1, "−Y")], 80)
-    b = pg.fig.add_axes((0.44, 0.13, 0.52, 0.77)); b.set_aspect("equal", adjustable="box")
-    lib.draw_vue(pg, b, "EST", pieces=set(M.PIECES) - {"CT1", "CT2", "CT3"}); b.set_xlim(-400, 1050); b.set_ylim(-60, 1500)
+        x0, x1, y0, y1, *_ = M.PIECES[k].box; p = lib.visible("DESSUS", k)
+        if p is None:
+            r = (x0, x1, max(-y1, -400), min(-y0, 1100)); pointilles(a, k, r); p = ((r[0] + r[1]) / 2, r[2] + (r[3] - r[2]) * 0.3)
+        items.append((k, p)); seen.append(k)
+    lib.clip(a, (-100, 800), (-400, 1100), (230, 0))
+    lib.side_labels(pg, a, items, xl=-160)
+    b = pg.fig.add_axes((0.365, 0.13, 0.385, 0.75)); b.set_aspect("equal", adjustable="box")
+    lib.draw_vue(pg, b, "EST", pieces=set(M.PIECES) - {"CT1", "CT2", "CT3"})
     ticks(b, list(range(-400, 1001, 200)), list(range(0, 1501, 250)), "Y (mm)", "Z (mm)", xfmt=lambda v: f"{-v:g}")
-    pg.text(b, 0.5, 1.01, "vue EST (salon à gauche, mezzanine à droite)", transform=b.transAxes, ha="center", fontsize=7.5, weight="bold")
+    pg.text(b, 0.5, 1.02, "vue EST (salon à gauche, mezzanine à droite)", transform=b.transAxes, ha="center", fontsize=7.5, weight="bold")
+    items = []
     for k in ("PT", "L7", "Tv4", "Tv6", "FRIGO", "CL2"):
-        bb = M.PIECES[k].box; auto_label(pg, b, k, (-(bb[2] + bb[3]) / 2, (bb[4] + bb[5]) / 2), unit=45, fs=6)
-    pg.triad(b, (850, 150), [(-1, 0, "−Y"), (0, 1, "Z")], 130)
-    pg.ast("4.6"); pg.note("ATTENTION", "Au-dessus du frigo : pièces plates de 27 au plus (jeu 32) ; descente de charges de J8/J9 et about de Tv4 sur Ta14 à vérifier (V16, V17).")
+        h0, h1, z0, z1 = lib.box_rect("EST", M.PIECES[k].box); h0, h1 = max(h0, -400), min(h1, 1000); p = lib.visible("EST", k)
+        if p is None: pointilles(b, k, (h0, h1, z0, z1))
+        items.append((k, ((h0 + h1) / 2, (z0 + z1) / 2) if p is None or not -400 < p[0] < 1000 else p)); seen.append(k)
+    lib.clip(b, (-400, 1000), (-60, 1500), (0, 320))
+    lib.side_labels(pg, b, items, xr=1070)
+    ent = [(k, M.PIECES[k].desc) for k in M.PIECES if k in seen]
+    lib.legend(pg, (0.765, 0.36, 0.22, 0.52), ent, "4.6", n, note="contour en tirets : pièce cachée")
+    pg.triad(a, None, [(1, 0, "X"), (0, 1, "−Y")], 0, cote="gauche")
+    pg.triad(b, None, [(-1, 0, "Y"), (0, 1, "Z")], 0)
+    pg.ast("4.6"); pg.note("ATTENTION", "Au-dessus du frigo : pièces plates de 27mm au plus (jeu 32mm) ; descente de charges de J8/J9 et about de Tv4 sur Ta14 à vérifier (V16, V17).")
     rows = []
     for k in ("PT", "PTa", "L7", "Tv4", "Tv6", "Ta14", "FRIGO"):
         p = M.PIECES[k]; d = dims3(k); rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}", p.role])

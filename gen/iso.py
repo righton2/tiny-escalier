@@ -118,12 +118,13 @@ def draw_iso(pg, a, cam, keys=None, color_mode="gris", ossature=False, fenetres=
 
 M_OR = "#f28c28"
 
-def triad_iso(pg, a, cam, origin, L=300):
-    ox, oy = origin
-    for (v, n) in (((1, 0, 0), "X"), ((0, 1, 0), "Y"), ((0, 0, 1), "Z")):
-        x, y = proj(cam, v[0] * L, v[1] * L, v[2] * L); x0, y0 = proj(cam, 0, 0, 0)
-        a.annotate("", xy=(ox + x - x0, oy + y - y0), xytext=(ox, oy), arrowprops=dict(arrowstyle="->", lw=0.9), zorder=10)
-        pg.texts.append(a.text(ox + (x - x0) * 1.2, oy + (y - y0) * 1.2, n, fontsize=8, weight="bold", ha="center", va="center", zorder=10))
+def triad_iso(pg, a, cam, origin=None, L=None):
+    """repère de la perspective : mêmes directions que le dessin, posé contre lui"""
+    x0, y0 = proj(cam, 0, 0, 0); v = []
+    for d, n in (((1, 0, 0), "X"), ((0, 1, 0), "Y"), ((0, 0, 1), "Z")):
+        x, y = proj(cam, *d); v.append((x - x0, y - y0, n))
+    m = max(math.hypot(dx, dy) for dx, dy, _ in v)
+    pg.triad(a, None, [(dx / m, dy / m, n) for dx, dy, n in v], 0)
 
 def visible_point(cam, k, keys):
     """point écran d'une face tournée vers l'observateur que rien ne masque (hors mezzanine transparente), sinon None"""

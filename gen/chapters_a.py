@@ -137,13 +137,13 @@ def vue_page(ref, vue, titre, n, ossature=False, chain=True):
         a.set_xlim(-2400, 150); a.set_ylim(-250, 2200)
         ticks(a, list(range(-2250, 1, 250)), list(range(0, 2001, 250)), "−X (mm) : mur à droite", "Z (mm)", xfmt=lambda v: f"{-v:g}")
         dim(pg, a, (-1250, 0), (0, 0), -110, "1250")
-        pg.triad(a, (-1900, 300), [(-1, 0, "−X"), (0, 1, "Z")], 250)
+        pg.triad(a, (-1900, 300), [(-1, 0, "X"), (0, 1, "Z")], 250)
     else:
         a.set_xlim(-1100, 1100); a.set_ylim(-250, 2200)
         ticks(a, list(range(-1000, 1001, 250)), list(range(0, 2001, 250)), "Y (mm) : salon à gauche, mezzanine à droite", "Z (mm)", xfmt=lambda v: f"{-v:g}")
         ys = [850, 562.5, 375, 187.5, 0]
         for y0, y1 in zip(ys, ys[1:]): dim(pg, a, (-y0, 0), (-y1, 0), -110, f"{y0 - y1:g}")
-        pg.triad(a, (700, 300), [(-1, 0, "−Y"), (0, 1, "Z")], 250)
+        pg.triad(a, (700, 300), [(-1, 0, "Y"), (0, 1, "Z")], 250)
     if vue in ("SUD", "NORD"):
         dim(pg, a, (1330 if vue == "SUD" else -1330, 0), (1330 if vue == "SUD" else -1330, 1800), 60, "1800", horiz=False)
         dim(pg, a, (1330 if vue == "SUD" else -1330, 1800), (1330 if vue == "SUD" else -1330, 2030), 60, "230", horiz=False)
@@ -199,36 +199,61 @@ def ossature_est(pg, a, with_labels=True):
         a.add_patch(Rectangle((-y1, z0), y1 - y0, z1 - z0, fc=lib.ORANGE, ec="#a55a00", lw=0.3, alpha=0.5, zorder=1.5))
     for k, (y0, y1, z0, z1) in M.FENETRES.items():
         a.add_patch(Rectangle((-y1, z0), y1 - y0, z1 - z0, fc=lib.BLEU, ec="#3b8aa3", lw=0.6, alpha=0.6, zorder=1.6))
-        pg.text(a, -(y0 + y1) / 2 if y1 < 2000 else -935, (z0 + z1) / 2, k, fontsize=8, ha="center", va="center", color="#1f5a70")
 
-@chap("2.1", "Élévation de l'ossature")
+def nom_oss(k):
+    if k in M.FENETRES: return "Fenêtre (ouverture)"
+    if k in M.OSSATURE: return M.OSSATURE[k][0]
+    return "Mezzanine (plancher et S1)" if k == "Mezz." else M.PIECES[k].desc
+
+@chap("2.1", "Élévation de l'ossature", late=True)
 def c21(n):
-    pg = Page("Élévation de l'ossature du mur gauche (vue EST, plan Y-Z)", "2.1", n); a = pg.ax()
-    a.set_xlim(-1100, 1100); a.set_ylim(-250, 2850); ossature_est(pg, a)
-    for k in ("LB", "V1", "V2", "V3", "TR1", "TR2", "TR3", "TR4", "TR5", "R1", "MC1", "MC2", "TR6", "TR7", "TR8"):
-        d, y0, y1, z0, z1, sec, role = M.OSSATURE[k]
-        auto_label(pg, a, k, (-(y0 + y1) / 2, (z0 + z1) / 2), unit=65, fs=6.5)
+    pg = Page("Élévation de l'ossature du mur gauche (vue EST, plan Y-Z)", "2.1", n)
+    a = pg.fig.add_axes((0.045, 0.13, 0.66, 0.75)); a.set_aspect("equal", adjustable="box")
+    ossature_est(pg, a)
     for h0, h1, z0, z1 in lib.mezzanine_rect("EST"): a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=1.7))
     a.plot([-1100, 1100], [0, 0], color="k", lw=0.8); a.plot([-1100, 1100], [M.PLAFOND_Z] * 2, color="k", lw=0.8)
     ticks(a, list(range(-1000, 1001, 250)), list(range(0, 2850, 250)), "Y (mm) : salon à gauche", "Z (mm)", xfmt=lambda v: f"{-v:g}")
-    pg.triad(a, (800, 300), [(-1, 0, "−Y"), (0, 1, "Z")], 250); pg.ast("2.1")
-    pg.text(a, 0.5, 1.0, "vue EST : référence = schéma d'Henri du 11/12/2026", transform=a.transAxes, ha="center", fontsize=7)
+    lib.clip(a, (-1050, 970), (-100, 2850), (330, 330))
+    items = []
+    for k, (d, y0, y1, z0, z1, sec, role) in M.OSSATURE.items():
+        h = -(y0 + y1) / 2; v = (z0 + z1) / 2
+        if y1 - y0 > z1 - z0: h = -y1 + (y1 - y0) * 0.25           # traverses : point au quart, hors montants
+        else: v = z0 + (z1 - z0) * 0.62
+        items.append((k, (min(max(h, -1040), 960), v)))
+    for k, (y0, y1, z0, z1) in M.FENETRES.items():
+        items.append((k, ((max(-y1, -1050) + min(-y0, 970)) / 2, (z0 + z1) / 2)))
+    items.append(("Mezz.", (600, sum(M.MEZZANINE["plancher_z"]) / 2)))
+    lib.side_labels(pg, a, items, xl=-1110, xr=1030, mid=0)
+    lib.legend(pg, (0.74, 0.23, 0.245, 0.65), [(k, nom_oss(k)) for k, _ in items], "2.1", n)
+    pg.triad(a, None, [(-1, 0, "Y"), (0, 1, "Z")], 0) ; pg.ast("2.1")
+    pg.text(a, 0.5, 1.02, "vue EST : référence = schéma d'Henri du 11/12/2026", transform=a.transAxes, ha="center", fontsize=7)
+    for k, _ in items:
+        if k != "Mezz.": lib.CTX["elem"][k] = n + 1
     rows = [[k, v[0], f"{v[1]} → {v[2]}", f"{v[3]} → {v[4]}", v[5], v[6]] for k, v in M.OSSATURE.items()]
     rows += [[k, "Fenêtre (ouverture)", f"{v[0]} → {v[1]}", f"{v[2]} → {v[3]}", "—", "dans le plan du mur (X < 0)"] for k, v in M.FENETRES.items()]
     out = [pg] + lib.table_pages("2.1", "Tableau de l'ossature", n + 1, ["ID", "Désignation", "Y", "Z", "Section (plan Y-Z)", "Rôle"], rows, [.07, .27, .16, .13, .13, .24], fs=6.8)
-    pe = Page("Coupe horizontale E-E à Z 1500 (vue de dessus)", "2.1", n + len(out)); b = pe.ax()
-    b.set_xlim(-150, 1500); b.set_ylim(-1100, 1000)
-    mx = {k for k, bx in lib.cut_rects(2, 1500)}
-    lib.draw_cut(pe, b, 2, 1500, "Z")
+    pe = Page("Coupe horizontale E-E à Z 1500 (vue de dessus)", "2.1", n + len(out))
+    b = pe.fig.add_axes((0.045, 0.13, 0.66, 0.75)); b.set_aspect("equal", adjustable="box")
+    cut = lib.draw_cut(pe, b, 2, 1500, "Z"); items = []
     for k, (d, y0, y1, z0, z1, sec, role) in M.OSSATURE.items():
-        if z0 < 1500 < z1: b.add_patch(Rectangle((-45, -y1), 45, y1 - y0, fc=lib.ORANGE, ec="#a55a00", lw=0.4, alpha=0.6, zorder=2))
+        if z0 < 1500 < z1:
+            b.add_patch(Rectangle((-45, -y1), 45, y1 - y0, fc=lib.ORANGE, ec="#a55a00", lw=0.4, alpha=0.6, zorder=2))
+            items.append((k, (-22, -(y0 + y1) / 2)))
     for k, (y0, y1, z0, z1) in M.FENETRES.items():
         b.add_patch(Rectangle((-45, -y1), 45, y1 - y0, fc=lib.BLEU, ec="#3b8aa3", lw=0.5, zorder=2.5))
-        pe.text(b, -75, -(y0 + y1) / 2, k, fontsize=7, ha="right", va="center", color="#1f5a70")
-    b.plot([0, 1400, 1400, 0, 0], [0, -M.pi(1400), 920, 920, 0], color="#555", lw=0.6, ls=":")      # mezzanine (pointillés)
-    ticks(b, list(range(-250, 1500, 250)), list(range(-1000, 1001, 250)), "X (mm)", "Y (mm) : mezzanine en haut", yfmt=FMT_Y)
-    pe.triad(b, (1200, -900), [(1, 0, "X"), (0, 1, "−Y")], 150)
-    pe.text(b, 0.5, 1.0, "coupe E-E (Z = 1500), vue de dessus ; mezzanine en pointillés ; mur à gauche", transform=b.transAxes, ha="center", fontsize=7)
+        items.append((k, (-22, (max(-y1, -1000) + min(-y0, 1000)) / 2)))
+    for k in M.PIECES:
+        if k in cut:
+            x0, x1, y0, y1, *_ = M.PIECES[k].box; items.append((k, ((x0 + x1) / 2, -(y0 + y1) / 2)))
+    b.plot([0, 1300, 1300, 0, 0], [0, -M.pi(1300), 920, 920, 0], color="#555", lw=0.6, ls=":")   # mezzanine (pointillés)
+    items.append(("Mezz.", (900, 600)))
+    ticks(b, list(range(0, 1500, 250)), list(range(-1000, 1001, 250)), "X (mm)", "Y (mm) : mezzanine en haut", yfmt=FMT_Y)
+    lib.clip(b, (-60, 1350), (-1100, 1000), (260, 0))
+    lib.side_labels(pe, b, [i for i in items if i[1][0] < 0], xl=-120)
+    lib.side_labels(pe, b, [i for i in items if i[1][0] >= 0], xr=1080)
+    lib.legend(pe, (0.74, 0.3, 0.245, 0.58), [(k, nom_oss(k)) for k, _ in items], "2.1", n + len(out))
+    pe.triad(b, None, [(1, 0, "X"), (0, 1, "−Y")], 0)
+    pe.text(b, 0.5, 1.02, "coupe E-E (Z = 1500), vue de dessus ; mezzanine en pointillés ; mur à gauche", transform=b.transAxes, ha="center", fontsize=7)
     return out + [pe]
 
 @chap("2.2", "Nez oblique")
@@ -272,7 +297,7 @@ def c31(n):
         for ref, y, zz, cible, el in M.FPOINTS:
             a.plot([-y], [zz], marker="o", ms=3.2, mfc="white", mec="k", mew=0.7, zorder=8)
             auto_label(pg, a, ref, (-y, zz), unit=unit * (0.5 if z else 1))
-        pg.triad(a, (xl[1] - (xl[1] - xl[0]) * .06, yl[0] + (yl[1] - yl[0]) * .75), [(-1, 0, "−Y"), (0, 1, "Z")], (yl[1] - yl[0]) * .06)
+        pg.triad(a, (xl[1] - (xl[1] - xl[0]) * .06, yl[0] + (yl[1] - yl[0]) * .75), [(-1, 0, "Y"), (0, 1, "Z")], (yl[1] - yl[0]) * .06)
         out.append(pg)
     out[0].ast("3.1"); out[1].note("CONSEIL", "Vis 5×80, tête fraisée, avant-trou Ø3,5, à travers la bande de joint (Tescon ou butyle) ; F10 à F13 à 10 du bord de V3 : repère contrôlé.")
     return out

@@ -8,9 +8,9 @@
 - Sous-titre de page : dans le bandeau noir, en bas à droite, bandeau non agrandi.
 - Encadrés : CONSEIL / INFO / NE PAS OUBLIER / ATTENTION selon la nature.
 
-## Lot B — Plans : repère et lecture · témoins 2.1, 4.1, 4.6 · À FAIRE
-- Repère d'axes en bas à droite, dans la marge (ou espace libre), jamais sur le tracé.
-- Quadrillage très clair sur les graduations.
+## Lot B — Plans : repère et lecture · témoins 2.1, 4.1, 4.6 · TÉMOINS FAITS, À ÉTENDRE
+- Repère d'axes en bas à droite, dans la marge (ou espace libre), jamais sur le tracé. Chaque repère au plus près de son schéma : sur son côté, vers le bas, ou juste dessous ; à droite (vue de gauche : à gauche). Perspectives comprises.
+- Quadrillage clair mais bien visible sur les graduations (tirets gris, par-dessus les aplats).
 - Légende encadrée par plan : **ID** : nom, réf. au tableau des éléments, pages ; ID en gras.
 - Tout élément mis en valeur : étiquette et légende (ex. tasseaux du 2.1).
 - Étiquettes hors des lignes (aplat ou marge), flèches agrandies si besoin.

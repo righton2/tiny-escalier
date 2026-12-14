@@ -5,6 +5,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, Polygon
+from matplotlib.transforms import Bbox
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "model"))
 import model as M
 
@@ -47,15 +48,56 @@ class Page:
                        arrowprops=dict(arrowstyle="-", lw=0.5, color="#444"))
         self.texts.append(t); return t
 
-    def triad(self, a, origin, labels, L):
-        """axes X/Y/Z de la vue : labels = ((dx,dy,'X'),(dx,dy,'Z'))"""
-        ox, oy = origin
+    def triad(self, a, origin, labels, L, cote="droite"):
+        """repère des axes du schéma a, posé contre ce schéma (côté 'droite' ou 'gauche', vers le bas).
+        labels = [(dx, dy, nom)] ; origin et L : ignorés. Placement fait en fin de page (poser_reperes)."""
+        if not hasattr(self, "reperes"): self.reperes = []
+        self.reperes.append((a, labels, cote))
+
+    def poser_reperes(self):
+        reperes, self.reperes = getattr(self, "reperes", []), []
+        if not reperes: return
+        self.fig.canvas.draw(); r = self.fig.canvas.get_renderer(); inv = self.fig.transFigure.inverted()
+        fig = lambda bb: bb.transformed(inv)
+        w, h = 0.52 / W, 0.52 / H
+        for a, labels, cote in reperes:
+            for essai in range(5):
+                if a.axison:
+                    tb = fig(a.get_tightbbox(r)); propre = [tb]
+                else:                                   # perspective : élément par élément, les coins vides sont utilisables
+                    cadre = a.get_window_extent(r)
+                    bbs = [Bbox.intersection(o.get_window_extent(r), cadre) for o in list(a.patches) + list(a.lines) + list(a.texts)]
+                    propre = [fig(b) for b in bbs if b is not None]; tb = Bbox.union(propre)
+                autres = [fig(o.get_tightbbox(r)) for o in self.fig.axes if o is not a] + [fig(t.get_window_extent(r)) for t in self.fig.texts]
+                obst = propre + autres
+                cx, cy = (tb.x1 if cote == "droite" else tb.x0), max(tb.y0, 0.09)
+                def cout(p):
+                    dx, dy = (p[0] + w / 2 - cx) * W, (p[1] + h / 2 - cy) * H
+                    return dx * dx + (dy * (1.6 if dy > 0.3 else 1.0)) ** 2
+                cands = [(i * 0.004, 0.086 + j * 0.006) for i in range(int((0.998 - w) / 0.004) + 1) for j in range(int((0.915 - h - 0.086) / 0.006))]
+                mid = (tb.x0 + tb.x1) / 2
+                cands = [p for p in cands if (p[0] + w / 2 > mid) == (cote == "droite")]
+                for x, y in sorted(cands, key=cout):
+                    b = Bbox.from_bounds(x, y, w, h)
+                    if not any(b.overlaps(o) for o in obst): break
+                else:                               # pas de place : on resserre le schéma de ce côté
+                    p = a.get_position(original=True); d = w + 0.008
+                    a.set_position([p.x0 + (d if cote == "gauche" else 0), p.y0, p.width - d, p.height]); self.fig.canvas.draw()
+                    continue
+                self._repere((x, y, w, h), labels); break
+            else:
+                raise RuntimeError(f"pas de place pour le repère : {self.titre}")
+
+    def _repere(self, pos, labels):
+        t = self.fig.add_axes(pos); t.set_aspect("equal", adjustable="box"); t.axis("off"); t.set_xlim(-1.5, 1.5); t.set_ylim(-1.5, 1.5)
+        xs = [0] + [d[0] for d in labels]; ys = [0] + [d[1] for d in labels]
+        ox, oy = -(min(xs) + max(xs)) / 2, -(min(ys) + max(ys)) / 2
         for dx, dy, n in labels:
-            a.annotate("", xy=(ox + dx * L, oy + dy * L), xytext=(ox, oy), arrowprops=dict(arrowstyle="->", lw=0.9))
-            self.texts.append(a.text(ox + dx * L * 1.18, oy + dy * L * 1.18, n, fontsize=8, ha="center", va="center", weight="bold"))
+            t.annotate("", xy=(ox + dx, oy + dy), xytext=(ox, oy), arrowprops=dict(arrowstyle="->", lw=0.9, shrinkA=0, shrinkB=0))
+            self.texts.append(t.text(ox + dx * 1.35, oy + dy * 1.35, n, fontsize=7.5, ha="center", va="center", weight="bold"))
 
     def overlaps(self):
-        self.fig.canvas.draw(); r = self.fig.canvas.get_renderer()
+        self.poser_reperes(); self.fig.canvas.draw(); r = self.fig.canvas.get_renderer()
         bb = [(t.get_text(), t.get_window_extent(r)) for t in self.texts if t.get_text()]
         bad = [(a[0], b[0]) for i, a in enumerate(bb) for b in bb[i + 1:] if a[1].overlaps(b[1])]
         W_, H_ = self.fig.canvas.get_width_height()
@@ -157,7 +199,7 @@ def table(pg, a, cols, rows, widths, y0=0.97, rh=0.052, fs=7.5):
 
 # ---- ajouts : graduations, cotes, encadrés, astérisques, coupes --------------------------------------------
 NOTE_COL = {"CONSEIL": "#4f9d5d", "INFO": "#3b78b0", "NE PAS OUBLIER": "#d9b500", "ATTENTION": "#c0504d"}
-CTX = {"pages": {}, "total": 0}          # rempli à la 1re passe : réf de chapitre -> page ; placement des astérisques
+CTX = {"pages": {}, "total": 0, "elem": {}, "vu": {}}   # 1re passe : réf -> page ; ID -> page du tableau ; ID -> pages des plans
 
 def ticks(a, xt, yt, xl="", yl="", xfmt=None, yfmt=None):
     a.axis("on")
@@ -166,7 +208,7 @@ def ticks(a, xt, yt, xl="", yl="", xfmt=None, yfmt=None):
     if xfmt: a.set_xticklabels([xfmt(v) for v in xt])
     if yfmt: a.set_yticklabels([yfmt(v) for v in yt])
     a.tick_params(labelsize=5.5, length=2, color="#888", labelcolor="#555")
-    a.grid(True, color="#e6e6e6", lw=0.3, zorder=0); a.set_axisbelow(True)
+    a.grid(True, color="#777", alpha=0.45, lw=0.5, ls=(0, (4, 3))); a.set_axisbelow(False)
     a.spines["bottom"].set_visible(True); a.spines["left"].set_visible(True)
     a.spines["bottom"].set_color("#888"); a.spines["left"].set_color("#888")
     if xl: a.set_xlabel(xl, fontsize=6.5, labelpad=1)
@@ -302,3 +344,53 @@ def table_pages(ref, titre, n, cols, rows, widths, fs=6.2, maxrows=99, ast=None,
         if note and i == len(pages) - 1: pg.note(*note)
         out.append(pg)
     return out
+
+# ---- lecture des plans (maquette lot B) : fenêtre de tracé, étiquettes en marge, légende encadrée ---------
+def clip(a, xw, yw, m):
+    """limite le tracé à la fenêtre (xw, yw) et réserve une marge m de chaque côté (m = (gauche, droite)) pour les étiquettes"""
+    r = Rectangle((xw[0], yw[0]), xw[1] - xw[0], yw[1] - yw[0], transform=a.transData)
+    for o in list(a.patches) + list(a.lines): o.set_clip_path(r)
+    a.set_xlim(xw[0] - m[0], xw[1] + m[1]); a.set_ylim(*yw)
+
+def side_labels(pg, a, items, xl=None, xr=None, mid=None, fs=6.2):
+    """items = [(ID, (h, v))] : étiquettes en colonne à gauche (xl) ou à droite (xr), flèche fine jusqu'à la pièce"""
+    if not items: return
+    a.apply_aspect(); y0, y1 = a.get_ylim()
+    px = a.transData.transform((0, 1))[1] - a.transData.transform((0, 0))[1]
+    gap = fs * 1.75 * pg.fig.dpi / 72 / px
+    if mid is None: mid = sorted(p[0] for _, p in items)[len(items) // 2]
+    left = [i for i in items if xl is not None and (xr is None or i[1][0] < mid)]
+    right = [i for i in items if i not in left]
+    for x, ha, col in ((xl, "right", left), (xr, "left", right)):
+        col = sorted(col, key=lambda i: i[1][1]); ys = []
+        for _, p in col: ys.append(max(p[1], (ys[-1] + gap) if ys else y0 + gap))
+        top = y1 - gap
+        for j in range(len(ys) - 1, -1, -1): ys[j] = min(ys[j], top); top = ys[j] - gap
+        for (k, p), y in zip(col, ys):
+            t = a.text(x, y, k, fontsize=fs, ha=ha, va="center", zorder=9, weight="bold", bbox=dict(fc=PALE, ec="none", pad=0.8))
+            a.annotate("", xy=p, xytext=(x, y), zorder=8, arrowprops=dict(arrowstyle="-", lw=0.4, color="#444", shrinkA=8, shrinkB=0))
+            a.plot(*p, marker="o", ms=1.6, color="#000", zorder=9)
+            pg.texts.append(t)
+
+def legend(pg, rect, entries, ref, page, note=""):
+    """légende encadrée : ID en gras, nom, page du tableau (« p. ») et autres plans montrant l'élément (« voir »)"""
+    for k, _ in entries: CTX["vu"].setdefault(k, set()).add(page)
+    a = pg.fig.add_axes(rect); a.set_xlim(0, 1); a.set_ylim(0, 1); a.axis("off")
+    hin = rect[3] * H; rh = min(0.19, (hin - 0.3) / max(1, len(entries) + (1 if note else 0))) / hin
+    fs = min(6.5, rh * hin * 72 * 0.62); used = rh * (len(entries) + (1 if note else 0)) + 0.3 / hin
+    a.add_patch(Rectangle((0, 1 - used), 1, used, fc="none", ec="#555", lw=0.7))
+    a.add_patch(Rectangle((0, 1 - 0.22 / hin), 1, 0.22 / hin, fc="#222", ec="none"))
+    for x, s, ha in ((0.03, "LÉGENDE", "left"), (0.83, "tableau", "right"), (0.97, "voir", "right")):
+        pg.text(a, x, 1 - 0.11 / hin, s, fontsize=6.5, color="white", weight="bold", va="center", ha=ha)
+    nmax = int(rect[2] * W * 0.46 / (fs * 0.0075))
+    y = 1 - 0.26 / hin
+    for i, (k, name) in enumerate(entries):
+        y -= rh
+        if i % 2 == 0: a.add_patch(Rectangle((0.008, y), 0.984, rh, fc=ALT, ec="none"))
+        tab = CTX["elem"].get({"J9": "J7", "J8": "J7"}.get(k, k)); autres = sorted(CTX["vu"].get(k, set()) - {page})
+        if len(name) > nmax: name = name[:nmax - 1].rstrip() + "…"
+        pg.text(a, 0.03, y + rh / 2, f"{k} :", fontsize=fs, weight="bold", va="center")
+        pg.text(a, 0.20, y + rh / 2, name, fontsize=fs, va="center")
+        pg.text(a, 0.83, y + rh / 2, f"p.{tab}" if tab else "—", fontsize=fs, va="center", ha="right")
+        pg.text(a, 0.97, y + rh / 2, ",".join(f"{p}" for p in autres[:2]) or "—", fontsize=fs, va="center", ha="right")
+    if note: pg.text(a, 0.03, y - rh / 2, note, fontsize=fs, va="center", color="#555", style="italic")

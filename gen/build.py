@@ -32,9 +32,9 @@ def main():
     if a.only and "0s" in refs:                      # sommaire de test : numéros de page du document complet
         for r_, pg_ in run([r for r in CH if CH[r][1]]): lib.plt.close(pg_.fig)
     pages = run(refs)
-    if not a.only:                                   # 2e passe : chapitres dépendant de la pagination
+    if True:                                         # 2e passe : chapitres dépendant de la pagination
         for r in refs:
-            if CH[r][2]:
+            if CH[r][2] and (not a.only or r in ("2.1", "4.1", "4.6")):
                 start = CTX["pages"][r]; new = CH[r][1](start)
                 idx = [i for i, (rr, p) in enumerate(pages) if rr == r]
                 assert len(idx) == len(new), f"pagination instable : chapitre {r}"
