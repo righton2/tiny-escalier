@@ -1,0 +1,28 @@
+# Maquette PDF — demandes graphiques d'Henri (14/12/2026)
+*Un chat par lot : « Applique le noyau (righton2/tiny-escalier) : D21 lot A ». En cas d'écart avec les règles de dessin du noyau (§1), ce fichier prime. Tester seulement les chapitres témoins (`gen/build.py --only …`), document entier après le dernier lot.*
+
+## Lot A — Charte (tout le document) · témoins 0s, 1.1, 4.5 · À FAIRE
+- Tableaux : filet horizontal sous chaque ligne ; remplir la page (saut seulement au changement de groupe).
+- Textes : titres et sous-titres hiérarchisés (plus grands ou capitales), retours à la ligne, éléments clés en gras, compact et cohérent.
+- Unités : « mm » collé après chaque mesure (2030mm).
+- Sous-titre de page : dans le bandeau noir, en bas à droite, bandeau non agrandi.
+- Encadrés : CONSEIL / INFO / NE PAS OUBLIER / ATTENTION selon la nature.
+
+## Lot B — Plans : repère et lecture · témoins 2.1, 4.1, 4.6 · À FAIRE
+- Repère d'axes en bas à droite, dans la marge (ou espace libre), jamais sur le tracé.
+- Quadrillage très clair sur les graduations.
+- Légende encadrée par plan : **ID** : nom, réf. au tableau des éléments, pages ; ID en gras.
+- Tout élément mis en valeur : étiquette et légende (ex. tasseaux du 2.1).
+- Étiquettes hors des lignes (aplat ou marge), flèches agrandies si besoin.
+
+## Lot C — Plans : cotes et vis · témoins 1.7, 3.1, 3.2 · À FAIRE
+- Cotes X, Y, Z de chaque élément utile à la construction, sur tous les axes (1.7, zooms 3.1) ; si trop chargé, garder les plus utiles.
+- Vis : cercle avec croix, une variante par type, types en légende, positions cotées (3.2).
+
+## Lot D — Contenu · témoins 0l, 1.1, 2.2, 3.3 · À FAIRE
+- Supprimer les notes internes (ex. « Les identifiants ne sont jamais encadrés »).
+- Titres compréhensibles ; « Coupe A, B, C, D, E » au lieu de « A-A, E-E ».
+- Remplacer « Π » par « nez oblique » (ex. « nez oblique + 3mm »).
+- Lecture du dossier : « Un repère *Vn signale un point à vérifier, détaillé au chapitre 7. »
+- Tableaux d'éléments : groupes et sous-groupes (penderie, etc.).
+- 1.1 : ajouter la hauteur, les chiffres utiles et le poids estimé (densités supposées, signalées).
