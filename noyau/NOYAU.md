@@ -12,7 +12,7 @@
    - Un seul chat pousse à la fois : `git pull` juste avant de modifier, pousser dès que `check.py` passe.
    Puis lancer `python3 tools/check.py` et `python3 gen/build.py --status`. Répondre en 5 lignes : contrôles, chapitres, décisions en attente. Ne rien générer d'autre.
 2. Ensuite, traiter UNIQUEMENT la prochaine action donnée par Henri :
-   - **a** décisions en attente (§3) : point par point, sans générer ;
+   - **a** décisions en attente (`noyau/DECISIONS.md`) : point par point, sans générer ;
    - **b** meuble cuisine / AP1 / Tv5 (KC1–KC7) : modifier `model/model.py`, puis check.py ;
    - **c** chapitres rendus en test (`gen/build.py --only X,Y -o test.pdf`), relus en planches de 4 pages, retouches listées avec Henri ;
    - **d** PDF final : seulement si Henri écrit « feu vert ».
@@ -21,9 +21,16 @@
 4. **Quand Henri dit « pousse » (ou équivalent)** — règles impératives :
    - **Ne pousser QUE ce qu'Henri et le chat ont validé ensemble.** Avant tout push, présenter la liste « à pousser » (fichier : changement en une ligne) et la liste « non validé / douteux ».
    - **Doute ou oubli** (point modifié mais jamais validé, point dont Henri n'a pas parlé, changement non écrit dans model.py, fichier touché par accident) : ne pas le pousser, le signaler à Henri et lui proposer explicitement « oui, mettre à jour » ou « non, laisser en l'état », puis attendre sa réponse.
-   - Étapes : (a) `git status` + diff ; (b) `python3 tools/check.py` — en cas d'échec, ne rien pousser, expliquer et proposer une solution ; (c) si décision validée ou modèle modifié, mettre à jour NOYAU.md (§3 état, décisions en attente) et `python3 tools/noyau_vig.py` ; (d) `git pull`, un seul commit clair, push sur main (git ou connecteur) ; (e) vérifier le commit sur main ; (f) répondre en 3 lignes : fichiers poussés, contrôles, message du commit.
+   - Étapes : (a) `git status` + diff ; (b) `python3 tools/check.py` — en cas d'échec, ne rien pousser, expliquer et proposer une solution ; (c) si décision validée ou modèle modifié, mettre à jour NOYAU.md (§3 état) et `noyau/DECISIONS.md` et `python3 tools/noyau_vig.py` ; (d) `git pull`, un seul commit clair, push sur main (git ou connecteur) ; (e) vérifier le commit sur main ; (f) répondre en 3 lignes : fichiers poussés, contrôles, message du commit.
    - **Tout problème détecté** (incohérence, accès refusé, versioning, conflit de fusion, push partiel, contrôle en échec, autre) : l'expliquer en clair avec le message d'erreur exact et **proposer une solution** ; ne pas contourner en silence, ne jamais écraser (`--force`) sans l'accord d'Henri.
    - **Si un push échoue ou n'est que partiel : RAPPORT OBLIGATOIRE** en deux listes — « mis à jour sur GitHub » (fichiers + commit) et « NON mis à jour » (fichiers + raison). Livrer à Henri, en fichiers téléchargeables (SendUserFile), **tout ce qui n'a pas été poussé** (les fichiers eux-mêmes ou un zip, plus un patch `git format-patch` si possible), pour qu'il puisse les pousser après avoir résolu le problème. Ne pas conclure « terminé » tant que cette livraison n'est pas faite.
+
+5. **Pour chaque action ou décision à prendre** (liste : `noyau/DECISIONS.md`) :
+   - Les traiter dans l'ordre logique de classement, c'est-à-dire l'ordre où elles se débloquent.
+   - Chaque action se traite dans un chat séparé (autant que possible ; le rappeler à Henri si besoin).
+   - Synthétiser explicitement le contexte, la problématique, l'importance de la décision, ses conséquences et toute autre information pertinente. Ajouter le numéro de page du PDF qui permet de bien visualiser le contexte de la décision.
+   - Quand la demande est traitée, vérifier si elle a été poussée. Sinon, demander à Henri s'il faut la pousser.
+   - Quand la demande semble traitée définitivement, donner à Henri le message du nouveau chat (« Applique le noyau (…) Prochaine action : … ») avec la prochaine action logique à traiter.
 
 ## 0. Règles de travail (par priorité)
 1. **Henri** : France (Orléans), bricoleur, construit seul sa tiny house sur remorque. **Français, précis, technique, sans bavardage. Économiser les ressources** (pas d'outil inutile, pas de redite). **Poids minimal** à chaque décision.
@@ -63,9 +70,9 @@
 2. **Modèle** : 84 boîtes, 0 collision, vis 5×80 = 19, 5×70 = 25, 4×60 = 4, 4×50 = 3, 4×40 = 3, 4×25 = 4, 4×30 = 4, 3 paumelles. `tools/check.py` le vérifie.
 3. **Non géométrisés (OUVERT)** : AP1, Tv5 (V16/V17), meuble cuisine/évier (KC1–KC7, V26).
 4. **Générateur PDF complet** (`gen/`) : tous les chapitres écrits (`python3 gen/build.py --status`), 53 pages, 2 passes (sommaire, ch. 7), 0 chevauchement, une astérisque par V (contrôle intégré). Rendu de test relu par planches ; **aucun PDF livré** (feu vert attendu). Limites : mise en page des vues à affiner (cotes partielles, vues petites), couverture/perspectives en axonométrie, photo du nez non incluse, pièces de tiroirs et épaisseurs = hypothèses (marquées), calepinage par rangées sans optimisation (chutes élevées).
-5. **Prochaine action proposée** : (a) Henri tranche les décisions en attente ci-dessous ; (b) conception meuble cuisine/AP1/Tv5 (KC1–KC7) ; (c) Henri relit un rendu de test et liste les retouches de mise en page ; (d) PDF final **seulement sur feu vert**.
+5. **Prochaine action proposée** : D01 (`noyau/DECISIONS.md`) ; PDF final **seulement sur feu vert**.
 
-**Décisions en attente d'Henri :** Tv4 about sur Ta14 · convention 84 · source des prix §4.6 (« message du 11/12 ») · KC1–KC7 · finition du plan (V22 : A époxy+PU bi-composant recommandée / B stratifié compact / C vernis marine) · densité du Twin Okoumé (V23, hypothèse 8 kg/m²) · épaisseurs ossature/MC2/ouvrants/Fen-S (V24) · T1/L2 (V25 : A entailler L2 10 / B remonter T1 de 5 / C L2 en deux tronçons) · tenue de CL2 posée seule · W1/W2 à 17° · cotes S1/mezzanine à confirmer au mètre (V8).
+**Décisions en attente d'Henri :** liste ordonnée D01–D22 dans `noyau/DECISIONS.md` (ne lire que la fiche traitée et le tableau de suivi).
 
 ## 4. Pièges (liste de contrôle)
 **Géométrie/modèle**
