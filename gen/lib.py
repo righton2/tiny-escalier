@@ -13,13 +13,22 @@ GOLD, ORANGE, BLEU, PALE, ALT = "#b8964a", "#f28c28", "#9ed9ea", "#fbf8ec", "#ef
 FOOT = "Escalier Tiny - étude complète - plan A850 - cotes en mm"
 DRAW = (0.04, 0.13, 0.92, 0.77)          # x, y, w, h (fraction) ; bas 0.13 : en dessous = encadrés
 
+def mm(v):
+    """mesure suivie de mm, collé : mm(2030) -> '2030mm' (charte, lot A)"""
+    return f"{v:g}mm"
+
+def mm_rng(a, b):
+    return f"{a:g}–{b:g}mm"
+
 class Page:
-    def __init__(self, titre, ref, n):
+    def __init__(self, titre, ref, n, sub=""):
         self.fig = plt.figure(figsize=(W, H)); self.texts = []; self.titre = titre
         f = self.fig
         f.patches.append(Rectangle((0, 0.935), 1, 0.065, transform=f.transFigure, fc="black", ec="none"))
         f.patches.append(Rectangle((0, 0.932), 1, 0.003, transform=f.transFigure, fc=GOLD, ec="none"))
-        f.text(0.03, 0.967, f"{ref}  {titre}", color="white", fontsize=12, va="center", weight="bold")
+        t0 = f.text(0.03, 0.967, f"{ref}  {titre}", color="white", fontsize=12, va="center", weight="bold")
+        if sub:                                   # sous-titre : dans le bandeau noir, en bas à droite (charte, lot A)
+            self.texts += [t0, f.text(0.97, 0.9445, sub, color="#d9c98f", fontsize=7.5, ha="right", va="center")]
         f.text(0.03, 0.02, FOOT, fontsize=7, color="#555")
         f.text(0.97, 0.02, str(n), fontsize=8, ha="right", color="#555")
 
@@ -147,8 +156,7 @@ def table(pg, a, cols, rows, widths, y0=0.97, rh=0.052, fs=7.5):
             pg.text(a, x + 0.004, y + rh / 2, str(c), fontsize=fs, va="center", clip_on=True)
 
 # ---- ajouts : graduations, cotes, encadrés, astérisques, coupes --------------------------------------------
-NOTE_COL = {"CONSEIL": "#8a8a8a", "TRUC & ASTUCE": "#4f9d5d", "À NE PAS OUBLIER": "#d9b500", "ATTENTION": "#c0504d",
-            "DANGER": "#a00000", "À VALIDER": "#3b78b0", "À REVOIR PLUS TARD": "#7e57a8"}
+NOTE_COL = {"CONSEIL": "#4f9d5d", "INFO": "#3b78b0", "NE PAS OUBLIER": "#d9b500", "ATTENTION": "#c0504d"}
 CTX = {"pages": {}, "total": 0}          # rempli à la 1re passe : réf de chapitre -> page ; placement des astérisques
 
 def ticks(a, xt, yt, xl="", yl="", xfmt=None, yfmt=None):
@@ -166,13 +174,27 @@ def ticks(a, xt, yt, xl="", yl="", xfmt=None, yfmt=None):
 
 def _note(self, kind, text):
     """encadré de bas de page (zone 0,05 → 0,10) : barre latérale de couleur, jamais pour de simples étiquettes"""
-    f = self.fig; col = NOTE_COL.get(kind, "#8a8a8a")
+    assert kind in NOTE_COL, f"nature d'encadré inconnue : {kind} (CONSEIL, INFO, NE PAS OUBLIER, ATTENTION)"
+    f = self.fig; col = NOTE_COL[kind]
     f.patches.append(Rectangle((0.04, 0.036), 0.92, 0.047, transform=f.transFigure, fc="#fafafa", ec="#cfcfcf", lw=0.4))
     f.patches.append(Rectangle((0.04, 0.036), 0.006, 0.047, transform=f.transFigure, fc=col, ec="none"))
     t1 = f.text(0.052, 0.071, kind, fontsize=7, weight="bold", color=col, va="center")
     t2 = f.text(0.052, 0.049, text, fontsize=7, va="center", wrap=True)
     self.texts += [t1, t2]
 Page.note = _note
+
+def _sec(self, a, x, y, s, w=1.0, fs=9.5):
+    """titre de section : capitales grasses + filet doré dessous (axe en coordonnées 0-1)"""
+    t = self.text(a, x, y, s.upper(), fontsize=fs, weight="bold", va="center", color="#222")
+    a.plot([x, x + w], [y - 0.02, y - 0.02], color=GOLD, lw=0.9, solid_capstyle="butt"); return t
+Page.sec = _sec
+
+def _kv(self, a, x, y, label, value="", xv=0.52, fs=7.5):
+    """ligne libellé / valeur : libellé normal, valeur en gras ; filet fin dessous"""
+    self.text(a, x, y, label, fontsize=fs, va="center")
+    if value: self.text(a, x + xv, y, value, fontsize=fs, va="center", weight="bold")
+    a.plot([x, 1.0], [y - 0.0275, y - 0.0275], color="#d4d4d0", lw=0.4)
+Page.kv = _kv
 
 def _ast(self, ref, tag_pos=(0.965, 0.919)):
     """pose, UNE seule fois dans tout le PDF, les astérisques *Vn ancrés sur le chapitre ref"""
@@ -242,8 +264,9 @@ def auto_label(pg, a, text, target, unit=None, fs=6.5, offs=None, bg=True):
             t.remove()
     return None
 
-def table_pages(ref, titre, n, cols, rows, widths, fs=6.2, maxrows=99, ast=None, note=None):
-    """tableau à cellules multilignes, paginé ; en-tête sombre, lignes alternées ; retourne la liste des pages"""
+def table_pages(ref, titre, n, cols, rows, widths, fs=6.2, maxrows=99, ast=None, note=None, sub="", grp=None):
+    """tableau à cellules multilignes, paginé ; en-tête sombre, lignes alternées, filet sous chaque ligne ;
+    page remplie ; grp(ligne) -> clé de groupe : saut de page seulement au changement de groupe (sauf groupe plus long qu'une page)"""
     cw = [int(w * 0.92 * W / (fs * 0.0069)) for w in widths]       # caractères par ligne et colonne (approx.)
     lh = fs / 72 / H * 1.25
     def nl(r): return max(len(textwrap.wrap(str(c), max(4, k))) or 1 for c, k in zip(r, cw))
@@ -251,12 +274,18 @@ def table_pages(ref, titre, n, cols, rows, widths, fs=6.2, maxrows=99, ast=None,
     avail = 0.77 - 0.034
     for r in rows:
         hr = nl(r) * lh + 0.012
-        if cur and (h + hr > avail or len(cur) >= maxrows): pages.append(cur); cur, h = [], 0.0
+        if cur and (h + hr > avail or len(cur) >= maxrows):
+            carry, keep = [], cur
+            if grp:                                   # ne pas couper un groupe : il passe en entier à la page suivante
+                k = len(cur)
+                while k > 0 and grp(cur[k - 1][0]) == grp(r): k -= 1
+                if 0 < k < len(cur) and sum(x[1] for x in cur[k:]) + hr <= avail: carry, keep = cur[k:], cur[:k]
+            pages.append(keep); cur = list(carry); h = sum(x[1] for x in cur)
         cur.append((r, hr)); h += hr
     if cur: pages.append(cur)
     out = []
     for i, pr in enumerate(pages):
-        pg = Page(f"{titre} ({i + 1}/{len(pages)})" if len(pages) > 1 else titre, ref, n + i)
+        pg = Page(f"{titre} ({i + 1}/{len(pages)})" if len(pages) > 1 else titre, ref, n + i, sub=sub)
         a = pg.fig.add_axes((0.04, 0.13, 0.92, 0.77)); a.set_xlim(0, 1); a.set_ylim(0, 0.77); a.axis("off")
         xs = [sum(widths[:j]) for j in range(len(widths))]
         top = 0.77; hh = 0.034
@@ -266,6 +295,7 @@ def table_pages(ref, titre, n, cols, rows, widths, fs=6.2, maxrows=99, ast=None,
         for j, (r, hr) in enumerate(pr):
             y -= hr
             if j % 2 == 0: a.add_patch(Rectangle((0, y), 1, hr, fc=ALT, ec="none"))
+            a.plot([0, 1], [y, y], color="#b9b9b4", lw=0.4, solid_capstyle="butt")      # filet sous chaque ligne
             for x, w, c, k in zip(xs, widths, r, cw):
                 pg.text(a, x + 0.004, y + hr - 0.006, "\n".join(textwrap.wrap(str(c), max(4, k))), fontsize=fs, va="top")
         if i == 0 and ast: pg.ast(ast)
