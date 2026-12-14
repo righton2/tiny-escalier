@@ -12,6 +12,12 @@ Objectif : réduire la consommation de jetons (≈ 50 000 → ≈ 8 000 noyau + 
 | `gen/lib.py`, `gen/build.py` | générateur PDF par chapitre (`--status`, `--only`), contrôle de chevauchement | pour générer |
 | archives (hors dépôt, PC d'Henri) | dossier intégral v14, historique, anciens dossiers | non |
 
+## Démarrer un chat
+```
+Applique le noyau (righton2/tiny-escalier) : D01
+```
+Cloner ce dépôt, `git pull`, lire `noyau/NOYAU.md` et suivre sa procédure. `D01` = fiche de `noyau/DECISIONS.md`. Aucun push sans l'accord d'Henri.
+
 ## Utilisation
 ```
 python3 tools/check.py                         # doit afficher « Tous les contrôles passent »

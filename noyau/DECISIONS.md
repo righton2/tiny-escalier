@@ -1,79 +1,96 @@
 # Décisions en attente — Escalier Tiny (v14, 14/12/2026)
-*Une ligne = une décision = un chat. Ordre = ordre de déblocage. Cotes : `model/model.py` prévaut. Pages « p. » = rendu de test v14 (`python3 gen/build.py`, 53 p.), à revérifier si le générateur change. Importance : ●●● bloque la structure ou la sécurité · ●● bloque une découpe ou un achat · ● confort, forme.*
+*Une ligne = une décision ou action = un chat. Ordre = ordre de déblocage. Chaque résultat est écrit dans `model/model.py` ou le noyau, contrôlé par `check.py`, puis poussé **après accord d'Henri**. Cotes : `model/model.py` prévaut. Pages « p. » = rendu de test v14 (`python3 gen/build.py`, 53 p.), à revérifier si le générateur change. Importance : ●●● bloque la structure ou la sécurité · ●● bloque une découpe ou un achat · ● confort, forme.*
 
 ## Suivi
-| # | Décision | Dépend de | Imp. | Pages | État |
+| # | Décision ou action | Dépend de | Imp. | Pages | État |
 |---|---|---|---|---|---|
+| | **A. Relevés sur place (tu mesures, le chat corrige le modèle)** | | | | |
 | D01 | Cotes mezzanine et S1 (V8) | — | ●●● | 4, 14, 19, 48 | À FAIRE |
 | D02 | Relevé ossature, fenêtres, plancher (V24, V13) | — | ●●● | 11-13, 17, 49 | À FAIRE |
-| D03 | Platines : vis basses et dépassement (V6, V5) | D01 | ●● | 19-20, 48 | À FAIRE |
-| D04 | Vis de Tm6 (V10) | D02 | ●● | 15-16, 48 | À FAIRE |
-| D05 | Tiroir T1 et lisse L2 (V25) | — | ●● | 22, 49 | À FAIRE |
-| D06 | Planchers des niches N1/N2 (V1) | — | ●● | 23, 48 | À FAIRE |
-| D07 | Linteau de J6 (V7) | — | ●● | 23, 48 | À FAIRE |
-| D08 | Porte PP : paumelles et jeu (V9) | — | ●● | 20, 22, 48 | À FAIRE |
-| D09 | Liaison M4/plan : W1, W2 (V3) | — | ●● | 20, 32-33, 48 | À FAIRE |
-| D10 | Données Twin Okoumé et frigo (V23, V18) | — | ●● | 32-33, 49 | À FAIRE |
-| D11 | Évier, Fen-C, réseaux (KC1, KC2, KC7) | D02 | ●●● | 34-35 | À FAIRE |
-| D12 | Structure et façade du meuble (KC3, KC4) | D11 | ●● | 34-35 | À FAIRE |
-| D13 | Appui AP1 (KC5) | D10, D12 | ●●● | 33-35 | À FAIRE |
-| D14 | Tv4 en about sur Ta14 (V17) | D10, D13 | ●●● | 18-19, 32-33, 48 | À FAIRE |
-| D15 | Tv5 et descente de charges (V16) | D14 | ●●● | 32-33, 48 | À FAIRE |
-| D16 | Tenue de CL2 posée seule | D15 | ●●● | 6, 9, 46 | À FAIRE |
-| D17 | Fixation de L7 (V21) | D02, D15 | ●●● | 20, 32-33, 48 | À FAIRE |
-| D18 | Finition du plan (V22, V19) | D11 | ●● | 32, 46, 49 | À FAIRE |
-| D19 | Crédence (KC6) | D11, D18 | ● | 34-35 | À FAIRE |
-| D20 | Convention « 84 boîtes » et source des prix §4.6 | — | ● | 4, 26-31, 53 | À FAIRE |
-| D21 | Garde-corps (V15) | — (à voir plus tard) | ●●● | 7, 46, 48 | REPORTÉ |
-| D22 | Relecture de mise en page puis feu vert PDF | D01-D20 | ●● | tout | À FAIRE |
+| | **B. Trancher les décisions** | | | | |
+| D03 | Tiroir T1 et lisse L2 (V25) | — | ●● | 22, 49 | À FAIRE |
+| D04 | Liaison M4/plan : W1, W2 à 17° (V3) | — | ●● | 20, 32-33, 48 | À FAIRE |
+| D05 | Twin Okoumé et frigo : données (V23, V18) | — | ●● | 32-33, 49 | À FAIRE |
+| D06 | Finition du plan (V22, V19) | — | ●● | 32, 46, 49 | À FAIRE |
+| D07 | Tv4 en about sur Ta14 (V17) | D05 | ●●● | 18-19, 32-33, 48 | À FAIRE |
+| D08 | Tenue de CL2 posée seule | — | ●●● | 6, 9, 46 | À FAIRE |
+| D09 | Convention « 84 boîtes » | — | ● | 4, 26-31, 53 | À FAIRE |
+| D10 | Platines : vis basses et dépassement (V6, V5) | D01 | ●● | 19-20, 48 | À FAIRE |
+| D11 | Vis de Tm6 (V10) | D02 | ●● | 15-16, 48 | À FAIRE |
+| D12 | Planchers des niches N1/N2 (V1) | — | ●● | 23, 48 | À FAIRE |
+| D13 | Linteau de J6 (V7) | — | ●● | 23, 48 | À FAIRE |
+| D14 | Porte PP : paumelles et jeu (V9) | — | ●● | 20, 22, 48 | À FAIRE |
+| | **C. Meuble cuisine, AP1, Tv5** | | | | |
+| D15 | Évier, Fen-C, réseaux (KC1, KC2, KC7) | D02 | ●●● | 34-35 | À FAIRE |
+| D16 | Structure et façade du meuble (KC3, KC4) | D15 | ●● | 34-35 | À FAIRE |
+| D17 | Crédence (KC6) | D15, D06 | ● | 34-35 | À FAIRE |
+| D18 | Position d'AP1 (KC5) | D05, D16 | ●●● | 33-35 | À FAIRE |
+| D19 | Géométriser meuble, AP1, Tv5 ; charges (V16) | D07, D15-D18 | ●●● | 32-35, 48 | À FAIRE |
+| D20 | Fixation de L7 (V21) | D02, D19 | ●●● | 20, 32-33, 48 | À FAIRE |
+| | **D. Finalisation** | | | | |
+| D21 | Retouches de mise en page | D01-D20 | ●● | 1, 5-10, 13-14, 18-19 | À FAIRE |
+| D22 | Débit réel et épaisseurs des tiroirs | D21 | ●● | 36-45 | À FAIRE |
+| D23 | Relecture croisée par ton collègue | D22 | ●● | tout | À FAIRE |
+| D24 | Jalon v15 | D23 | ● | — | À FAIRE |
+| D25 | PDF final (feu vert) | D24 | ●●● | tout | À FAIRE |
+| | **E. Reporté** | | | | |
+| D26 | Garde-corps (V15) | à voir plus tard | ●●● | 7, 46, 48 | REPORTÉ |
 
-D05 à D10 et D20 ne dépendent de rien : à prendre si un relevé (D01, D02) n'est pas possible tout de suite.
+Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pas possible tout de suite.
 
 ## Fiches
 
 **D01 — Mezzanine et S1.** Contexte : cotes tirées d'une photo, pas du mètre. Problème : hauteur du dessus, dessous de S1 et épaisseur de S1 en Y (80 ou 35) non confirmés. Enjeu : porte les vis hautes des platines, proches du bord bas de S1. Conséquence : dernière contremarche, M8, platines à recaler si écart. À fournir : 3 relevés au mètre.
 
-**D02 — Ossature.** Contexte : schéma du 11/12, lu à ±5. Problème : épaisseur en Y et profondeur en X des montants, largeur de MC2, parement et pare-vapeur côté cuisine, fenêtres (ouvrantes ou fixes, étendue de Fen-S), jeu avec V3, épaisseur du plancher (vis de sol). Enjeu : toutes les fixations murales et au sol. Conséquence : vis dans le vide, membrane percée pour rien ou plancher traversé. Débloque D04, D11, D17.
+**D02 — Ossature.** Contexte : schéma du 11/12, lu à ±5. Problème : épaisseur en Y et profondeur en X des montants, largeur de MC2, parement et pare-vapeur côté cuisine, fenêtres (ouvrantes ou fixes, étendue de Fen-S), jeu avec V3, épaisseur du plancher (vis de sol). Enjeu : toutes les fixations murales et au sol. Conséquence : vis dans le vide, membrane percée pour rien ou plancher traversé. Débloque D11, D15, D20. À fournir : relevés sur place.
 
-**D03 — Platines.** Contexte : PL1/PL2 droites dans le canal, vis basses dans TQ1. Problème : V6 demande encore confirmation de la vis basse (4×25, déjà dans le modèle) ; dépassement au-dessus de M8 signalé, non bloquant. Enjeu : attache haute de l'escalier. Conséquence : clore V6, garder ou rouvrir le coffrage (V5).
+**D03 — T1 / L2.** Contexte : T1 maintenu (12/12). Problème : L2 passe sous la façade et le fond avec très peu de jeu. Options : A entailler L2 · B remonter T1 · C L2 en deux tronçons · (ou vérification à blanc sans changement). Enjeu : tiroir qui frotte. Conséquence : débit de L2 ou des pièces de T1.
 
-**D04 — Tm6.** Contexte : seul V1 est derrière Tm6. Problème : 2 vis 5×80 (F14, F15) proposées, non validées. Enjeu : pivotement de Tm6. Conséquence : positions à tracer avant de fermer le mur.
+**D04 — W1/W2.** Contexte : rétablies (12/12), proposées en 4×50 en biais ≈ 17° (limite 21°) + colle PU. Problème : faible marge dans le chant de M4. Options : vis en biais · colle PU seule. Enjeu : liaison PTa/M4. Conséquence : perçage et ordre de pose.
 
-**D05 — T1 / L2.** Contexte : T1 maintenu (12/12). Problème : L2 passe sous la façade et le fond avec très peu de jeu. Options : A entailler L2 · B remonter T1 · C L2 en deux tronçons · (ou vérification à blanc sans changement). Enjeu : tiroir qui frotte. Conséquence : débit de L2 ou des pièces de T1.
+**D05 — Matériau et frigo.** Contexte : Twin Okoumé CTBX 18 validé. Problème : densité et épaisseur réelle inconnues ; dégagement exigé par la notice du frigo inconnu. Enjeu : poids, flèche, jeu au-dessus du frigo. Conséquence : peut imposer de revoir L7, Tv4, Tv5, Tv6. À fournir : fiche fournisseur, notice.
 
-**D06 — Niches N1/N2.** Contexte : planchers E7/E8 en P9 posés sur L1/L2. Problème : tenue sur la portée libre non vérifiée. Options : garder P9 · passer en P12 · ajouter une lisse L6 sous la CI. Enjeu : flèche sous charge. Conséquence : calepinage.
+**D06 — Finition.** Options : A époxy + PU bi-composant (recommandée) · B stratifié compact collé · C vernis marine. Enjeu : noyau peuplier sensible à l'eau (découpe d'évier, chants). Conséquence : achat, poids, épaisseur (B).
 
-**D07 — Linteau J6.** Contexte : fenêtre de N5, linteau validé « si c'est assez solide ». Problème : marge faible sans le collage sous M6. Options : garder 15 · passer à 25 (fenêtre réduite). Enjeu : rive est de M6. Conséquence : découpe de J6, non rattrapable.
+**D07 — Tv4.** Contexte : rail avant plat (frigo dessous), about sur Ta14 PROPOSÉ. Problème : environ 55 kg par extrémité sur un taquet collé ; flèche ≈ 6-7 mm sous 100 kg ; vis de liaison non définie. Options : about sur Ta14 · équerre cachée · cornière acier ou alu · pied visible dans l'interstice Y 250-300. Enjeu : appui avant du plan. Conséquence : possible blocage du frigo si flèche > jeu de 5.
 
-**D08 — Porte PP.** Contexte : 3 paumelles de surface sur FM3, porte au ras. Problème : le jeu dépend du modèle de paumelle. À fournir : référence ou cotes de tes paumelles. Conséquence : largeur de découpe de PP.
+**D08 — CL2.** Contexte : au sol, posée en premier (phase 4), porte Tv6. Problème : tenue avant liaison non vérifiée. Enjeu : basculement au montage. Conséquence : fixation au sol ou étai provisoire, ordre de pose.
 
-**D09 — W1/W2.** Contexte : rétablies (12/12), proposées en 4×50 en biais ≈ 17° (limite 21°) + colle PU. Problème : faible marge dans le chant de M4. Options : vis en biais · colle PU seule. Enjeu : liaison PTa/M4. Conséquence : perçage et ordre de pose.
+**D09 — Convention de comptage.** « 84 boîtes, PL1/PL2 comprises (82 sans) » est PROPOSÉ : à valider. Enjeu : lisibilité du dossier et contrôles de `check.py`.
 
-**D10 — Matériau et frigo.** Contexte : Twin Okoumé CTBX 18 validé. Problème : densité et épaisseur réelle inconnues ; dégagement exigé par la notice du frigo inconnu. Enjeu : poids, flèche, jeu au-dessus du frigo. Conséquence : peut imposer de revoir L7, Tv4, Tv5, Tv6. À fournir : fiche fournisseur, notice.
+**D10 — Platines.** Contexte : PL1/PL2 droites dans le canal, vis basses dans TQ1. Problème : V6 demande encore confirmation de la vis basse (4×25, déjà dans le modèle) ; dépassement au-dessus de M8 signalé, non bloquant. Enjeu : attache haute de l'escalier. Conséquence : clore V6, garder ou rouvrir le coffrage (V5).
 
-**D11 — Évier, Fen-C, réseaux.** Contexte : meuble cuisine non conçu ; cavité sans montant entre MC1 et MC2. Problème : évier (cotes, bacs, position), fenêtre (ouvrant, robinet), eau, évacuation, 230 V, cloison SDB inconnus. Enjeu : fixe tout le meuble. Conséquence : découpe du plan et position des appuis.
+**D11 — Tm6.** Contexte : seul V1 est derrière Tm6. Problème : 2 vis 5×80 (F14, F15) proposées, non validées. Enjeu : pivotement de Tm6. Conséquence : positions à tracer avant de fermer le mur.
 
-**D12 — Structure et façade.** Options structure : A cadre sapin et chutes (recommandée, poids) · B caisson CP · C pieds seuls. Façade : portes, tiroirs ou ouvert. Enjeu : meuble autoportant qui porte le plan. Conséquence : débit et poids.
+**D12 — Niches N1/N2.** Contexte : planchers E7/E8 en P9 posés sur L1/L2. Problème : tenue sur la portée libre non vérifiée. Options : garder P9 · passer en P12 · ajouter une lisse L6 sous la CI. Enjeu : flèche sous charge. Conséquence : calepinage.
 
-**D13 — AP1.** Contexte : appui côté évier, non géométrisé. Problème : position et jeu latéral contre le frigo. Enjeu : extrémité de Tv4 et portée libre au-dessus du frigo. Conséquence : AP1 entre dans `model.py`.
+**D13 — Linteau J6.** Contexte : fenêtre de N5, linteau validé « si c'est assez solide ». Problème : marge faible sans le collage sous M6. Options : garder 15 · passer à 25 (fenêtre réduite). Enjeu : rive est de M6. Conséquence : découpe de J6, non rattrapable.
 
-**D14 — Tv4.** Contexte : rail avant plat (frigo dessous), about sur Ta14 PROPOSÉ. Problème : environ 55 kg par extrémité sur un taquet collé ; flèche ≈ 6-7 mm sous 100 kg ; vis de liaison non définie. Options : about sur Ta14 · équerre cachée · cornière acier ou alu · pied visible dans l'interstice Y 250-300. Enjeu : appui avant du plan. Conséquence : possible blocage du frigo si flèche > jeu de 5.
+**D14 — Porte PP.** Contexte : 3 paumelles de surface sur FM3, porte au ras. Problème : le jeu dépend du modèle de paumelle. À fournir : référence ou cotes de tes paumelles. Conséquence : largeur de découpe de PP.
 
-**D15 — Tv5 et charges.** Contexte : J8/J9 et E3-E5 posent sur le plan au-dessus du frigo (≈ 150 kg avec une personne sur M7/M8, effet dynamique). Problème : Tv5 à dessiner, calcul de descente de charges à faire. Enjeu : sécurité de la volée 2. Conséquence : Tv5 dans `model.py` ; peut rouvrir D13, D14.
+**D15 — Évier, Fen-C, réseaux.** Contexte : meuble cuisine non conçu ; cavité sans montant entre MC1 et MC2. Problème : évier (cotes, bacs, position), fenêtre (ouvrant, robinet), eau, évacuation, 230 V, cloison SDB inconnus. Enjeu : fixe tout le meuble. Conséquence : découpe du plan et position des appuis.
 
-**D16 — CL2.** Contexte : au sol, posée en premier (phase 4), porte Tv6. Problème : tenue avant liaison non vérifiée. Enjeu : basculement au montage. Conséquence : fixation au sol ou étai provisoire, ordre de pose.
+**D16 — Structure et façade.** Options structure : A cadre sapin et chutes (recommandée, poids) · B caisson CP · C pieds seuls. Façade : portes, tiroirs ou ouvert. Enjeu : meuble autoportant qui porte le plan. Conséquence : débit et poids.
 
-**D17 — L7.** Contexte : lisse arrière, ancrée dans MC1 et MC2 seulement, avant frigo et plan. Problème : entraxes et position des vis ; MC2 étroit ; pare-vapeur percé (patchs). Enjeu : seul ancrage mural du plan. Conséquence : non démontable une fois le frigo en place.
+**D17 — Crédence.** Matériau, hauteur, étanchéité au mur et sous Fen-C. Conséquence : débit, silicone.
 
-**D18 — Finition.** Options : A époxy + PU bi-composant (recommandée) · B stratifié compact collé · C vernis marine. Enjeu : noyau peuplier sensible à l'eau (découpe d'évier, chants). Conséquence : achat, poids, épaisseur (B).
+**D18 — AP1.** Contexte : appui côté évier, non géométrisé. Problème : position et jeu latéral contre le frigo. Enjeu : extrémité de Tv4 et portée libre au-dessus du frigo. Conséquence : AP1 entre dans `model.py`.
 
-**D19 — Crédence.** Matériau, hauteur, étanchéité au mur et sous Fen-C. Conséquence : débit, silicone.
+**D19 — Géométriser le meuble, AP1 et Tv5.** Contexte : J8/J9 et E3-E5 posent sur le plan au-dessus du frigo (≈ 150 kg avec une personne sur M7/M8, effet dynamique). Travail : à partir de KC1-KC7, ajouter meuble cuisine, AP1 et Tv5 dans `model.py`, calculer la descente de charges, vérifier la flèche de Tv4 ; `check.py` à 0 collision (comptes de boîtes à mettre à jour). Enjeu : sécurité de la volée 2. Conséquence : peut rouvrir D07, D18.
 
-**D20 — Ménage.** « 84 boîtes, PL1/PL2 comprises » est PROPOSÉ : à valider. « Source des prix §4.6 (message du 11/12) » : aucun prix trouvé dans le dépôt ni au §4.6 ; à retirer, ou à préciser par Henri.
+**D20 — L7.** Contexte : lisse arrière, ancrée dans MC1 et MC2 seulement, avant frigo et plan. Problème : entraxes et position des vis ; MC2 étroit ; pare-vapeur percé (patchs). Enjeu : seul ancrage mural du plan. Conséquence : non démontable une fois le frigo en place.
 
-**D21 — Garde-corps.** Bord sud de M5 ouvert côté salon. Risque de chute ; reporté, à dessiner avant usage de l'escalier.
+**D21 — Retouches de mise en page.** Contexte : vues trop petites, cotes partielles, couverture en axonométrie, photo du nez absente. Méthode : chapitre par chapitre, défauts listés précisément, planche de 4 pages, correction, contrôles. Ordre : 1.4 à 1.7, puis perspectives, coupes, couverture, puis 2.2 avec la photo du nez (à joindre par Henri). Enjeu : lisibilité au montage.
 
-**D22 — PDF.** Vues à affiner (cotes partielles, vues petites), couverture en axonométrie, photo du nez absente. PDF final seulement sur « feu vert ».
+**D22 — Débit réel.** Contexte : calepinage par rangées, chutes élevées, épaisseurs des tiroirs en hypothèse. À fournir : formats de panneaux possédés ou à acheter, épaisseurs réelles des pièces de tiroirs. Travail : recalculer calepinage et chutes, remplacer les hypothèses. Enjeu : achat et découpe. Conséquence : panneaux achetés en trop ou pièces qui ne sortent pas.
+
+**D23 — Relecture croisée.** Contexte : comme pour la v13. Travail : ton collègue relit le rendu de test avec la consigne de lister les incohérences ; tu colles sa liste ; on traite point par point avant de corriger. Enjeu : erreurs avant découpe.
+
+**D24 — Jalon v15.** Déclencheur : « version suivante ». Le chat propose le numéro, incrémente `VERSION`, commit « v15 : … » (poussé après ton accord), puis tu crées l'étiquette sur GitHub (Releases > Draft a new release).
+
+**D25 — PDF final.** Seulement sur « feu vert », quand les étapes précédentes sont closes : « Escalier Tiny - étude complète v15.pdf », généré et envoyé.
+
+**D26 — Garde-corps.** Bord sud de M5 ouvert côté salon. Risque de chute ; reporté, à dessiner avant usage de l'escalier.
 
 ## Contrôles au montage (sans décision à prendre)
 V4 rigidité de la volée 1 avant collage · V12 gêne éventuelle de TQ1 sur E5 · V20 avant-trous, jamais de vis dans le chant.

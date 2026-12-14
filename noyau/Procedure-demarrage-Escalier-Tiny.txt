@@ -15,19 +15,16 @@ Version : v14 — 13/12/2026 (VERSION dans model/model.py ; jalons = étiquettes
 ====================================================================
 2. MESSAGE À COLLER DANS UN NOUVEAU CHAT
 ====================================================================
-Applique le noyau : lis noyau/NOYAU.md dans le dépôt GitHub public righton2/tiny-escalier
-(clone https://github.com/righton2/tiny-escalier, puis git pull) et suis sa procédure de
-démarrage et d'accès GitHub.
-Prochaine action : [UNE seule demande précise, voir §4]. Quand les contrôles passent, pousse
-sur main et confirme-moi le commit.
+Applique le noyau (righton2/tiny-escalier) : D01
+(remplace D01 par la fiche voulue de noyau/DECISIONS.md, ou écris une seule demande précise)
 
 Le chat : clone et met à jour le dépôt, lance tools/check.py et gen/build.py --status, te fait un état
-en 5 lignes, traite la demande, pousse (git si possible, sinon le connecteur GitHub) et vérifie
-que le commit est bien sur main.
+en 5 lignes, traite la demande, puis te prévient et ATTEND TON ACCORD avant tout push.
 
-====================================================================
+====
 2bis. QUAND TU DIS « POUSSE »
 ====================================================================
+- Le chat ne pousse JAMAIS sans ton accord : il te prévient avant et attend ton oui.
 - Le chat ne pousse QUE ce que vous avez validé ensemble : il te présente la liste « à pousser » et la liste « douteux ».
 - Doute ou oubli : il ne pousse pas ce point, te le signale et te propose « oui / non » avant d'agir.
 - Tout problème (incohérence, accès refusé, versioning, fusion…) : il explique l'erreur et propose une solution, sans écraser le dépôt sans ton accord.
@@ -45,7 +42,7 @@ que le commit est bien sur main.
 ====================================================================
 - Le chat te donne l'erreur exacte et livre les fichiers modifiés en zip.
 - Joins ce zip dans un chat qui sait pousser, avec : « Applique ces fichiers au dépôt, lance
-  check.py, pousse sur main ».
+  check.py, et demande-moi avant de pousser ».
 - Un seul chat modifie le dépôt à la fois (sinon : commits qui se croisent).
 - Un chat sans connecteur GitHub ne peut pas pousser : ajoute le connecteur ou passe par le zip.
 
@@ -63,12 +60,12 @@ A. Ce que tu envoies
 B. Comment tu demandes
  5. UNE action par chat ou par message, avec le fichier visé et le résultat attendu.
     Exemple : « Vue SUD (chapitre 1.4) : agrandir et ajouter les cotes X de M1 à M8. »
- 6. Regroupe tes décisions en un seul message (Tv4, KC1–KC7, V22–V25…) au lieu d'en envoyer une par une.
+ 6. Un chat par action ou décision (ordre de noyau/DECISIONS.md).
  7. Demande des REMPLACEMENTS ciblés (« remplace X par Y dans model.py »), jamais la réécriture
     d'un fichier ou du dossier.
  8. « Réponds juste à ce point » : le chat traite ce seul point, sans élargir ni reformuler.
  9. Ne demande pas de récapitulatif de ce qui vient d'être fait : le commit et son message suffisent.
-10. Une décision n'existe que si elle est dans model/model.py : fais-la y écrire, puis pousser.
+10. Une décision n'existe que si elle est dans model/model.py : fais-la y écrire, puis donne ton accord pour pousser.
 
 C. Génération et relecture
 11. Aucun PDF complet pendant les retouches : demande seulement les chapitres touchés
@@ -96,14 +93,13 @@ E. Règles déjà dans le noyau (rappel)
 ====================================================================
 5. MODÈLES DE DEMANDE (prochaine action)
 ====================================================================
-a) Décisions en attente :
-   « Voici mes décisions : Tv4 = …, convention 84 = …, KC1 = …, … Écris-les dans model/model.py et
-     le noyau, lance check.py, pousse. »
+a) Décision ou action de la liste :
+   « Applique le noyau (righton2/tiny-escalier) : D03 »
 b) Meuble cuisine / AP1 / Tv5 :
    « À partir de mes réponses KC1–KC7 ci-dessous, géométrise le meuble cuisine, AP1 et Tv5 dans model.py,
-     lance check.py (0 collision), pousse. »
+     lance check.py (0 collision). »
 c) Retouche de mise en page :
    « Rends en test les chapitres 1.4 et 1.5. Défauts : [liste courte]. Montre-moi une planche de
-     4 pages. Corrige, relance les contrôles, pousse. »
+     4 pages. Corrige, relance les contrôles. »
 d) PDF final :
-   « Feu vert : génère Escalier Tiny - étude complète v14.pdf et envoie-le-moi. »
+   « Feu vert : génère Escalier Tiny - étude complète v15.pdf et envoie-le-moi. »

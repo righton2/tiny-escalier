@@ -3,13 +3,14 @@
 
 **Vocabulaire et versions :** PDF = « Escalier Tiny - étude complète vN.pdf », N = `VERSION` de `model/model.py`. L'historique est dans Git (commits) ; **un jalon validé = une étiquette Git `vN`** (et `VERSION` incrémentée) : décisions validées en bloc ou PDF final accordé par Henri. Message de commit : « vN : résumé ». Si l'étiquette ne peut pas être poussée (certains chats refusent les tags), ne pas insister : le dire à Henri ; le commit « vN : … » et `VERSION` font foi, et Henri peut créer l'étiquette sur GitHub (Releases > Draft a new release > tag vN sur main). Fichiers : lettres, chiffres, espaces, `. _ -`.
 
-## PROCÉDURE « Applique le noyau » (déclencheur : Henri écrit « Applique le noyau » suivi d'une prochaine action)
+## PROCÉDURE « Applique le noyau » (déclencheur court : « Applique le noyau (righton2/tiny-escalier) : Dxx » ; Dxx = fiche de `noyau/DECISIONS.md` ; une demande en clair marche aussi)
 1. **Accès au dépôt righton2/tiny-escalier (public en lecture ; écriture selon le type de chat) :**
    - **Lire / exécuter :** `git clone https://github.com/righton2/tiny-escalier /home/claude/tiny-escalier` (sinon dans le dossier de travail), puis `git pull` : toujours partir de la dernière version de `main`. Si un outil `add_repo` existe, l'utiliser avec `access: "push"`.
-   - **Écrire (push) :** si `add_repo` (push) a marché : `git -c push.negotiate=true push origin main`. **Sinon**, utiliser les outils du connecteur GitHub (`push_files`, un seul commit, uniquement les fichiers modifiés, branche `main`, contenu lu depuis le clone). Aucun identifiant ne se demande à Henri.
+   - **AUCUN PUSH SANS L'ACCORD D'HENRI** (prime sur tout le reste) : le prévenir avant (liste « fichier : changement ») et attendre son oui. « pousse » de sa part vaut accord pour ce qui a été listé.
+   - **Écrire (push, après accord) :** si `add_repo` (push) a marché : `git -c push.negotiate=true push origin main`. **Sinon**, utiliser les outils du connecteur GitHub (`push_files`, un seul commit, uniquement les fichiers modifiés, branche `main`, contenu lu depuis le clone). Aucun identifiant ne se demande à Henri.
    - **Après tout push :** vérifier que le commit est bien sur `main` (`git ls-remote` ou `get_commit`), et le dire à Henri avec le message du commit.
    - **Si ni push git ni connecteur ne marchent :** le dire en une phrase avec l'erreur exacte, livrer les fichiers modifiés en zip, ne pas insister.
-   - Un seul chat pousse à la fois : `git pull` juste avant de modifier, pousser dès que `check.py` passe.
+   - Un seul chat pousse à la fois : `git pull` juste avant de modifier ; pousser seulement quand `check.py` passe ET qu'Henri a donné son accord.
    Puis lancer `python3 tools/check.py` et `python3 gen/build.py --status`. Répondre en 5 lignes : contrôles, chapitres, décisions en attente. Ne rien générer d'autre.
 2. Ensuite, traiter UNIQUEMENT la prochaine action donnée par Henri :
    - **a** décisions en attente (`noyau/DECISIONS.md`) : point par point, sans générer ;
@@ -17,7 +18,7 @@
    - **c** chapitres rendus en test (`gen/build.py --only X,Y -o test.pdf`), relus en planches de 4 pages, retouches listées avec Henri ;
    - **d** PDF final : seulement si Henri écrit « feu vert ».
    Sans action précise : proposer a, b, c ou d et attendre.
-3. Règles du chat : le dépôt est la seule source des cotes ; modifications par remplacement ciblé, jamais réécriture complète ; après chaque modification du modèle : check.py, commit et push sur main ; valider avant de générer ; archives non utilisées sauf demande ; scripts et rendus ne persistent pas d'un chat à l'autre.
+3. Règles du chat : le dépôt est la seule source des cotes ; modifications par remplacement ciblé, jamais réécriture complète ; après chaque modification du modèle : check.py, puis prévenir Henri et demander s'il faut pousser ; valider avant de générer ; archives non utilisées sauf demande ; scripts et rendus ne persistent pas d'un chat à l'autre.
 4. **Quand Henri dit « pousse » (ou équivalent)** — règles impératives :
    - **Ne pousser QUE ce qu'Henri et le chat ont validé ensemble.** Avant tout push, présenter la liste « à pousser » (fichier : changement en une ligne) et la liste « non validé / douteux ».
    - **Doute ou oubli** (point modifié mais jamais validé, point dont Henri n'a pas parlé, changement non écrit dans model.py, fichier touché par accident) : ne pas le pousser, le signaler à Henri et lui proposer explicitement « oui, mettre à jour » ou « non, laisser en l'état », puis attendre sa réponse.
@@ -72,7 +73,7 @@
 4. **Générateur PDF complet** (`gen/`) : tous les chapitres écrits (`python3 gen/build.py --status`), 53 pages, 2 passes (sommaire, ch. 7), 0 chevauchement, une astérisque par V (contrôle intégré). Rendu de test relu par planches ; **aucun PDF livré** (feu vert attendu). Limites : mise en page des vues à affiner (cotes partielles, vues petites), couverture/perspectives en axonométrie, photo du nez non incluse, pièces de tiroirs et épaisseurs = hypothèses (marquées), calepinage par rangées sans optimisation (chutes élevées).
 5. **Prochaine action proposée** : D01 (`noyau/DECISIONS.md`) ; PDF final **seulement sur feu vert**.
 
-**Décisions en attente d'Henri :** liste ordonnée D01–D22 dans `noyau/DECISIONS.md` (ne lire que la fiche traitée et le tableau de suivi).
+**Décisions en attente d'Henri :** liste ordonnée D01–D26 dans `noyau/DECISIONS.md` (ne lire que la fiche traitée et le tableau de suivi).
 
 ## 4. Pièges (liste de contrôle)
 **Géométrie/modèle**
