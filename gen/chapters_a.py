@@ -30,14 +30,29 @@ def cover(n):
 @chap("0s", "Sommaire", late=True)
 def sommaire(n):
     from reg import CH
-    pg = Page("Sommaire", "", n); a = pg.ax(equal=False); a.set_xlim(0, 1); a.set_ylim(0, 1)
+    pg = Page("Sommaire", "", n, sub="Chapitres et pages"); a = pg.ax(equal=False); a.set_xlim(0, 1); a.set_ylim(0, 1)
     items = [(r, t) for r, (t, fn, _) in CH.items() if fn and r not in ("0c",)]
-    y = 0.97
+    CHAP = {"1": "L'ouvrage", "2": "Support", "3": "Fixation", "4": "Éléments", "5": "Débit et calepinage"}
+    hs, ls, gap = 0.032, 0.0245, 0.007          # pas : titre de chapitre, section, espace entre chapitres
+    y, last = 0.985, None
+    def chapitre(ref, titre, p):                 # niveau 1 : numéro doré, titre en capitales grasses, filet doré
+        nonlocal y
+        y -= gap
+        pg.text(a, 0.0, y, ref, fontsize=10, weight="bold", va="center", color=lib.GOLD)
+        pg.text(a, 0.045, y, titre.upper(), fontsize=9.5, weight="bold", va="center")
+        pg.text(a, 1.0, y, str(p), fontsize=9.5, weight="bold", va="center", ha="right")
+        a.plot([0, 1], [y - 0.0135, y - 0.0135], color=lib.GOLD, lw=0.8); y -= hs
     for r, t in items:
-        p = CTX["pages"].get(r, "")
-        pg.text(a, 0.02, y, r if not r.startswith("0") else "", fontsize=8, weight="bold", va="center")
-        pg.text(a, 0.08, y, t, fontsize=8, va="center"); pg.text(a, 0.95, y, str(p), fontsize=8, va="center", ha="right")
-        y -= 0.034
+        p = CTX["pages"].get(r, ""); top = r.split(".")[0]
+        if r.startswith("0"):                    # pages liminaires : sans numéro
+            pg.text(a, 0.0, y, t, fontsize=8, weight="bold", va="center"); pg.text(a, 1.0, y, str(p), fontsize=8, va="center", ha="right")
+            a.plot([0, 1], [y - 0.0115, y - 0.0115], color="#d4d4d0", lw=0.4); y -= ls; continue
+        if "." not in r:                         # chapitre sans sous-section (6, 7, A)
+            chapitre(r, t, p); last = top; continue
+        if top != last: chapitre(top, CHAP.get(top, ""), p); last = top
+        pg.text(a, 0.045, y, r, fontsize=7.5, weight="bold", va="center", color="#555")
+        pg.text(a, 0.09, y, t, fontsize=8, va="center"); pg.text(a, 1.0, y, str(p), fontsize=8, va="center", ha="right")
+        a.plot([0.045, 1], [y - 0.0115, y - 0.0115], color="#d4d4d0", lw=0.4); y -= ls
     return [pg]
 
 @chap("0l", "Lecture du dossier")
@@ -70,23 +85,28 @@ def lecture(n):
 # ------------------------------------------------------------------ chapitre 1
 @chap("1.1", "Fiche de l'ouvrage")
 def c11(n):
-    pg = Page("Fiche de l'ouvrage", "1.1", n)
+    pg = Page("Fiche de l'ouvrage", "1.1", n, sub="Caissons, chiffres clés et environnement")
     a = pg.fig.add_axes((0.04, 0.13, 0.50, 0.77)); a.set_xlim(0, 1); a.set_ylim(0, 1); a.axis("off")
-    pg.text(a, 0, 0.97, "Les 8 caissons (h, l, p en mm) ", fontsize=9, weight="bold", va="center")
+    pg.sec(a, 0, 0.97, "Les 8 caissons")
     cols = ["Caisson", "h", "l", "p", "Contenu"]; xs = [0, .13, .24, .35, .46]
     a.add_patch(Rectangle((0, 0.88), 1, 0.05, fc="#222", ec="none"))
     for x, c in zip(xs, cols): pg.text(a, x + .01, 0.905, c, color="white", fontsize=7.5, va="center", weight="bold")
     for i, (c, h, l, p, t) in enumerate(M.CAISSONS):
         y = 0.88 - 0.05 * (i + 1)
         if i % 2 == 0: a.add_patch(Rectangle((0, y), 1, 0.05, fc=lib.ALT, ec="none"))
-        for x, v in zip(xs, (c, f"{h:g}", f"{l:g}", f"{p:g}", t)): pg.text(a, x + .01, y + .025, v, fontsize=7, va="center")
+        a.plot([0, 1], [y, y], color="#b9b9b4", lw=0.4, solid_capstyle="butt")                 # filet sous chaque ligne
+        for x, v in zip(xs, (c, lib.mm(h), lib.mm(l), lib.mm(p), t)): pg.text(a, x + .01, y + .025, v, fontsize=7, va="center")
     b = pg.fig.add_axes((0.58, 0.13, 0.38, 0.77)); b.set_xlim(0, 1); b.set_ylim(0, 1); b.axis("off")
-    lines = ["Chiffres clés", "8 marches de 225 ; dernière contremarche 230", "Largeur de l'escalier 850 ; profondeur 1250",
-             "Plancher de la mezzanine Z 2030 ; rive au mur Z 1905", "Nez oblique : 920 au mur gauche, 1230 au mur droit (82,32°)",
-             "Plafond Z 2775 au mur gauche", "", "Environnement", "Frigo 600 × 600 × 850, sans jeu latéral",
-             "Plan de travail CP Twin Okoumé 18, dessus Z 900", "Mezzanine : S1 (nez) et R1 (porte la mezzanine)",
-             "", f"Modèle : {len(M.PIECES)} boîtes (82 sans PL1 et PL2)"]
-    for i, s in enumerate(lines): pg.text(b, 0, 0.97 - i * 0.055, s, fontsize=8 if s in ("Chiffres clés", "Environnement") else 7.5, weight="bold" if s in ("Chiffres clés", "Environnement") else "normal", va="center")
+    cles = [("Marches", "8 de 225mm"), ("Dernière contremarche", "230mm"), ("Largeur de l'escalier", "850mm"), ("Profondeur", "1250mm"),
+            ("Plancher de la mezzanine", "Z 2030mm"), ("Rive au mur", "Z 1905mm"), ("Nez oblique au mur gauche", "920mm"),
+            ("Nez oblique au mur droit", "1230mm (82,32°)"), ("Plafond au mur gauche", "Z 2775mm")]
+    env = [("Frigo", "600 × 600 × 850mm"), ("Jeu latéral du frigo", "aucun"), ("Plan de travail", "CP Twin Okoumé 18mm"),
+           ("Dessus du plan de travail", "Z 900mm"), ("Nez de la mezzanine", "S1"), ("Porte la mezzanine", "R1"),
+           ("Modèle", f"{len(M.PIECES)} boîtes (82 sans PL1 et PL2)")]
+    pg.sec(b, 0, 0.97, "Chiffres clés"); y = 0.915
+    for k, v in cles: pg.kv(b, 0, y, k, v, xv=0.5); y -= 0.05
+    y -= 0.04; pg.sec(b, 0, y, "Environnement"); y -= 0.055
+    for k, v in env: pg.kv(b, 0, y, k, v, xv=0.5); y -= 0.05
     pg.ast("1.1"); pg.note("ATTENTION", "Cotes de la mezzanine lues sur photo (V8) ; platines saillantes (V5) ; plan de travail porteur (V14).")
     return [pg]
 
@@ -135,13 +155,13 @@ def c14(n):
     pg = vue_page("1.4", "SUD", "Vue SUD — depuis le salon", n); a = pg.fig.axes[0]
     for k, pos in (("M1", (1150, 60)), ("M4", (550, 60)), ("M5", (225, 60)), ("M8", (225, 60)), ("PP", (240, 60)), ("T1", (640, 60)), ("PL1", (45, 60))):
         b = M.PIECES[k].box; auto_label(pg, a, k, ((b[0] + b[1]) / 2, (b[4] + b[5]) / 2), unit=70)
-    pg.note("CONSEIL", "Le mur gauche est vu par la tranche : les fenêtres n'apparaissent pas sur cette vue (voir vue EST, coupes D-D et E-E).")
+    pg.note("INFO", "Le mur gauche est vu par la tranche : les fenêtres n'apparaissent pas sur cette vue (voir vue EST, coupes D-D et E-E).")
     return [pg]
 @chap("1.5", "Vue EST")
 def c15(n):
     pg = vue_page("1.5", "EST", "Vue EST — depuis l'entrée", n, ossature=True); a = pg.fig.axes[0]
     nez = M.pi(450, 0); bout = max(y for _, y in M.MEZZANINE["S1_poly"])
-    pg.note("CONSEIL", f"Nez oblique : la mezzanine vue de l'est dépasse jusqu'à Y {bout:g} (loin du mur) ; au droit de l'escalier elle s'arrête à Y {nez:.0f} au plus.")
+    pg.note("INFO", f"Nez oblique : la mezzanine vue de l'est dépasse jusqu'à Y {bout:g} (loin du mur) ; au droit de l'escalier elle s'arrête à Y {nez:.0f} au plus.")
     for k, (y0, y1, z0, z1) in M.FENETRES.items(): pg.text(a, -(y0 + y1) / 2, z1 - 100, k, fontsize=7, ha="center", color="#1f5a70", zorder=9)
     for k in ("M8", "M5", "M2", "PT", "FRIGO", "CL2", "J7", "T1"):
         p = lib.visible("EST", k)
@@ -234,7 +254,7 @@ def c22(n):
         for xx, v in zip(xs2, (f"{x}", f"{M.pi(x):.0f}", f"{M.pi(x, 3):.1f}", f"{187.5 - M.pi(x, 3):.1f}")): pg.text(t, xx + .01, y + .025, v, fontsize=6.8, va="center")
     pg.text(t, 0, 0.5, "Giron(X) = 187,5 − (0,1348·X + 3)", fontsize=7, va="center")
     pg.text(t, 0, 0.44, "Photo de relevé et tableau de lecture : à joindre (non reprise ici).", fontsize=7, va="center", color="#7e57a8")
-    pg.ast("2.2"); pg.note("À NE PAS OUBLIER", "Tracer le nez oblique sur le plancher de la mezzanine avant la pose : Y = 6, 30, 55, 61 aux X = 45, 225, 405, 450.")
+    pg.ast("2.2"); pg.note("NE PAS OUBLIER", "Tracer le nez oblique sur le plancher de la mezzanine avant la pose : Y = 6, 30, 55, 61 aux X = 45, 225, 405, 450.")
     return [pg]
 
 # ------------------------------------------------------------------ chapitre 3
