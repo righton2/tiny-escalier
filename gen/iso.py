@@ -147,7 +147,9 @@ def visible_point(cam, k, keys):
     return None
 
 def label_ids(pg, a, cam, ids, unit=None):
-    """étiquettes courtes (flèche fine) posées uniquement sur une partie visible de la pièce"""
+    """étiquettes courtes (flèche fine) posées uniquement sur une partie visible de la pièce ; retourne les ID posés"""
+    posees = []
     for k in ids:
         p = visible_point(cam, k, a.iso_keys)
-        if p: lib.auto_label(pg, a, k, p, unit=unit, fs=6.5)
+        if p and lib.auto_label(pg, a, k, p, unit=unit, fs=6.5): posees.append(k)
+    return posees

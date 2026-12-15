@@ -1,14 +1,14 @@
 # Maquette PDF — demandes graphiques d'Henri (14/12/2026)
 *Un chat par lot : « Applique le noyau (righton2/tiny-escalier) : D21 lot A ». En cas d'écart avec les règles de dessin du noyau (§1), ce fichier prime. Tester seulement les chapitres témoins (`gen/build.py --only …`), document entier après le dernier lot.*
 
-## Lot A — Charte (tout le document) · témoins 0s, 1.1, 4.5 · FAIT (rendu de test à valider par Henri)
+## Lot A — Charte (tout le document) · FAIT SUR TOUT LE DOCUMENT (sans rendu ; rendu de contrôle à valider par Henri)
 - Tableaux : filet horizontal sous chaque ligne ; remplir la page (saut seulement au changement de groupe).
 - Textes : titres et sous-titres hiérarchisés (plus grands ou capitales), retours à la ligne, éléments clés en gras, compact et cohérent.
 - Unités : « mm » collé après chaque mesure (2030mm).
 - Sous-titre de page : dans le bandeau noir, en bas à droite, bandeau non agrandi.
 - Encadrés : CONSEIL / INFO / NE PAS OUBLIER / ATTENTION selon la nature.
 
-## Lot B — Plans : repère et lecture · témoins 2.1, 4.1, 4.6 · TÉMOINS FAITS, À ÉTENDRE
+## Lot B — Plans : repère et lecture · FAIT SUR TOUS LES PLANS (sans rendu ; rendu de contrôle à valider par Henri)
 - Repère d'axes en bas à droite, dans la marge (ou espace libre), jamais sur le tracé. Chaque repère au plus près de son schéma : sur son côté, vers le bas, ou juste dessous ; à droite (vue de gauche : à gauche). Perspectives comprises.
 - Quadrillage clair mais bien visible sur les graduations (tirets gris, par-dessus les aplats).
 - Légende encadrée par plan : **ID** : nom, réf. au tableau des éléments, pages ; ID en gras.

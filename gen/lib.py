@@ -1,6 +1,6 @@
 """Bibliothèque de dessin A4 paysage : cadre, vues orthogonales, étiquettes, tableaux, contrôle de chevauchement.
 Toutes les cotes viennent de model/model.py. Aucune cote n'est écrite ici."""
-import os, sys
+import os, sys, re
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -20,6 +20,37 @@ def mm(v):
 
 def mm_rng(a, b):
     return f"{a:g}–{b:g}mm"
+
+_N = r"−?\d+(?:,\d+)?"
+_R = rf"{_N}(?:(?:\s?[–→]\s?|\sà\s){_N})?"
+_L = rf"{_R}(?:(?:,\s|\set\s){_R})*"
+_AXE = re.compile(rf"\b([XYZ]) (≈ )?({_L})(?!mm|\d|,\d|\s?[–→]|(?:,\s|\sà\s|\set\s)−?\d)")
+_ITEM = re.compile(rf"({_R})(?!mm|\d|,\d)")
+_JEU = re.compile(r"\b(jeu \d+(?:,\d+)?)(?!mm|\d|,\d)")
+_EN = re.compile(r"(\d+(?:,\d+)?)( en [YZ]\b)")
+def u(s):
+    """charte (lot A) : « mm » collé après les mesures d'un texte : « Y 500, 600 » -> « Y 500mm, 600mm » ;
+    « jeu 3 » -> « jeu 3mm » ; « 35 en Y » -> « 35mm en Y ». Sans effet sur un texte qui a déjà ses unités."""
+    s = _AXE.sub(lambda m: f"{m.group(1)} {m.group(2) or ''}" + _ITEM.sub(lambda k: k.group(1) + "mm", m.group(3)), s)
+    s = _JEU.sub(lambda m: m.group(1) + "mm", s)
+    return _EN.sub(lambda m: m.group(1) + "mm" + m.group(2), s)
+
+# mise en page des plans (lot B) : schéma à gauche, légende encadrée à droite
+PLAN = (0.045, 0.13, 0.66, 0.75)
+LEG = (0.725, 0.13, 0.265, 0.76)
+
+def marge(rect, span, cols=2, inch=0.6):
+    """marge (mm de données) à réserver de chaque côté d'un schéma pour les colonnes d'étiquettes (≈ inch pouces)
+    rect = rectangle du schéma (fraction de page) ; span = (largeur, hauteur) du tracé en mm"""
+    w, h = rect[2] * W, rect[3] * H
+    return round(max(inch * span[0] / max(w - cols * inch, 0.5), inch * span[1] / h))
+
+def cut_rect(mode, b):
+    """rectangle (h0, h1, v0, v1) d'une boîte dans une coupe : 'Y' (h = X), 'YN' (h = −X), 'X' (h = −Y), 'Z' (h = X, v = −Y)"""
+    if mode == "Y": return b[0], b[1], b[4], b[5]
+    if mode == "YN": return -b[1], -b[0], b[4], b[5]
+    if mode == "X": return -b[3], -b[2], b[4], b[5]
+    return b[0], b[1], -b[3], -b[2]
 
 class Page:
     def __init__(self, titre, ref, n, sub=""):
@@ -309,6 +340,7 @@ def auto_label(pg, a, text, target, unit=None, fs=6.5, offs=None, bg=True):
 def table_pages(ref, titre, n, cols, rows, widths, fs=6.2, maxrows=99, ast=None, note=None, sub="", grp=None):
     """tableau à cellules multilignes, paginé ; en-tête sombre, lignes alternées, filet sous chaque ligne ;
     page remplie ; grp(ligne) -> clé de groupe : saut de page seulement au changement de groupe (sauf groupe plus long qu'une page)"""
+    rows = [[u(str(c)) for c in r] for r in rows]
     cw = [int(w * 0.92 * W / (fs * 0.0069)) for w in widths]       # caractères par ligne et colonne (approx.)
     lh = fs / 72 / H * 1.25
     def nl(r): return max(len(textwrap.wrap(str(c), max(4, k))) or 1 for c, k in zip(r, cw))
@@ -374,7 +406,7 @@ def side_labels(pg, a, items, xl=None, xr=None, mid=None, fs=6.2):
 
 def legend(pg, rect, entries, ref, page, note=""):
     """légende encadrée : ID en gras, nom, page du tableau (« p. ») et autres plans montrant l'élément (« voir »)"""
-    for k, _ in entries: CTX["vu"].setdefault(k, set()).add(page)
+    for e in entries: CTX["vu"].setdefault(e[0], set()).add(page)
     a = pg.fig.add_axes(rect); a.set_xlim(0, 1); a.set_ylim(0, 1); a.axis("off")
     hin = rect[3] * H; rh = min(0.19, (hin - 0.3) / max(1, len(entries) + (1 if note else 0))) / hin
     fs = min(6.5, rh * hin * 72 * 0.62); used = rh * (len(entries) + (1 if note else 0)) + 0.3 / hin
@@ -384,10 +416,10 @@ def legend(pg, rect, entries, ref, page, note=""):
         pg.text(a, x, 1 - 0.11 / hin, s, fontsize=6.5, color="white", weight="bold", va="center", ha=ha)
     nmax = int(rect[2] * W * 0.46 / (fs * 0.0075))
     y = 1 - 0.26 / hin
-    for i, (k, name) in enumerate(entries):
-        y -= rh
+    for i, e in enumerate(entries):
+        k, name = e[0], u(e[1]); y -= rh
         if i % 2 == 0: a.add_patch(Rectangle((0.008, y), 0.984, rh, fc=ALT, ec="none"))
-        tab = CTX["elem"].get({"J9": "J7", "J8": "J7"}.get(k, k)); autres = sorted(CTX["vu"].get(k, set()) - {page})
+        tab = e[2] if len(e) > 2 else CTX["elem"].get({"J9": "J7", "J8": "J7"}.get(k, k)); autres = sorted(CTX["vu"].get(k, set()) - {page})
         if len(name) > nmax: name = name[:nmax - 1].rstrip() + "…"
         pg.text(a, 0.03, y + rh / 2, f"{k} :", fontsize=fs, weight="bold", va="center")
         pg.text(a, 0.20, y + rh / 2, name, fontsize=fs, va="center")

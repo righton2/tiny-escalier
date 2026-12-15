@@ -3,7 +3,7 @@ import json, os, math, collections, re
 import lib, iso
 from lib import M, Page, Rectangle, Polygon, plt, auto_label, dim, ticks, CTX, table_pages
 from reg import chap
-from chapters_a import ossature_est, KEYS_ESC, FMT_Y
+from chapters_a import ossature_est, KEYS_ESC, FMT_Y, nom_oss
 
 JOUE = ("J7", "J8", "J9")                     # une seule pièce : J8/J9 ne sont que des boîtes de contrôle
 def joue_emprise():
@@ -16,41 +16,57 @@ def dims3(k):
     b = M.PIECES[k].box; return sorted((b[1] - b[0], b[3] - b[2], b[5] - b[4]), reverse=True)
 
 # ------------------------------------------------------------------ chapitre 3 (suite)
-def coupe_page(ref, titre, n, specs):
-    """specs : liste de (titre, axis, val, mode, xlim, ylim, xt, yt, xl, yl, xfmt, mezz)"""
-    pg = Page(titre, ref, n); w = 0.92 / len(specs)
-    for i, (t, axis, val, mode, xlim, ylim, xt, yt, xl, yl, xf, mz) in enumerate(specs):
-        a = pg.fig.add_axes((0.04 + i * w + 0.01, 0.13, w - 0.02, 0.74)); a.set_aspect("equal", adjustable="box")
-        cut = lib.draw_cut(pg, a, axis, val, mode)
-        if mz:
-            for h0, h1, z0, z1 in mz: a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=1))
-        a.set_xlim(*xlim); a.set_ylim(*ylim); ticks(a, xt, yt, xl, yl, xfmt=xf)
-        a.plot([xlim[0], xlim[1]], [0, 0], color="k", lw=0.8)
-        pg.text(a, 0.5, 1.02, t, transform=a.transAxes, ha="center", fontsize=7.5, weight="bold")
-        for k in sorted(cut)[:14]:
-            b = M.PIECES[k].box
-            c = {"Y": ((b[0] + b[1]) / 2, (b[4] + b[5]) / 2), "YN": (-(b[0] + b[1]) / 2, (b[4] + b[5]) / 2), "X": (-(b[2] + b[3]) / 2, (b[4] + b[5]) / 2)}[mode]
-            auto_label(pg, a, k, c, unit=(xlim[1] - xlim[0]) / 22, fs=5.8)
-    return pg
+R1, R2, RL = (0.045, 0.13, 0.335, 0.75), (0.405, 0.13, 0.335, 0.75), (0.755, 0.235, 0.228, 0.665)    # deux coupes + légende
 
-@chap("3.3", "Coupes A-A, B-B, C-C, D-D")
+def small_cut(pg, rect, axis, val, mode, xw, yw, xt, yt, xl, yl, xf, title, mz=None, avant=None, extra=(), sol=False, mz_z=2.8, m=None):
+    """coupe avec toutes les pièces coupées étiquetées en marge ; retourne la liste (ID, point) étiquetée
+    mz : rectangles de mezzanine (par défaut : coupe à X) ; avant(a) : tracés ajoutés avant le cadrage ; extra : étiquettes en plus"""
+    a = pg.fig.add_axes(rect); a.set_aspect("equal", adjustable="box")
+    cut = lib.draw_cut(pg, a, axis, val, mode); ticks(a, xt, yt, xl, yl, xfmt=xf)
+    pg.text(a, 0.5, 1.02, title, transform=a.transAxes, ha="center", fontsize=7.5, weight="bold")
+    if mz is None: mz = lib.mezz_cut(val) if axis == 0 else []
+    for h0, h1, z0, z1 in mz: a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=mz_z))
+    if sol: a.plot([xw[0], xw[1]], [0, 0], color="k", lw=0.8)
+    if avant: avant(a)
+    m = m or lib.marge(rect, (xw[1] - xw[0], yw[1] - yw[0]))
+    lib.clip(a, xw, yw, (m, m))
+    items = []
+    for k in M.PIECES:
+        if k not in cut: continue
+        h0, h1, v0, v1 = lib.cut_rect(mode, M.PIECES[k].box); h0, h1, v0, v1 = max(h0, xw[0]), min(h1, xw[1]), max(v0, yw[0]), min(v1, yw[1])
+        if h0 < h1 and v0 < v1: items.append((k, ((h0 + h1) / 2, (v0 + v1) / 2)))
+    items += list(extra)
+    if any(z1 > yw[0] and z0 < yw[1] and h0 < xw[1] and h1 > xw[0] for h0, h1, z0, z1 in mz):
+        h0, h1, z0, z1 = mz[-1]; items.append(("Mezz.", ((max(h0, xw[0]) + min(h1, xw[1])) / 2, (z0 + min(z1, yw[1])) / 2)))
+    lib.side_labels(pg, a, items, xl=xw[0] - 45, xr=xw[1] + 45)
+    return items
+
+def legende_coupes(pg, listes, ref, n, note=""):
+    """légende commune à plusieurs coupes : chaque ID une fois, dans l'ordre du modèle"""
+    ids = [k for k in list(M.PIECES) + list(M.OSSATURE) + list(M.FENETRES) + ["Mezz."] if any(k == i for lst in listes for i, _ in lst)]
+    lib.legend(pg, RL, [(k, nom_oss(k)) for k in ids], ref, n, note=note)
+
+@chap("3.3", "Coupes A-A, B-B, C-C, D-D", late=True)
 def c33(n):
-    sudx = (-100, 1400); zt = list(range(0, 2800, 500))
+    sudx = (-100, 1400); yw = (-100, 2300); zt = list(range(0, 2800, 500))
     mzS = [(0, 1400, *M.MEZZANINE["plancher_z"]), (0, 1400, *M.MEZZANINE["S1_z"])]
-    p1 = coupe_page("3.3", "Coupes A-A (Y 200) et B-B (Y 700) — vue SUD, on regarde vers le nord", n, [
-        ("Coupe A-A à Y 200 : volée 2 et frigo", 1, 200, "Y", sudx, (-100, 2300), list(range(0, 1400, 250)), zt, "X (mm)", "Z (mm)", None, mzS),
-        ("Coupe B-B à Y 700 : volée 1 et penderie", 1, 700, "Y", sudx, (-100, 2300), list(range(0, 1400, 250)), zt, "X (mm)", "Z (mm)", None, mzS)])
-    for i, c in enumerate(("gauche", "droite")): p1.triad(p1.fig.axes[i], None, [(1, 0, "X"), (0, 1, "Z")], 0, cote=c)
-    p2 = coupe_page("3.3", "Coupes C-C (X 405, vue EST) et D-D (Y −600, vue NORD)", n + 1, [
-        ("Coupe C-C à X 405 : nez, platines, tiroirs", 0, 405, "X", (-1000, 950), (-100, 2300), list(range(-1000, 951, 250)), zt, "Y (mm)", "Z (mm)", lambda v: f"{-v:g}", lib.mezz_cut(405)),
-        ("Coupe D-D à Y −600 : mur, cavité, plan, Fen-C", 1, -600, "YN", (-1400, 150), (-100, 2300), list(range(-1250, 101, 250)), zt, "−X (mm) : mur à droite", "Z (mm)", lambda v: f"{-v:g}", [(-1400, 0, *M.MEZZANINE["plancher_z"]), (-1400, 0, *M.MEZZANINE["S1_z"])])])
-    b = p2.fig.axes[1]
-    for k, (d, y0, y1, z0, z1, sec, role) in M.OSSATURE.items():
-        if y0 <= -600 <= y1: b.add_patch(Rectangle((0, z0), 45, z1 - z0, fc=lib.ORANGE, ec="#a55a00", lw=0.4, alpha=0.6, zorder=2))
-    y0, y1, z0, z1 = M.FENETRES["Fen-C"]; b.add_patch(Rectangle((0, z0), 45, z1 - z0, fc=lib.BLEU, ec="#3b8aa3", lw=0.5, zorder=2.5))
-    p2.text(b, 100, 1460, "Fen-C", fontsize=7, color="#1f5a70", ha="center")
-    p2.triad(p2.fig.axes[0], None, [(-1, 0, "Y"), (0, 1, "Z")], 0, cote="gauche")
-    p2.triad(p2.fig.axes[1], None, [(-1, 0, "X"), (0, 1, "Z")], 0)
+    xt = list(range(0, 1400, 250))
+    p1 = Page("Coupes A-A (Y 200mm) et B-B (Y 700mm) — vue SUD, on regarde vers le nord", "3.3", n, sub="Volées 1 et 2, frigo et penderie")
+    i1 = small_cut(p1, R1, 1, 200, "Y", sudx, yw, xt, zt, "X (mm)", "Z (mm)", None, "Coupe A-A à Y 200mm : volée 2 et frigo", mz=mzS, sol=True, mz_z=1)
+    i2 = small_cut(p1, R2, 1, 700, "Y", sudx, yw, xt, zt, "X (mm)", "Z (mm)", None, "Coupe B-B à Y 700mm : volée 1 et penderie", mz=mzS, sol=True, mz_z=1)
+    legende_coupes(p1, (i1, i2), "3.3", n)
+    p1.triad(p1.fig.axes[0], None, [(1, 0, "X"), (0, 1, "Z")], 0, cote="gauche"); p1.triad(p1.fig.axes[1], None, [(1, 0, "X"), (0, 1, "Z")], 0)
+    p2 = Page("Coupes C-C (X 405mm, vue EST) et D-D (Y −600mm, vue NORD)", "3.3", n + 1, sub="Nez, platines, tiroirs, mur, cavité et fenêtre")
+    def mur(a):                                                       # ossature coupée à Y −600 et Fen-C, dans le plan du mur (X < 0)
+        for k, (d, y0, y1, z0, z1, sec, role) in M.OSSATURE.items():
+            if y0 <= -600 <= y1: a.add_patch(Rectangle((0, z0), 45, z1 - z0, fc=lib.ORANGE, ec="#a55a00", lw=0.4, alpha=0.6, zorder=2))
+        fy0, fy1, fz0, fz1 = M.FENETRES["Fen-C"]; a.add_patch(Rectangle((0, fz0), 45, fz1 - fz0, fc=lib.BLEU, ec="#3b8aa3", lw=0.5, zorder=2.5))
+    extra = [(k, (22, (v[3] + v[4]) / 2)) for k, v in M.OSSATURE.items() if v[1] <= -600 <= v[2]] + [("Fen-C", (22, (M.FENETRES["Fen-C"][2] + M.FENETRES["Fen-C"][3]) / 2))]
+    i3 = small_cut(p2, R1, 0, 405, "X", (-1000, 950), yw, list(range(-1000, 951, 250)), zt, "Y (mm)", "Z (mm)", lambda v: f"{-v:g}", "Coupe C-C à X 405mm : nez, platines, tiroirs", mz=lib.mezz_cut(405), sol=True)
+    i4 = small_cut(p2, R2, 1, -600, "YN", (-1400, 150), yw, list(range(-1250, 101, 250)), zt, "−X (mm) : mur à droite", "Z (mm)", lambda v: f"{-v:g}", "Coupe D-D à Y −600mm : mur, cavité, plan, Fen-C",
+                   mz=[(-1400, 0, *M.MEZZANINE["plancher_z"]), (-1400, 0, *M.MEZZANINE["S1_z"])], avant=mur, extra=extra, sol=True)
+    legende_coupes(p2, (i3, i4), "3.3", n + 1, note="orange : ossature ; bleu : fenêtre")
+    p2.triad(p2.fig.axes[0], None, [(-1, 0, "Y"), (0, 1, "Z")], 0, cote="gauche"); p2.triad(p2.fig.axes[1], None, [(-1, 0, "X"), (0, 1, "Z")], 0)
     p2.note("INFO", "Les coupes A-A et B-B regardent vers le nord (vue SUD) ; C-C vue de l'est ; D-D vue du nord, mur à droite, ossature orange.")
     return [p1, p2]
 
@@ -60,62 +76,57 @@ def c34(n):
     tot = collections.Counter()
     for r, v, q, e, c, nt in M.FIXATIONS: tot[v] += q
     rows.append(["Total", " ; ".join(f"{v} : {q}" for v, q in tot.items()), "", "", "", "autres vis (liaison de Tv4, tourillons) à recompter"])
-    return table_pages("3.4", "Tableau des fixations", n, ["Réf.", "Vis", "Qté", "Élément", "Fixé sur", "Position et remarque"], rows, [.10, .13, .05, .12, .14, .46], fs=7, ast="3.4")
+    out = table_pages("3.4", "Tableau des fixations", n, ["Réf.", "Vis", "Qté", "Élément", "Fixé sur", "Position et remarque"], rows, [.10, .13, .05, .12, .14, .46], fs=7, ast="3.4",
+                      sub="Vis par fixation, élément fixé et position")
+    for i, pg in enumerate(out):                                   # page du tableau de chaque vis F (légendes du 3.1)
+        for t in pg.texts:
+            m = re.fullmatch(r"F(\d+)(?:-F(\d+))?", t.get_text())
+            if m: lib.CTX["elem"].update({f"F{j}": n + i for j in range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1)})
+    return out
 
 @chap("3.5", "Éléments de fixation")
 def c35(n):
     rows = []
     for k in ("FM1", "FM2", "FM3", "Tm6", "TQ1", "PL1", "PL2", "L7", "Tv4", "Tv6"):
         p = M.PIECES[k]; d = dims3(k); b = p.box
-        rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}", f"X {b[0]:g}–{b[1]:g} ; Y {b[2]:.0f}–{b[3]:.0f} ; Z {b[4]:g}–{b[5]:g}", p.role])
-    rows += [["Bande de joint", "Tescon Vana ou butyle, 50 mm", "—", "≈ 2 m", "sous FM1 (400), FM2 (400), FM3 (1060)", "vis 5×80 à travers, patch sous chaque tête"],
+        rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}mm", f"X {b[0]:g}–{b[1]:g} ; Y {b[2]:.0f}–{b[3]:.0f} ; Z {b[4]:g}–{b[5]:g}", p.role])
+    rows += [["Bande de joint", "Tescon Vana ou butyle, 50mm", "—", "≈ 2 m", "sous FM1 (400mm), FM2 (400mm), FM3 (1060mm)", "vis 5×80 à travers, patch sous chaque tête"],
              ["Paumelles", "3 de surface", "—", "—", "Z 180, 565, 950 sur FM3 et PP", "V9"]]
-    return table_pages("3.5", "Éléments de fixation", n, ["ID", "Désignation", "Matériau", "Dimensions (mm)", "Position", "Rôle"], rows, [.08, .20, .13, .15, .22, .22], fs=6.8)
+    return table_pages("3.5", "Éléments de fixation", n, ["ID", "Désignation", "Matériau", "Dimensions", "Position", "Rôle"], rows, [.08, .20, .13, .15, .22, .22], fs=6.8, sub="Tasseaux, platines, bande de joint et paumelles")
 
 # ------------------------------------------------------------------ chapitre 4
-def small_cut(pg, rect, axis, val, mode, xw, yw, xt, yt, xl, yl, xf, title):
-    """coupe avec toutes les pièces coupées étiquetées en marge ; retourne les ID étiquetés"""
-    a = pg.fig.add_axes(rect); a.set_aspect("equal", adjustable="box")
-    cut = lib.draw_cut(pg, a, axis, val, mode); ticks(a, xt, yt, xl, yl, xfmt=xf)
-    pg.text(a, 0.5, 1.02, title, transform=a.transAxes, ha="center", fontsize=7.5, weight="bold")
-    mz = lib.mezz_cut(val) if axis == 0 else []
-    for h0, h1, z0, z1 in mz: a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=2.8))
-    lib.clip(a, xw, yw, (230, 230))
-    items = []
-    for k in M.PIECES:
-        if k not in cut: continue
-        b = M.PIECES[k].box; h0, h1 = max(-b[3], xw[0]), min(-b[2], xw[1]); v0, v1 = max(b[4], yw[0]), min(b[5], yw[1])
-        if h0 < h1 and v0 < v1: items.append((k, ((h0 + h1) / 2, (v0 + v1) / 2)))
-    if any(z1 > yw[0] and z0 < yw[1] and h0 < xw[1] and h1 > xw[0] for h0, h1, z0, z1 in mz):
-        h0, h1, z0, z1 = mz[-1]; items.append(("Mezz.", ((max(h0, xw[0]) + min(h1, xw[1])) / 2, (z0 + min(z1, yw[1])) / 2)))
-    lib.side_labels(pg, a, items, xl=xw[0] - 45, xr=xw[1] + 45)
-    return [k for k, _ in items]
-
 @chap("4.1", "Penderie et tiroirs", late=True)
 def c41(n):
-    pg = Page("Penderie (coupe Y-Z à X 100) et tiroirs T1-T3 (coupe à X 600)", "4.1", n)
-    i1 = small_cut(pg, (0.045, 0.13, 0.335, 0.75), 0, 100, "X", (-950, 100), (-100, 2100), list(range(-750, 101, 250)), list(range(0, 2001, 250)), "Y (mm)", "Z (mm)", lambda v: f"{-v:g}",
-                   "Coupe à X 100 : penderie P")
-    i2 = small_cut(pg, (0.405, 0.13, 0.335, 0.75), 0, 600, "X", (-950, 100), (-100, 1300), list(range(-750, 101, 250)), list(range(0, 1301, 250)), "Y (mm)", "Z (mm)", lambda v: f"{-v:g}",
-                   "Coupe à X 600 : niche N4, tiroirs, plan")
-    ids = [k for k in M.PIECES if k in i1 or k in i2]
-    ent = [(k, M.PIECES[k].desc) for k in ids] + ([("Mezz.", "Mezzanine (plancher et S1)")] if "Mezz." in i1 + i2 else [])
-    lib.legend(pg, (0.755, 0.235, 0.228, 0.665), ent, "4.1", n)
+    pg = Page("Penderie (coupe Y-Z à X 100mm) et tiroirs T1-T3 (coupe à X 600mm)", "4.1", n, sub="Coupes sur la penderie, les niches et les tiroirs")
+    i1 = small_cut(pg, R1, 0, 100, "X", (-950, 100), (-100, 2100), list(range(-750, 101, 250)), list(range(0, 2001, 250)), "Y (mm)", "Z (mm)", lambda v: f"{-v:g}",
+                   "Coupe à X 100mm : penderie P")
+    i2 = small_cut(pg, R2, 0, 600, "X", (-950, 100), (-100, 1300), list(range(-750, 101, 250)), list(range(0, 1301, 250)), "Y (mm)", "Z (mm)", lambda v: f"{-v:g}",
+                   "Coupe à X 600mm : niche N4, tiroirs, plan")
+    legende_coupes(pg, (i1, i2), "4.1", n)
     pg.triad(pg.fig.axes[0], None, [(-1, 0, "Y"), (0, 1, "Z")], 0, cote="gauche")
     pg.triad(pg.fig.axes[1], None, [(-1, 0, "Y"), (0, 1, "Z")], 0)
     pg.ast("4.1"); pg.note("ATTENTION", "T1 (tiroir du bas) maintenu : la lisse L2 passe sous sa façade (jeu 3mm) et sous le fond (jeu 13mm), vérifier à blanc (V25).")
     return [pg]
 
-@chap("4.2", "Niches et étagères")
+@chap("4.2", "Niches et étagères", late=True)
 def c42(n):
-    pg = Page("Niches N1 à N4 (vue SUD) et étagères", "4.2", n)
-    a = pg.fig.add_axes((0.04, 0.41, 0.92, 0.49)); a.set_aspect("equal", adjustable="box")
-    lib.draw_vue(pg, a, "SUD", pieces=set(M.PIECES) - set(M.ENVIRONNEMENT) - set(M.PLAN_DE_TRAVAIL)); a.set_xlim(380, 1320); a.set_ylim(-60, 960)
+    pg = Page("Niches N1 à N4 (vue SUD) et étagères", "4.2", n, sub="Position des niches et de leurs étagères")
+    rect = (0.045, 0.41, 0.66, 0.49)
+    a = pg.fig.add_axes(rect); a.set_aspect("equal", adjustable="box")
+    lib.draw_vue(pg, a, "SUD", pieces=set(M.PIECES) - set(M.ENVIRONNEMENT) - set(M.PLAN_DE_TRAVAIL))
     ticks(a, list(range(400, 1301, 100)), list(range(0, 951, 250)), "X (mm)", "Z (mm)")
+    xw, yw = (380, 1320), (-60, 960); items, ent = [], []
     for nm, x, z, *_ in M.NICHES:
         x0, x1 = (float(v) for v in x.split("–")); z0, z1 = (float(v) for v in z.split("–"))
         a.add_patch(Rectangle((x0, z0), x1 - x0, z1 - z0, fc="none", ec="#7e57a8", lw=1.0, ls="--", zorder=7))
-        pg.text(a, (x0 + x1) / 2, (z0 + z1) / 2, nm, fontsize=8, ha="center", va="center", weight="bold")
+        items.append((nm, ((x0 + x1) / 2, (z0 + z1) / 2))); ent.append((nm, f"Niche {nm} (contour violet en tirets)", n))
+    for k, p in M.PIECES.items():
+        if p.grp != "E": continue
+        v = lib.visible("SUD", k)
+        if v and xw[0] < v[0] < xw[1] and yw[0] < v[1] < yw[1]: items.append((k, v)); ent.append((k, p.desc))
+    mg = lib.marge(rect, (940, 1020)); lib.clip(a, xw, yw, (mg, mg))
+    lib.side_labels(pg, a, items, xl=xw[0] - 45, xr=xw[1] + 45)
+    lib.legend(pg, (0.725, 0.41, 0.265, 0.49), ent, "4.2", n)
     rows = [[nm, x, z, bas, haut, g, d, ci] for nm, x, z, bas, haut, g, d, ci in M.NICHES]
     t = pg.fig.add_axes((0.04, 0.13, 0.92, 0.22)); t.set_xlim(0, 1); t.set_ylim(0, 1); t.axis("off")
     cols = ["Niche", "X", "Z intérieur", "Bas", "Haut", "Gauche", "Droite", "Cloison"]; xs = [0, .08, .22, .36, .50, .64, .78, .90]
@@ -124,16 +135,18 @@ def c42(n):
     for i, r in enumerate(rows):
         y = .82 - .13 * (i + 1)
         if i % 2 == 0: t.add_patch(Rectangle((0, y), 1, .13, fc=lib.ALT, ec="none"))
+        t.plot([0, 1], [y, y], color="#b9b9b4", lw=0.4, solid_capstyle="butt")                 # filet sous chaque ligne
+        r = [r[0], f"{r[1]}mm", f"{r[2]}mm"] + list(r[3:])
         for x, v in zip(xs, r): pg.text(t, x + .005, y + .065, v, fontsize=7, va="center")
-    pg.text(t, 0, 0.1, "N5 : Y 375–562,5, Z 1102–1329 ; fermée au sud (CM6), ouverte à l'est par une fenêtre dans J6.", fontsize=7, va="center")
+    pg.text(t, 0, 0.1, lib.u("N5 : Y 375–562,5, Z 1102–1329 ; fermée au sud (CM6), ouverte à l'est par une fenêtre dans J6."), fontsize=7, va="center")
     pg.ast("4.2"); pg.note("ATTENTION", "Fonds de N1/N2 sur planchers E7/E8 (V1) ; stabilité de la volée 1 sans J1, J2, J4 : à contrôler avant collage (V4).")
     return [pg]
 
 def sapin_keys(): return [k for k, p in M.PIECES.items() if p.mat.startswith("Sapin") or p.grp in ("PL", "FM")]
 
-@chap("4.3", "Renforts en sapin (vue de dessus)")
+@chap("4.3", "Renforts en sapin (vue de dessus)", late=True)
 def c43(n):
-    pg = Page("Renforts en sapin : vue de dessus (sapin gris foncé, panneaux transparents)", "4.3", n); a = pg.ax()
+    pg = Page("Renforts en sapin : vue de dessus (sapin gris foncé, panneaux transparents)", "4.3", n, sub="Sections et longueurs des tasseaux de renfort"); a = pg.ax(lib.PLAN)
     sap = set(sapin_keys())
     for k, p in sorted(M.PIECES.items(), key=lambda kv: kv[1].box[5]):
         if k in M.ENVIRONNEMENT or k in ("PT", "PTa"): continue
@@ -142,20 +155,26 @@ def c43(n):
         a.add_patch(Polygon([(x, -y) for x, y in poly], fc="#555" if dark else "#eeeeee", ec="#222" if dark else "#aaa", lw=0.4, alpha=1.0 if dark else 0.55, zorder=3 if dark else 1))
     a.add_patch(Rectangle((-45, -950), 45, 1900, fc=lib.ORANGE, ec="#a55a00", lw=0.4, alpha=0.45, zorder=1))
     a.plot([x for x, y in M.MEZZANINE["plancher_poly"] + M.MEZZANINE["plancher_poly"][:1]], [-y for x, y in M.MEZZANINE["plancher_poly"] + M.MEZZANINE["plancher_poly"][:1]], color="#555", lw=0.6, ls=":")
-    a.set_xlim(-120, 1500); a.set_ylim(-950, 950); ticks(a, list(range(0, 1500, 250)), list(range(-750, 751, 250)), "X (mm)", "Y (mm)", yfmt=FMT_Y)
+    xw, yw = (-120, 1500), (-950, 950)
+    ticks(a, list(range(0, 1500, 250)), list(range(-750, 751, 250)), "X (mm)", "Y (mm)", yfmt=FMT_Y)
     pg.triad(a, (1300, 120), [(1, 0, "X"), (0, 1, "−Y")], 120)
+    items, ent = [], []
     for k in ("L1", "L2", "L3", "L4", "L5", "LM", "Tm6", "FM1", "FM2", "FM3", "TQ1", "Tv1", "Tv2", "Tv3", "L7", "Tv4", "Tv6"):
         b = M.PIECES[k].box; d = dims3(k)
-        auto_label(pg, a, f"{k}  {d[2]:g}×{d[1]:g} - L {d[0]:g}", ((b[0] + b[1]) / 2, -(b[2] + b[3]) / 2), unit=45, fs=5.8)
+        items.append((k, ((b[0] + b[1]) / 2, -(b[2] + b[3]) / 2))); ent.append((k, f"{d[2]:g}×{d[1]:g}, L {d[0]:g}mm : {M.PIECES[k].desc}"))
+    mg = lib.marge(lib.PLAN, (1620, 1900)); lib.clip(a, xw, yw, (mg, mg))
+    lib.side_labels(pg, a, items, xl=xw[0] - 45, xr=xw[1] + 45)
+    lib.legend(pg, lib.LEG, ent, "4.3", n, note="orange : ossature du mur")
     return [pg]
 
-@chap("4.4", "Renforts : perspective SE")
+@chap("4.4", "Renforts : perspective SE", late=True)
 def c44(n):
-    pg = Page("Renforts : perspective SE (sapin et platines)", "4.4", n); a = pg.ax()
+    pg = Page("Renforts : perspective SE (sapin et platines)", "4.4", n, sub="Position des renforts dans l'escalier"); a = pg.ax(lib.PLAN)
     keys = [k for k in sapin_keys() if k not in M.ENVIRONNEMENT]
     iso.draw_iso(pg, a, "SE", keys=keys + ["M8"], ossature=True, fenetres=False, mezzanine=False, zmax=2200)
-    iso.triad_iso(pg, a, "SE", (a.get_xlim()[0] + 250, a.get_ylim()[0] + 300), 280)
-    iso.label_ids(pg, a, "SE", ["FM1", "FM2", "FM3", "Tm6", "TQ1", "PL1", "PL2", "L7", "Tv4", "Tv6", "LM", "L1", "L2", "Ta14"])
+    iso.triad_iso(pg, a, "SE")
+    ids = iso.label_ids(pg, a, "SE", ["FM1", "FM2", "FM3", "Tm6", "TQ1", "PL1", "PL2", "L7", "Tv4", "Tv6", "LM", "L1", "L2", "Ta14"])
+    lib.legend(pg, lib.LEG, [(k, M.PIECES[k].desc) for k in ids], "4.4", n, note="orange : ossature du mur")
     return [pg]
 
 @chap("4.5", "Tableau des éléments")
@@ -177,7 +196,7 @@ def c45(n):
 
 @chap("4.6", "Plan de travail", late=True)
 def c46(n):
-    pg = Page("Plan de travail et ses appuis : dessus et vue EST", "4.6", n)
+    pg = Page("Plan de travail et ses appuis : dessus et vue EST", "4.6", n, sub="Plan de travail, appuis et jeu au-dessus du frigo")
     seen = []
     def pointilles(a, k, r):
         a.add_patch(Rectangle((r[0], r[2]), r[1] - r[0], r[3] - r[2], fc="none", ec="#000", lw=0.7, ls=(0, (3, 2)), zorder=6))
@@ -211,23 +230,23 @@ def c46(n):
     pg.ast("4.6"); pg.note("ATTENTION", "Au-dessus du frigo : pièces plates de 27mm au plus (jeu 32mm) ; descente de charges de J8/J9 et about de Tv4 sur Ta14 à vérifier (V16, V17).")
     rows = []
     for k in ("PT", "PTa", "L7", "Tv4", "Tv6", "Ta14", "FRIGO"):
-        p = M.PIECES[k]; d = dims3(k); rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}", p.role])
+        p = M.PIECES[k]; d = dims3(k); rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}mm", p.role])
     rows += [["Tv5", "Reprise sous J8/J9", "à définir", "—", "non géométrisée (V16)"], ["AP1", "Appui côté évier", "à définir", "—", "non géométrisée (V16, V17, KC5)"]]
-    return [pg] + table_pages("4.6", "Plan de travail : pièces et appuis", n + 1, ["ID", "Désignation", "Matériau", "Dimensions (mm)", "Rôle"], rows, [.07, .24, .20, .17, .32], fs=7)
+    return [pg] + table_pages("4.6", "Plan de travail : pièces et appuis", n + 1, ["ID", "Désignation", "Matériau", "Dimensions", "Rôle"], rows, [.07, .24, .20, .17, .32], fs=7, sub="Dimensions et rôle de chaque pièce du plan")
 
 @chap("4.7", "Meuble cuisine (OUVERT)")
 def c47(n):
-    zones = [["Escalier", "223 → 300", "Tv6 sur CL2 ; about de Tv4 sur Ta14 ; J8, J9, E3-E5, M4, PTa au-dessus", "aucune"],
-             ["Frigo", "−350 → 250", "frigo 600 × 600 × 850, jeu 32 : pièces plates ≤ 27", "Fen-C dès Y −165"],
-             ["Meuble / évier", "−920 → −350 (570)", "libre de Z 0 à 882 ; cavité vide derrière, MC2 en bout", "Fen-C, appui Z 1225"]]
+    zones = [["Escalier", "223 → 300mm", "Tv6 sur CL2 ; about de Tv4 sur Ta14 ; J8, J9, E3-E5, M4, PTa au-dessus", "aucune"],
+             ["Frigo", "−350 → 250mm", "frigo 600 × 600 × 850mm, jeu 32mm : pièces plates ≤ 27mm", "Fen-C dès Y −165"],
+             ["Meuble / évier", "−920 → −350mm (570mm)", "libre de Z 0 à 882 ; cavité vide derrière, MC2 en bout", "Fen-C, appui Z 1225"]]
     kc = [["KC1", "Évier : modèle ou cotes de découpe, bac simple ou double, égouttoir, position en Y"],
           ["KC2", "Fen-C : fixe ou ouvrante, sens d'ouverture, cadre, tablette, store ; hauteur du robinet"],
           ["KC3", "Structure du meuble : A cadre sapin et chutes (recommandée), B caisson CP, C pieds seuls"],
           ["KC4", "Façade : portes, tiroirs ou ouvert"], ["KC5", "AP1 : position et jeu latéral contre le frigo"],
           ["KC6", "Crédence : matériau, hauteur, étanchéité"], ["KC7", "Réseaux (eau, évacuation, 230 V) et nature de la cloison SDB"]]
-    p1 = table_pages("4.7", "Meuble cuisine : zones sous le plan (rien n'est décidé ni dessiné)", n, ["Zone", "Y", "Sous le plan", "Fenêtre au-dessus"], zones, [.14, .16, .50, .20], fs=7.5, ast="4.7")
-    p2 = table_pages("4.7", "Meuble cuisine : décisions attendues (KC1 à KC7)", n + 1, ["Réf.", "Question à Henri"], kc, [.08, .92], fs=7.5,
-                     note=("INFO", "Direction proposée : meuble autoportant (cadre sapin 27×45 et chutes de CP 18), L7 en traverse arrière, plan collé D3 et vissé par le dessous."))
+    p1 = table_pages("4.7", "Meuble cuisine : zones sous le plan (rien n'est décidé ni dessiné)", n, ["Zone", "Y", "Sous le plan", "Fenêtre au-dessus"], zones, [.14, .16, .50, .20], fs=7.5, ast="4.7", sub="Trois zones sous le plan de travail")
+    p2 = table_pages("4.7", "Meuble cuisine : décisions attendues (KC1 à KC7)", n + 1, ["Réf.", "Question à Henri"], kc, [.08, .92], fs=7.5, sub="Décisions attendues avant de dessiner le meuble",
+                     note=("INFO", "Direction proposée : meuble autoportant (cadre sapin 27×45 et chutes de CP 18mm), L7 en traverse arrière, plan collé D3 et vissé par le dessous."))
     return p1 + p2
 
 # ------------------------------------------------------------------ chapitre 5 : débit et calepinage
@@ -294,19 +313,19 @@ def c51(n):
     for mat, items in panel_pieces().items():
         fmt = FORMATS.get(mat, DEFAULT_FMT); panels, big = shelf(items, fmt)
         surf = sum(L * W for k, L, W in items) / 1e6; tot = len(panels) * fmt[0] * fmt[1] / 1e6
-        rows.append([mat, f"{fmt[0]} × {fmt[1]}", len(items), f"{surf:.2f} m²", len(panels), f"{tot - surf:.2f} m² ({(tot - surf) / tot * 100:.0f} %)" if tot else "", ", ".join(big)])
-    t1 = table_pages("5.1", "Débit : panneaux (trait de scie 4)", n, ["Panneau", "Format", "Pièces", "Surface", "Panneaux", "Chute", "Trop grandes"], rows, [.20, .12, .08, .11, .10, .22, .17], fs=7.2)
+        rows.append([mat, f"{fmt[0]} × {fmt[1]}mm", len(items), f"{surf:.2f} m²", len(panels), f"{tot - surf:.2f} m² ({(tot - surf) / tot * 100:.0f} %)" if tot else "", ", ".join(big)])
+    t1 = table_pages("5.1", "Débit : panneaux (trait de scie 4mm)", n, ["Panneau", "Format", "Pièces", "Surface", "Panneaux", "Chute", "Trop grandes"], rows, [.20, .12, .08, .11, .10, .22, .17], fs=7.2, sub="Nombre de panneaux et chutes par matériau")
     rows2 = []
     for sect, items in tasseaux().items():
         bars = ffd(items); tl = sum(l for k, l in items) / 1000
         rows2.append([f"Sapin {sect}", len(items), f"{tl:.2f} m", len(bars), f"{len(bars) * 2.4 - tl:.2f} m"])
-    rows2 += [["Platines acier 40×3", 2, "0,5 m", "1 bande de 500", "—"]]
-    t2 = table_pages("5.1", "Débit : tasseaux (barres de 2400, trait de scie 4)", n + len(t1), ["Section", "Pièces", "Longueur utile", "Barres", "Chute"], rows2, [.30, .12, .22, .18, .18], fs=7.2)
+    rows2 += [["Platines acier 40×3", 2, "0,5 m", "1 bande de 500mm", "—"]]
+    t2 = table_pages("5.1", "Débit : tasseaux (barres de 2400mm, trait de scie 4mm)", n + len(t1), ["Section", "Pièces", "Longueur utile", "Barres", "Chute"], rows2, [.30, .12, .22, .18, .18], fs=7.2, sub="Barres de sapin nécessaires par section")
     tot = collections.Counter()
     for r, v, q, e, c, nt in M.FIXATIONS: tot[v] += q
-    rows3 = [[v, q] for v, q in tot.items()] + [["Colle D3, colle PU, silicone", "selon besoin"], ["Coulisses 500 (25 kg)", "3 paires"]]
-    t3 = table_pages("5.1", "Fournitures indicatives", n + len(t1) + len(t2), ["Fourniture", "Quantité"], rows3, [.6, .4], fs=7.2,
-                     note=("CONSEIL", "Panneaux 2500 × 1220 supposés pour le reste : à adapter au stock réel ; chutes du Twin Okoumé (≈ 4 m²) réutilisables pour le meuble."))
+    rows3 = [[v, q] for v, q in tot.items()] + [["Colle D3, colle PU, silicone", "selon besoin"], ["Coulisses 500mm (25 kg)", "3 paires"]]
+    t3 = table_pages("5.1", "Fournitures indicatives", n + len(t1) + len(t2), ["Fourniture", "Quantité"], rows3, [.6, .4], fs=7.2, sub="Vis, colles et accessoires à prévoir",
+                     note=("CONSEIL", "Panneaux 2500 × 1220mm supposés pour le reste : à adapter au stock réel ; chutes du Twin Okoumé (≈ 4 m²) réutilisables pour le meuble."))
     return t1 + t2 + t3
 
 @chap("5.2", "Calepinage des panneaux")
@@ -316,7 +335,7 @@ def c52(n):
         fmt = FORMATS.get(mat, DEFAULT_FMT); panels, big = shelf(items, fmt)
         for i, pn in enumerate(panels): blocks.append((mat, fmt, i + 1, len(panels), pn))
     for j in range(0, len(blocks), 2):
-        pg = Page("Calepinage des panneaux", "5.2", n + j // 2)
+        pg = Page("Calepinage des panneaux", "5.2", n + j // 2, sub="Placement des pièces sur chaque panneau")
         for i, (mat, fmt, idx, tot, pn) in enumerate(blocks[j:j + 2]):
             a = pg.fig.add_axes((0.05, 0.50 - i * 0.37, 0.90, 0.34)) if False else pg.fig.add_axes((0.05, 0.13 + (1 - i) * 0.375, 0.90, 0.33))
             a.set_xlim(-50, fmt[0] + 50); a.set_ylim(fmt[1] + 60, -80); a.set_aspect("equal", adjustable="box"); a.axis("off")
@@ -336,8 +355,8 @@ def c52(n):
                     continue
                 a.add_patch(Rectangle((x, y), L, W, fc="#e6e6e6", ec="#333", lw=0.5, hatch="//" if hyp else None))
                 if L > 160 and W > 70: pg.text(a, x + L / 2, y + W / 2, f"{k}\n{L:g}×{W:g}", fontsize=5.6, ha="center", va="center")
-            petites = [f"{k} {L:g}×{W:g}" for k, x, y, L, W in pn["items"] if not (L > 160 and W > 70) and k != "J7"]
-            pg.text(a, 0, -50, f"{mat} — {fmt[0]} × {fmt[1]} — panneau {idx}/{tot}" + (f"   (bandes étroites : {' ; '.join(petites)})" if petites else ""), fontsize=7.5, weight="bold", va="center")
+            petites = [f"{k} {L:g}×{W:g}mm" for k, x, y, L, W in pn["items"] if not (L > 160 and W > 70) and k != "J7"]
+            pg.text(a, 0, -50, f"{mat} — {fmt[0]} × {fmt[1]}mm — panneau {idx}/{tot}" + (f"   (bandes étroites : {' ; '.join(petites)})" if petites else ""), fontsize=7.5, weight="bold", va="center")
         pages.append(pg)
     return pages
 
@@ -348,7 +367,7 @@ def c53(n):
         for i, b in enumerate(ffd(items)): blocks.append((sect, i + 1, b))
     per = 9; pages = []
     for j in range(0, len(blocks), per):
-        pg = Page("Calepinage des tasseaux (barres de 2400)", "5.3", n + j // per)
+        pg = Page("Calepinage des tasseaux (barres de 2400mm)", "5.3", n + j // per, sub="Découpe des tasseaux dans les barres")
         a = pg.fig.add_axes((0.04, 0.13, 0.92, 0.77)); a.set_xlim(-60, 2480); a.set_ylim(per + 0.5, -0.5); a.axis("off")
         for i, (sect, idx, b) in enumerate(blocks[j:j + per]):
             a.add_patch(Rectangle((0, i), 2400, 0.7, fc="white", ec="#222", lw=0.7)); x = 0
@@ -361,7 +380,7 @@ def c53(n):
     return pages
 
 # ------------------------------------------------------------------ chapitre 6, 7, annexes
-PHASES = [("0", "Repérage", "Repérer V1, V3, TR2, TR3, MC1 et MC2 sur la membrane (cotes depuis le nez et le plancher) ; trous tests Ø2 ; tracer le nez oblique sur le plancher de la mezzanine."),
+PHASES = [("0", "Repérage", "Repérer V1, V3, TR2, TR3, MC1 et MC2 sur la membrane (cotes depuis le nez et le plancher) ; trous tests Ø2mm ; tracer le nez oblique sur le plancher de la mezzanine."),
           ("1", "Mur", "Bande de joint ; FM1 à FM3 (F1 à F13) ; Tm6 (F14, F15)."),
           ("2", "Sol", "Lisses LM, L1 à L5 ; plancher PS."),
           ("3", "Volée 1", "C1 à C4 à blanc ; contrôle de rigidité (V4) avant le collage définitif de M1 à M4."),
@@ -371,12 +390,12 @@ PHASES = [("0", "Repérage", "Repérer V1, V3, TR2, TR3, MC1 et MC2 sur la membr
 @chap("6", "Mise en œuvre")
 def c6(n):
     rows = [["☐ " + a, b, c] for a, b, c in PHASES]
-    p1 = table_pages("6", "Ordre de pose (phases 0 à 6)", n, ["Phase", "Étape", "Contenu"], rows, [.08, .20, .72], fs=7.5, ast="6")
+    p1 = table_pages("6", "Ordre de pose (phases 0 à 6)", n, ["Phase", "Étape", "Contenu"], rows, [.08, .20, .72], fs=7.5, ast="6", sub="Sept phases, du repérage aux finitions")
     tips = [["À sec d'abord", "assembler à blanc avant tout collage"], ["Repérer tout", "cotes depuis le nez Y = 0 et le plancher Z = 0"],
             ["Membrane", "ne jamais ouvrir le pare-vapeur : bande de joint + patch sous chaque tête de vis"], ["Pré-percer", "avant-trous, jamais de vis dans un chant"],
-            ["Nez oblique", "tracer Π sur le plancher de la mezzanine avant de couper M8 et E3-E5"], ["Frigo et plan", "L7 se visse avant le frigo ; jeu de 5 au-dessus du frigo à contrôler"],
+            ["Nez oblique", "tracer Π sur le plancher de la mezzanine avant de couper M8 et E3-E5"], ["Frigo et plan", "L7 se visse avant le frigo ; jeu de 5mm au-dessus du frigo à contrôler"],
             ["Colle", "D3 pour les assemblages bois ; PU pour l'avancée PTa"], ["Points à valider", "V22 (finition du plan), V15 (garde-corps) : à voir plus tard"]]
-    p2 = table_pages("6", "Conseils de chantier", n + len(p1), ["Thème", "Conseil"], tips, [.2, .8], fs=7.5)
+    p2 = table_pages("6", "Conseils de chantier", n + len(p1), ["Thème", "Conseil"], tips, [.2, .8], fs=7.5, sub="Rappels pour le chantier")
     return p1 + p2
 
 def _short(s, n=300):
@@ -391,14 +410,14 @@ def c7(n):
     for v in V:
         ref = M.ANCRES.get(v["code"]); pgn = CTX["pages"].get(ref, "?")
         rows.append([v["code"], v["titre"], v["texte"].replace("**", ""), v["statut"], f"p. {pgn}"])
-    return table_pages("7", "Points de vigilance", n, ["Réf.", "Sujet", "Texte intégral", "Statut", "Astérisque"], rows, [.05, .14, .64, .09, .08], fs=6.6,
+    return table_pages("7", "Points de vigilance", n, ["Réf.", "Sujet", "Texte intégral", "Statut", "Astérisque"], rows, [.05, .14, .64, .09, .08], fs=6.6, sub="Texte, statut et page de chaque astérisque",
                        note=("INFO", "Chaque astérisque *Vn est posée une seule fois dans le dossier."))
 
 @chap("A", "Annexes A (notes de modification) et B (contrôles)")
 def cA(n):
     N = json.load(open(os.path.join(os.path.dirname(__file__), "..", "model", "notes.json"), encoding="utf-8"))
     rows = [[x["id"], x["origine"], x["avant"], x["maintenant"], x["surveiller"]] for x in N]
-    pa = table_pages("A", "Annexe A : notes de modification", n, ["#", "Origine", "Avant", "Maintenant", "À surveiller"], rows, [.05, .13, .30, .34, .18], fs=5.8)
+    pa = table_pages("A", "Annexe A : notes de modification", n, ["#", "Origine", "Avant", "Maintenant", "À surveiller"], rows, [.05, .13, .30, .34, .18], fs=5.8, sub="Origine, avant, maintenant, à surveiller")
     nb, bad = M.collisions(); tot = collections.Counter()
     for r, v, q, e, c, nt in M.FIXATIONS: tot[v] += q
     ymax = max(p.box[3] for k, p in M.PIECES.items() if k not in M.ENVIRONNEMENT and k not in M.PLAN_DE_TRAVAIL)
@@ -406,5 +425,5 @@ def cA(n):
             ["Vis", " ; ".join(f"{v} : {q}" for v, q in tot.items())], ["Emprise de l'escalier", f"Y maximal {ymax:g} ; X minimal {min(p.box[0] for p in M.PIECES.values()):g}"],
             ["Vigilances", f"{len(json.load(open(os.path.join(os.path.dirname(__file__), '..', 'model', 'vigilances.json'), encoding='utf-8')))} (V1 à V26), une astérisque chacune"],
             ["Orientations", "EST : salon à gauche (−Y) ; dessus : mezzanine en haut ; NORD : mur à droite (−X)"]]
-    pb = table_pages("A", "Annexe B : contrôles de cohérence (calculés à partir du modèle)", n + len(pa), ["Contrôle", "Résultat"], rows, [.2, .8], fs=7.5)
+    pb = table_pages("A", "Annexe B : contrôles de cohérence (calculés à partir du modèle)", n + len(pa), ["Contrôle", "Résultat"], rows, [.2, .8], fs=7.5, sub="Résultats calculés à partir du modèle")
     return pa + pb

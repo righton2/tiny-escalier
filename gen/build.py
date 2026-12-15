@@ -34,7 +34,7 @@ def main():
     pages = run(refs)
     if True:                                         # 2e passe : chapitres dépendant de la pagination
         for r in refs:
-            if CH[r][2] and (not a.only or r in ("2.1", "4.1", "4.6")):
+            if CH[r][2]:
                 start = CTX["pages"][r]; new = CH[r][1](start)
                 idx = [i for i, (rr, p) in enumerate(pages) if rr == r]
                 assert len(idx) == len(new), f"pagination instable : chapitre {r}"

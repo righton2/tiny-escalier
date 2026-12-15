@@ -7,6 +7,16 @@ from reg import chap
 KEYS_ESC = [k for k in M.PIECES if k not in M.ENVIRONNEMENT[1:]]        # FRIGO gardé, enveloppes CT retirées
 FMT_Y = lambda v: f"{-v:g}"
 
+def nom_oss(k):
+    """désignation d'un repère de plan : ossature, fenêtre, mezzanine ou pièce du modèle"""
+    if k in M.FENETRES: return "Fenêtre (ouverture)"
+    if k in M.OSSATURE: return M.OSSATURE[k][0]
+    return "Mezzanine (plancher et S1)" if k == "Mezz." else M.PIECES[k].desc
+
+def cachee(a, k, lw=0.7):
+    """contour en tirets d'une pièce cachée (vue de dessus), forme réelle pour les pièces obliques"""
+    a.add_patch(Polygon([(x, -y) for x, y in iso.piece_poly(k)], fc="none", ec="#000", lw=lw, ls=(0, (3, 2)), zorder=6))
+
 # ------------------------------------------------------------------ couverture, sommaire, lecture
 class Plain(Page):
     def __init__(self):
@@ -19,7 +29,7 @@ def cover(n):
     f.text(0.06, 0.70, "T I N Y", fontsize=30, weight="bold", color="#222")
     f.patches.append(Rectangle((0.06, 0.675), 0.2, 0.004, transform=f.transFigure, fc=lib.GOLD, ec="none"))
     f.text(0.06, 0.63, "Étude complète — plan A850", fontsize=13, color="#444")
-    for i, (a, b) in enumerate((("Ouvrage", "escalier le long du mur gauche vers la mezzanine"), ("Dimensions", "L 850 × P 1250 × H 2030 (mm)"),
+    for i, (a, b) in enumerate((("Ouvrage", "escalier le long du mur gauche vers la mezzanine"), ("Dimensions", "L 850mm × P 1250mm × H 2030mm"),
                                 ("Contenu", "plans, fixation, éléments, débit, mise en œuvre"), ("Édition", f"version {M.VERSION}"))):
         f.text(0.06, 0.52 - i * 0.05, a, fontsize=8, weight="bold", color=lib.GOLD); f.text(0.16, 0.52 - i * 0.05, b, fontsize=8, color="#333")
     a = f.add_axes((0.34, 0.06, 0.64, 0.88)); a.set_aspect("equal"); a.axis("off")
@@ -57,23 +67,32 @@ def sommaire(n):
 
 @chap("0l", "Lecture du dossier")
 def lecture(n):
-    pg = Page("Lecture du dossier : repères et légende", "", n); a = pg.ax(equal=False); a.set_xlim(0, 1); a.set_ylim(0, 1)
-    L = ["X : profondeur depuis le mur gauche, vers l'est.   Y : le long du mur, Y = 0 au nez de mezzanine AU MUR, croît vers le salon (sud) ;",
-         "mezzanine et évier à Y < 0, paroi de la salle de bain à Y = −920.   Z : hauteur au-dessus du plancher fini (Z = 0).   Cotes en mm.",
-         "Vue SUD : depuis le salon (horizontal X).  Vue EST : depuis l'entrée (horizontal −Y : salon à gauche, mezzanine à droite).",
-         "Vue NORD : depuis la cuisine (horizontal −X : le mur est à droite).  Vue de DESSUS : depuis le plafond (vertical −Y : mezzanine en haut).",
-         "Nez de mezzanine oblique : Y = 0,1348·X (7,68°).  Les identifiants ne sont jamais encadrés.",
-         "Une astérisque *Vn est posée une seule fois dans le dossier : le chapitre 7 donne la page de chacune."]
-    for i, s in enumerate(L): pg.text(a, 0.0, 0.97 - i * 0.045, s, fontsize=8, va="center")
-    y = 0.64
-    pg.text(a, 0.0, y + 0.04, "Légende des gris (groupes de pièces)", fontsize=9, weight="bold")
+    pg = Page("Lecture du dossier : repères et légende", "", n, sub="Repères X, Y, Z, vues et couleurs"); a = pg.ax(equal=False); a.set_xlim(0, 1); a.set_ylim(0, 1)
+    pg.sec(a, 0, 0.975, "Repères et vues")
+    R = [("X", "profondeur depuis le mur gauche, vers l'est."),
+         ("Y", "le long du mur, Y = 0 au nez de mezzanine AU MUR, croît vers le salon (sud) ; mezzanine et évier à Y < 0, paroi de la salle de bain à Y = −920mm."),
+         ("Z", "hauteur au-dessus du plancher fini (Z = 0). Cotes en mm."),
+         ("Vue SUD", "depuis le salon (horizontal X)."),
+         ("Vue EST", "depuis l'entrée (horizontal −Y : salon à gauche, mezzanine à droite)."),
+         ("Vue NORD", "depuis la cuisine (horizontal −X : le mur est à droite)."),
+         ("Vue de DESSUS", "depuis le plafond (vertical −Y : mezzanine en haut)."),
+         ("Nez oblique", "Y = 0,1348·X (7,68°). Les identifiants ne sont jamais encadrés."),
+         ("Astérisque *Vn", "posée une seule fois dans le dossier : le chapitre 7 donne la page de chacune.")]
+    y = 0.925
+    for k, t in R:
+        ls = lib.textwrap.wrap(t, 125)
+        pg.text(a, 0.0, y, k, fontsize=8, weight="bold", va="center")
+        for j, l in enumerate(ls): pg.text(a, 0.13, y - 0.028 * j, l, fontsize=8, va="center")
+        y -= 0.036 + 0.028 * (len(ls) - 1)
+    y -= 0.03
+    pg.sec(a, 0, y, "Légende des gris (groupes de pièces)"); y -= 0.06
     names = {"M": "Marches", "J": "Joues", "CL": "Cloisons CL", "CM": "Contremarches / cloisons", "E": "Étagères", "CI": "Cloisons de niche",
              "FN": "Fonds", "T": "Façades de tiroir", "PP": "Porte", "PS": "Planchers", "L": "Lisses de sol", "LM": "Lisse murale",
              "Tv": "Traverses", "Tm": "Tasseau mural", "Ta": "Taquets", "FM": "Tasseaux de fixation murale", "TQ": "Tasseau sous M8",
              "PL": "Platines acier", "PT": "Plan de travail", "LL": "Lisse du plan", "ENV": "Environnement (frigo)"}
     shown = [g for g in M.GROUPES if g in names]
     for i, g in enumerate(shown):
-        col, ix = i % 3, i // 3; x = col * 0.33; yy = y - ix * 0.045
+        col, ix = i % 3, i // 3; x = col * 0.33; yy = y - ix * 0.042
         fc, h = M.GROUPES[g]
         a.add_patch(Rectangle((x, yy - 0.012), 0.04, 0.026, fc=fc, ec="#222", lw=0.4, hatch=h or None))
         pg.text(a, x + 0.05, yy, f"{g} — {names[g]}", fontsize=7, va="center")
@@ -110,36 +129,38 @@ def c11(n):
     pg.ast("1.1"); pg.note("ATTENTION", "Cotes de la mezzanine lues sur photo (V8) ; platines saillantes (V5) ; plan de travail porteur (V14).")
     return [pg]
 
-def persp(ref, cam, titre, n):
-    pg = Page(titre, ref, n); a = pg.ax()
+def persp(ref, cam, titre, n, sub):
+    pg = Page(titre, ref, n, sub=sub); a = pg.ax(lib.PLAN)
     iso.draw_iso(pg, a, cam, keys=KEYS_ESC, ossature=True, fenetres=True)
-    iso.triad_iso(pg, a, cam, (a.get_xlim()[0] + 250, a.get_ylim()[0] + 300), 280)
+    iso.triad_iso(pg, a, cam)
     pg.text(a, 0.5, 0.995, f"perspective {cam} (observateur au {'sud-est' if cam == 'SE' else 'nord-est'}) ; mur gauche et mezzanine en transparence", transform=a.transAxes, ha="center", fontsize=7)
-    iso.label_ids(pg, a, cam, ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "PT", "FRIGO", "CL2", "T1", "L7", "PL1", "J7"])
-    for k, (y0, y1, z0, z1) in M.FENETRES.items():
-        auto_label(pg, a, k, iso.proj(cam, -1, (y0 + y1) / 2, z1 - 60), fs=6.5)
+    ids = iso.label_ids(pg, a, cam, ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "PT", "FRIGO", "CL2", "T1", "L7", "PL1", "J7"])
+    fen = [k for k, (y0, y1, z0, z1) in M.FENETRES.items() if auto_label(pg, a, k, iso.proj(cam, -1, (y0 + y1) / 2, z1 - 60), fs=6.5)]
+    lib.legend(pg, lib.LEG, [(k, nom_oss(k)) for k in ids + fen], ref, n, note="orange : ossature du mur ; bleu : fenêtres")
     return [pg]
-@chap("1.2", "Perspective SE")
-def c12(n): return persp("1.2", "SE", "Perspective SE", n)
-@chap("1.3", "Perspective NE")
-def c13(n): return persp("1.3", "NE", "Perspective NE", n)
+@chap("1.2", "Perspective SE", late=True)
+def c12(n): return persp("1.2", "SE", "Perspective SE", n, "Vue d'ensemble depuis le sud-est")
+@chap("1.3", "Perspective NE", late=True)
+def c13(n): return persp("1.3", "NE", "Perspective NE", n, "Vue d'ensemble depuis le nord-est")
 
-def vue_page(ref, vue, titre, n, ossature=False, chain=True):
-    pg = Page(titre, ref, n); a = pg.ax()
+def vue_page(ref, vue, titre, n, sub, ossature=False):
+    """vue SUD / EST / NORD : schéma à gauche (fenêtre de tracé réservée aux étiquettes en marge), légende à droite.
+    Retourne (page, axes, fenêtre x, fenêtre y) ; l'appelant pose les étiquettes puis la légende."""
+    pg = Page(titre, ref, n, sub=sub); a = pg.ax(lib.PLAN)
     lib.draw_vue(pg, a, vue, ossature=ossature)
     if vue == "SUD":
-        a.set_xlim(-150, 2400); a.set_ylim(-250, 2200)
+        xw, yw = (-150, 2400), (-250, 2200); mg = lib.marge(lib.PLAN, (2550, 2450), cols=1); marges = (mg, 0)
         ticks(a, list(range(0, 2400, 250)), list(range(0, 2001, 250)), "X (mm)", "Z (mm)")
         xs = [0, 450, 650, 850, 1050, 1250]
         for x0, x1 in zip(xs, xs[1:]): dim(pg, a, (x0, 0), (x1, 0), -110, f"{x1 - x0:g}")
         pg.triad(a, (1500, 300), [(1, 0, "X"), (0, 1, "Z")], 250)
     elif vue == "NORD":
-        a.set_xlim(-2400, 150); a.set_ylim(-250, 2200)
+        xw, yw = (-2400, 150), (-250, 2200); mg = lib.marge(lib.PLAN, (2550, 2450), cols=1); marges = (0, mg)
         ticks(a, list(range(-2250, 1, 250)), list(range(0, 2001, 250)), "−X (mm) : mur à droite", "Z (mm)", xfmt=lambda v: f"{-v:g}")
         dim(pg, a, (-1250, 0), (0, 0), -110, "1250")
         pg.triad(a, (-1900, 300), [(-1, 0, "X"), (0, 1, "Z")], 250)
     else:
-        a.set_xlim(-1100, 1100); a.set_ylim(-250, 2200)
+        xw, yw = (-1100, 1100), (-250, 2200); mg = lib.marge(lib.PLAN, (2200, 2450), cols=2); marges = (mg, mg)
         ticks(a, list(range(-1000, 1001, 250)), list(range(0, 2001, 250)), "Y (mm) : salon à gauche, mezzanine à droite", "Z (mm)", xfmt=lambda v: f"{-v:g}")
         ys = [850, 562.5, 375, 187.5, 0]
         for y0, y1 in zip(ys, ys[1:]): dim(pg, a, (-y0, 0), (-y1, 0), -110, f"{y0 - y1:g}")
@@ -148,49 +169,64 @@ def vue_page(ref, vue, titre, n, ossature=False, chain=True):
         dim(pg, a, (1330 if vue == "SUD" else -1330, 0), (1330 if vue == "SUD" else -1330, 1800), 60, "1800", horiz=False)
         dim(pg, a, (1330 if vue == "SUD" else -1330, 1800), (1330 if vue == "SUD" else -1330, 2030), 60, "230", horiz=False)
     pg.text(a, 0.5, 1.012, lib.VUES[vue]["title"], transform=a.transAxes, ha="center", fontsize=8)
-    return pg
+    lib.clip(a, xw, yw, marges)
+    return pg, a, xw, yw
 
-@chap("1.4", "Vue SUD")
+def etiquetes(pg, a, items, xw, ref, n, xl=True, xr=False, mid=None, note=""):
+    """étiquettes en marge (colonne gauche et/ou droite de la fenêtre xw) + légende encadrée à droite"""
+    lib.side_labels(pg, a, items, xl=xw[0] - 45 if xl else None, xr=xw[1] + 45 if xr else None, mid=mid)
+    lib.legend(pg, lib.LEG, [(k, nom_oss(k)) for k, _ in items], ref, n, note=note)
+
+@chap("1.4", "Vue SUD", late=True)
 def c14(n):
-    pg = vue_page("1.4", "SUD", "Vue SUD — depuis le salon", n); a = pg.fig.axes[0]
-    for k, pos in (("M1", (1150, 60)), ("M4", (550, 60)), ("M5", (225, 60)), ("M8", (225, 60)), ("PP", (240, 60)), ("T1", (640, 60)), ("PL1", (45, 60))):
-        b = M.PIECES[k].box; auto_label(pg, a, k, ((b[0] + b[1]) / 2, (b[4] + b[5]) / 2), unit=70)
+    pg, a, xw, yw = vue_page("1.4", "SUD", "Vue SUD — depuis le salon", n, "Façade des marches et des caissons")
+    items = []
+    for k in ("M1", "M4", "M5", "M8", "PP", "T1", "PL1"):
+        b = M.PIECES[k].box; items.append((k, ((b[0] + b[1]) / 2, (b[4] + b[5]) / 2)))
+    etiquetes(pg, a, items, xw, "1.4", n)
     pg.note("INFO", "Le mur gauche est vu par la tranche : les fenêtres n'apparaissent pas sur cette vue (voir vue EST, coupes D-D et E-E).")
     return [pg]
-@chap("1.5", "Vue EST")
+@chap("1.5", "Vue EST", late=True)
 def c15(n):
-    pg = vue_page("1.5", "EST", "Vue EST — depuis l'entrée", n, ossature=True); a = pg.fig.axes[0]
+    pg, a, xw, yw = vue_page("1.5", "EST", "Vue EST — depuis l'entrée", n, "Profil de la volée, de la mezzanine et du mur", ossature=True)
     nez = M.pi(450, 0); bout = max(y for _, y in M.MEZZANINE["S1_poly"])
-    pg.note("INFO", f"Nez oblique : la mezzanine vue de l'est dépasse jusqu'à Y {bout:g} (loin du mur) ; au droit de l'escalier elle s'arrête à Y {nez:.0f} au plus.")
-    for k, (y0, y1, z0, z1) in M.FENETRES.items(): pg.text(a, -(y0 + y1) / 2, z1 - 100, k, fontsize=7, ha="center", color="#1f5a70", zorder=9)
+    pg.note("INFO", f"Nez oblique : la mezzanine vue de l'est dépasse jusqu'à Y {lib.mm(bout)} (loin du mur) ; au droit de l'escalier elle s'arrête à Y {lib.mm(round(nez))} au plus.")
+    items = [(k, (-(y0 + y1) / 2, (z0 + z1) / 2)) for k, (y0, y1, z0, z1) in M.FENETRES.items()]
     for k in ("M8", "M5", "M2", "PT", "FRIGO", "CL2", "J7", "T1"):
         p = lib.visible("EST", k)
-        if p: auto_label(pg, a, k, p, unit=70)
+        if p: items.append((k, p))
+    etiquetes(pg, a, items, xw, "1.5", n, xl=True, xr=True, mid=0, note="orange : ossature du mur ; bleu : fenêtres")
     return [pg]
-@chap("1.6", "Vue NORD")
+@chap("1.6", "Vue NORD", late=True)
 def c16(n):
-    pg = vue_page("1.6", "NORD", "Vue NORD — depuis la cuisine, mur à droite", n); a = pg.fig.axes[0]
+    pg, a, xw, yw = vue_page("1.6", "NORD", "Vue NORD — depuis la cuisine, mur à droite", n, "Vue depuis la cuisine, mur à droite")
+    items = []
     for k in ("M8", "E5", "E3", "M5", "CL2", "PT"):
         p = lib.visible("NORD", k)
-        if p: auto_label(pg, a, k, p, unit=70)
+        if p: items.append((k, p))
+    etiquetes(pg, a, items, xw, "1.6", n, xl=False, xr=True)
     return [pg]
 
-def dessus_page(ref, titre, n, xl=(-120, 2400), yl=(-1100, 1000), keys=None, alpha_panels=False):
-    pg = Page(titre, ref, n); a = pg.ax(); lib.draw_dessus(pg, a); a.set_xlim(*xl); a.set_ylim(*yl)
+def dessus_page(ref, titre, n, sub="", xl=(-120, 2400), yl=(-1100, 1000), keys=None, alpha_panels=False):
+    pg = Page(titre, ref, n, sub=sub); a = pg.ax(lib.PLAN); lib.draw_dessus(pg, a); a.set_xlim(*xl); a.set_ylim(*yl)
     ticks(a, [v for v in range(int(xl[0] // 250 * 250), int(xl[1]), 250)], [v for v in range(int(yl[0] // 250 * 250), int(yl[1]), 250)],
           "X (mm)", "Y (mm) : mezzanine en haut", yfmt=FMT_Y)
     return pg, a
-@chap("1.7", "Vue de DESSUS")
+@chap("1.7", "Vue de DESSUS", late=True)
 def c17(n):
-    pg, a = dessus_page("1.7", "Vue de DESSUS — depuis le plafond, mezzanine en haut", n, xl=(-120, 2400), yl=(-1100, 1000))
+    xw, yw = (-120, 2400), (-1100, 1000)
+    pg, a = dessus_page("1.7", "Vue de DESSUS — depuis le plafond, mezzanine en haut", n, "Emprise au sol, mezzanine en transparence", xl=xw, yl=yw)
     xs = [0, 450, 650, 850, 1050, 1250]
     for x0, x1 in zip(xs, xs[1:]): dim(pg, a, (x0, -880), (x1, -880), -30, f"{x1 - x0:g}")
     dim(pg, a, (1330, -850), (1330, -300), 0, "550", horiz=False)
     pg.triad(a, (1700, -300), [(1, 0, "X"), (0, 1, "−Y")], 250)
+    pg.text(a, 0.5, 1.0, "vue de dessus (depuis le plafond) ; mezzanine hachurée en transparence : elle est au-dessus de tout", transform=a.transAxes, ha="center", fontsize=7)
+    mg = lib.marge(lib.PLAN, (2520, 2100), cols=1); lib.clip(a, xw, yw, (mg, 0))
+    items = []
     for k in ("M1", "M4", "M5", "M8", "PT", "FRIGO", "CL2"):
         p = lib.visible("DESSUS", k)
-        if p: auto_label(pg, a, k, p, unit=90)
-    pg.text(a, 0.5, 1.0, "vue de dessus (depuis le plafond) ; mezzanine hachurée en transparence : elle est au-dessus de tout", transform=a.transAxes, ha="center", fontsize=7)
+        if p: items.append((k, p))
+    etiquetes(pg, a, items, xw, "1.7", n)
     return [pg]
 
 # ------------------------------------------------------------------ chapitre 2
@@ -200,14 +236,9 @@ def ossature_est(pg, a, with_labels=True):
     for k, (y0, y1, z0, z1) in M.FENETRES.items():
         a.add_patch(Rectangle((-y1, z0), y1 - y0, z1 - z0, fc=lib.BLEU, ec="#3b8aa3", lw=0.6, alpha=0.6, zorder=1.6))
 
-def nom_oss(k):
-    if k in M.FENETRES: return "Fenêtre (ouverture)"
-    if k in M.OSSATURE: return M.OSSATURE[k][0]
-    return "Mezzanine (plancher et S1)" if k == "Mezz." else M.PIECES[k].desc
-
 @chap("2.1", "Élévation de l'ossature", late=True)
 def c21(n):
-    pg = Page("Élévation de l'ossature du mur gauche (vue EST, plan Y-Z)", "2.1", n)
+    pg = Page("Élévation de l'ossature du mur gauche (vue EST, plan Y-Z)", "2.1", n, sub="Montants, traverses et fenêtres du mur")
     a = pg.fig.add_axes((0.045, 0.13, 0.66, 0.75)); a.set_aspect("equal", adjustable="box")
     ossature_est(pg, a)
     for h0, h1, z0, z1 in lib.mezzanine_rect("EST"): a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=1.7))
@@ -229,10 +260,10 @@ def c21(n):
     pg.text(a, 0.5, 1.02, "vue EST : référence = schéma d'Henri du 11/12/2026", transform=a.transAxes, ha="center", fontsize=7)
     for k, _ in items:
         if k != "Mezz.": lib.CTX["elem"][k] = n + 1
-    rows = [[k, v[0], f"{v[1]} → {v[2]}", f"{v[3]} → {v[4]}", v[5], v[6]] for k, v in M.OSSATURE.items()]
-    rows += [[k, "Fenêtre (ouverture)", f"{v[0]} → {v[1]}", f"{v[2]} → {v[3]}", "—", "dans le plan du mur (X < 0)"] for k, v in M.FENETRES.items()]
-    out = [pg] + lib.table_pages("2.1", "Tableau de l'ossature", n + 1, ["ID", "Désignation", "Y", "Z", "Section (plan Y-Z)", "Rôle"], rows, [.07, .27, .16, .13, .13, .24], fs=6.8)
-    pe = Page("Coupe horizontale E-E à Z 1500 (vue de dessus)", "2.1", n + len(out))
+    rows = [[k, v[0], f"{v[1]} → {v[2]}mm", f"{v[3]} → {v[4]}mm", v[5], v[6]] for k, v in M.OSSATURE.items()]
+    rows += [[k, "Fenêtre (ouverture)", f"{v[0]} → {v[1]}mm", f"{v[2]} → {v[3]}mm", "—", "dans le plan du mur (X < 0)"] for k, v in M.FENETRES.items()]
+    out = [pg] + lib.table_pages("2.1", "Tableau de l'ossature", n + 1, ["ID", "Désignation", "Y", "Z", "Section (plan Y-Z)", "Rôle"], rows, [.07, .27, .16, .13, .13, .24], fs=6.8, sub="Position, section et rôle de chaque pièce d'ossature")
+    pe = Page("Coupe horizontale E-E à Z 1500mm (vue de dessus)", "2.1", n + len(out), sub="Montants et fenêtres du mur, vus en plan")
     b = pe.fig.add_axes((0.045, 0.13, 0.66, 0.75)); b.set_aspect("equal", adjustable="box")
     cut = lib.draw_cut(pe, b, 2, 1500, "Z"); items = []
     for k, (d, y0, y1, z0, z1, sec, role) in M.OSSATURE.items():
@@ -253,59 +284,71 @@ def c21(n):
     lib.side_labels(pe, b, [i for i in items if i[1][0] >= 0], xr=1080)
     lib.legend(pe, (0.74, 0.3, 0.245, 0.58), [(k, nom_oss(k)) for k, _ in items], "2.1", n + len(out))
     pe.triad(b, None, [(1, 0, "X"), (0, 1, "−Y")], 0)
-    pe.text(b, 0.5, 1.02, "coupe E-E (Z = 1500), vue de dessus ; mezzanine en pointillés ; mur à gauche", transform=b.transAxes, ha="center", fontsize=7)
+    pe.text(b, 0.5, 1.02, "coupe E-E (Z = 1500mm), vue de dessus ; mezzanine en pointillés ; mur à gauche", transform=b.transAxes, ha="center", fontsize=7)
     return out + [pe]
 
-@chap("2.2", "Nez oblique")
+@chap("2.2", "Nez oblique", late=True)
 def c22(n):
-    pg = Page("Nez de mezzanine oblique (vue de dessus, mezzanine en haut)", "2.2", n)
-    a = pg.fig.add_axes((0.04, 0.13, 0.55, 0.77)); a.set_aspect("equal", adjustable="box")
-    lib.draw_dessus(pg, a); a.set_xlim(-60, 700); a.set_ylim(-300, 260)
+    pg = Page("Nez de mezzanine oblique (vue de dessus, mezzanine en haut)", "2.2", n, sub="Tracé du nez et giron utile de M8")
+    rect = (0.04, 0.13, 0.55, 0.77)
+    a = pg.fig.add_axes(rect); a.set_aspect("equal", adjustable="box")
+    lib.draw_dessus(pg, a)
     xs = [0, 700]; a.plot(xs, [-M.pi(x) for x in xs], color="#c0504d", lw=1.0, zorder=6)
     a.plot(xs, [-M.pi(x, 3) for x in xs], color="#c0504d", lw=0.5, ls="--", zorder=6)
     ticks(a, list(range(0, 701, 100)), list(range(-300, 261, 100)), "X (mm)", "Y (mm)", yfmt=FMT_Y)
     pg.triad(a, (560, -230), [(1, 0, "X"), (0, 1, "−Y")], 80)
-    auto_label(pg, a, "Π : Y = 0,1348·X", (500, -M.pi(500)), unit=40); auto_label(pg, a, "Π + 3 (canal)", (150, -M.pi(150, 3)), unit=40)
+    items = [("Π", (500, -M.pi(500))), ("Π+3", (150, -M.pi(150, 3)))]
     for k in ("M8", "TQ1", "PL1", "PL2"):
-        b = M.PIECES[k].box; auto_label(pg, a, k, ((b[0] + b[1]) / 2, -(b[2] + b[3]) / 2), unit=35)
+        b = M.PIECES[k].box; items.append((k, ((b[0] + b[1]) / 2, -(b[2] + b[3]) / 2)))
+    xw, yw = (-60, 700), (-300, 260); mg = lib.marge(rect, (760, 560)); lib.clip(a, xw, yw, (mg, mg))
+    lib.side_labels(pg, a, items, xl=xw[0] - 45, xr=xw[1] + 45)
     t = pg.fig.add_axes((0.62, 0.13, 0.34, 0.77)); t.set_xlim(0, 1); t.set_ylim(0, 1); t.axis("off")
-    pg.text(t, 0, 0.97, "920 au mur gauche, 1230 au mur droit ; angle 82,32° côté salon", fontsize=7, va="center")
+    pg.text(t, 0, 0.97, "920mm au mur gauche, 1230mm au mur droit ; angle 82,32° côté salon", fontsize=7, va="center")
     cols = ["X", "Y du nez", "Y de M8 (Π+3)", "Giron utile M8"]; xs2 = [0, .17, .40, .72]
     t.add_patch(Rectangle((0, .86), 1, .05, fc="#222", ec="none"))
     for x, c in zip(xs2, cols): pg.text(t, x + .01, .885, c, color="white", fontsize=6.8, va="center", weight="bold")
     for i, x in enumerate((0, 45, 225, 405, 450)):
         y = .86 - .05 * (i + 1)
         if i % 2 == 0: t.add_patch(Rectangle((0, y), 1, .05, fc=lib.ALT, ec="none"))
-        for xx, v in zip(xs2, (f"{x}", f"{M.pi(x):.0f}", f"{M.pi(x, 3):.1f}", f"{187.5 - M.pi(x, 3):.1f}")): pg.text(t, xx + .01, y + .025, v, fontsize=6.8, va="center")
-    pg.text(t, 0, 0.5, "Giron(X) = 187,5 − (0,1348·X + 3)", fontsize=7, va="center")
+        t.plot([0, 1], [y, y], color="#b9b9b4", lw=0.4, solid_capstyle="butt")                 # filet sous chaque ligne
+        for xx, v in zip(xs2, (f"{x}mm", f"{M.pi(x):.0f}mm", f"{M.pi(x, 3):.1f}mm", f"{187.5 - M.pi(x, 3):.1f}mm")): pg.text(t, xx + .01, y + .025, v, fontsize=6.8, va="center")
+    pg.text(t, 0, 0.5, "Giron(X) = 187,5mm − (0,1348·X + 3mm)", fontsize=7, va="center")
     pg.text(t, 0, 0.44, "Photo de relevé et tableau de lecture : à joindre (non reprise ici).", fontsize=7, va="center", color="#7e57a8")
-    pg.ast("2.2"); pg.note("NE PAS OUBLIER", "Tracer le nez oblique sur le plancher de la mezzanine avant la pose : Y = 6, 30, 55, 61 aux X = 45, 225, 405, 450.")
+    ent = [("Π", "Nez oblique : Y = 0,1348·X"), ("Π+3", "Canal des platines (Π + 3mm)")] + [(k, nom_oss(k)) for k, _ in items[2:]]
+    lib.legend(pg, (0.62, 0.13, 0.34, 0.27), ent, "2.2", n)
+    pg.ast("2.2"); pg.note("NE PAS OUBLIER", "Tracer le nez oblique sur le plancher de la mezzanine avant la pose : Y = 6mm, 30mm, 55mm, 61mm aux X = 45mm, 225mm, 405mm, 450mm.")
     return [pg]
 
 # ------------------------------------------------------------------ chapitre 3
-@chap("3.1", "Fixation sur l'ossature (vue EST)")
+@chap("3.1", "Fixation sur l'ossature (vue EST)", late=True)
 def c31(n):
     out = []
-    for z, (xl, yl, title, unit) in enumerate((((-1100, 1100), (-250, 2850), "Fixation murale : vue EST, ossature transparente", 65),
-                                              ((-900, 50), (900, 1400), "Zoom : FM1, FM2, FM3 et Tm6", 14))):
-        pg = Page(title, "3.1", n + z); a = pg.ax()
-        a.set_xlim(*xl); a.set_ylim(*yl)
+    cfg = (((-1100, 1100), (-250, 2850), "Fixation murale : vue EST, ossature transparente", "Position des vis F1 à F15 sur l'ossature"),
+           ((-900, 50), (900, 1400), "Zoom : FM1, FM2, FM3 et Tm6", "Détail des tasseaux de fixation murale"))
+    for z, (xl, yl, title, sub) in enumerate(cfg):
+        pg = Page(title, "3.1", n + z, sub=sub); a = pg.ax(lib.PLAN)
         lib.draw_vue(pg, a, "EST", pieces={"FM1", "FM2", "FM3", "Tm6"}, ossature=True)
-        a.set_xlim(*xl); a.set_ylim(*yl)
         if z == 0: ticks(a, list(range(-1000, 1001, 250)), list(range(0, 2850, 250)), "Y (mm)", "Z (mm)", xfmt=lambda v: f"{-v:g}")
         else: ticks(a, list(range(-900, 1, 100)), list(range(900, 1401, 100)), "Y (mm)", "Z (mm)", xfmt=lambda v: f"{-v:g}")
+        items, ent = [], []
         for ref, y, zz, cible, el in M.FPOINTS:
             a.plot([-y], [zz], marker="o", ms=3.2, mfc="white", mec="k", mew=0.7, zorder=8)
-            auto_label(pg, a, ref, (-y, zz), unit=unit * (0.5 if z else 1))
+            if xl[0] < -y < xl[1] and yl[0] < zz < yl[1]: items.append((ref, (-y, zz))); ent.append((ref, f"Vis 5×80 dans {cible} ({el})"))
+        for k in ("FM1", "FM2", "FM3", "Tm6"):
+            h0, h1, z0, z1 = lib.box_rect("EST", M.PIECES[k].box); h0, h1, z0, z1 = max(h0, xl[0]), min(h1, xl[1]), max(z0, yl[0]), min(z1, yl[1])
+            if h0 < h1 and z0 < z1: items.append((k, ((h0 + h1) / 2, (z0 + z1) / 2))); ent.append((k, M.PIECES[k].desc))
+        mg = lib.marge(lib.PLAN, (xl[1] - xl[0], yl[1] - yl[0])); lib.clip(a, xl, yl, (mg, mg))
+        lib.side_labels(pg, a, items, xl=xl[0] - 45, xr=xl[1] + 45, mid=(xl[0] + xl[1]) / 2)
+        lib.legend(pg, lib.LEG, ent, "3.1", n + z, note="orange : ossature du mur ; bleu : fenêtres")
         pg.triad(a, (xl[1] - (xl[1] - xl[0]) * .06, yl[0] + (yl[1] - yl[0]) * .75), [(-1, 0, "Y"), (0, 1, "Z")], (yl[1] - yl[0]) * .06)
         out.append(pg)
-    out[0].ast("3.1"); out[1].note("CONSEIL", "Vis 5×80, tête fraisée, avant-trou Ø3,5, à travers la bande de joint (Tescon ou butyle) ; F10 à F13 à 10 du bord de V3 : repère contrôlé.")
+    out[0].ast("3.1"); out[1].note("CONSEIL", "Vis 5×80, tête fraisée, avant-trou Ø3,5mm, à travers la bande de joint (Tescon ou butyle) ; F10 à F13 à 10mm du bord de V3 : repère contrôlé.")
     return out
 
-@chap("3.2", "Fixation au sol et sous M8 (vue de dessus)")
+@chap("3.2", "Fixation au sol et sous M8 (vue de dessus)", late=True)
 def c32(n):
-    pg, a = dessus_page("3.2", "Fixation : vue de dessus (vis de sol, vis de TQ1)", n, xl=(-120, 1500), yl=(-200, 950))
-    a.set_xlim(-120, 1500); a.set_ylim(-950, 200)
+    xw, yw = (-120, 1500), (-950, 200)
+    pg, a = dessus_page("3.2", "Fixation : vue de dessus (vis de sol, vis de TQ1)", n, "Vis de sol et vis de TQ1", xl=xw, yl=yw)
     ticks(a, list(range(0, 1500, 250)), list(range(-950, 201, 250)), "X (mm)", "Y (mm)", yfmt=FMT_Y)
     for x, y in M.SOLVIS: a.add_patch(Rectangle((x - 9, -y - 9), 18, 18, fc="white", ec="k", lw=0.8, zorder=8))
     for x in M.TQ1_VIS_X:
@@ -313,6 +356,13 @@ def c32(n):
     a.add_patch(Rectangle((-45, -950), 45, 1150, fc="#d9d9d9", ec="#777", lw=0.4, hatch="//", zorder=1))
     pg.text(a, -22, -450, "mur", fontsize=7, rotation=90, ha="center", va="center")
     pg.triad(a, (1300, 120), [(1, 0, "X"), (0, 1, "−Y")], 120)
-    a.set_ylim(-950, 200)
     pg.text(a, 0.99, 0.04, "carrés blancs : vis de sol 5×70 ; croix : vis 4×60 de TQ1", transform=a.transAxes, fontsize=7, ha="right")
+    items, ent = [], []
+    for k in [k for k, p in M.PIECES.items() if p.grp in ("L", "LM", "TQ", "PL")]:
+        x0, x1, y0, y1, *_ = M.PIECES[k].box; p = lib.visible("DESSUS", k)
+        if p is None: cachee(a, k); p = ((x0 + x1) / 2, -(y0 + y1) / 2)
+        items.append((k, p)); ent.append((k, M.PIECES[k].desc))
+    mg = lib.marge(lib.PLAN, (1620, 1150)); lib.clip(a, xw, yw, (mg, mg))
+    lib.side_labels(pg, a, items, xl=xw[0] - 45, xr=xw[1] + 45)
+    lib.legend(pg, lib.LEG, ent, "3.2", n, note="contour en tirets : pièce cachée")
     pg.ast("3.2"); return [pg]
