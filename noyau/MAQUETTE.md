@@ -20,7 +20,7 @@
 - (15/12) Sur **tous les plans** : flèches de cote donnant la taille de chaque élément quand c'est nécessaire (en X comme en Y ou Z) et report des positions des éléments sur les axes.
 - Vis : cercle avec croix, **une couleur par type** (7 types : 5×80, 5×70, 4×60, 4×50, 4×40, 4×30, 4×25 ; exception à la règle couleur du noyau), types en légende, positions cotées (3.2).
 
-## Lot D — Contenu · témoins 0l, 1.1, 2.2, 3.3 · À FAIRE
+## Lot D — Contenu · témoins 0l, 1.1, 2.2, 3.3 · FAIT SUR TOUT LE DOCUMENT (rendu de contrôle à valider par Henri ; ensembles du 4.5 et densités du poids : `gen/ens.py`)
 - Supprimer les notes internes (ex. « Les identifiants ne sont jamais encadrés »).
 - Titres compréhensibles ; « Coupe A, B, C, D, E » au lieu de « A-A, E-E ».
 - Remplacer « Π » par « nez oblique » (ex. « nez oblique + 3mm »).

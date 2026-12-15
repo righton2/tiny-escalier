@@ -28,9 +28,12 @@ _AXE = re.compile(rf"\b([XYZ]) (≈ )?({_L})(?!mm|\d|,\d|\s?[–→]|(?:,\s|\sà
 _ITEM = re.compile(rf"({_R})(?!mm|\d|,\d)")
 _JEU = re.compile(r"\b(jeu \d+(?:,\d+)?)(?!mm|\d|,\d)")
 _EN = re.compile(r"(\d+(?:,\d+)?)( en [YZ]\b)")
+_PI3 = re.compile(r"Π\s?\+\s?(\d+)")
 def u(s):
     """charte (lot A) : « mm » collé après les mesures d'un texte : « Y 500, 600 » -> « Y 500mm, 600mm » ;
     « jeu 3 » -> « jeu 3mm » ; « 35 en Y » -> « 35mm en Y ». Sans effet sur un texte qui a déjà ses unités."""
+    s = s.replace("coupées au nez (Π+3)", "coupées au nez oblique + 3mm")           # lot D : « Π » n'apparaît plus dans le PDF
+    s = _PI3.sub(lambda m: f"nez oblique + {m.group(1)}mm", s).replace("Π", "nez oblique")
     s = _AXE.sub(lambda m: f"{m.group(1)} {m.group(2) or ''}" + _ITEM.sub(lambda k: k.group(1) + "mm", m.group(3)), s)
     s = _JEU.sub(lambda m: m.group(1) + "mm", s)
     return _EN.sub(lambda m: m.group(1) + "mm" + m.group(2), s)
@@ -262,11 +265,11 @@ def _sec(self, a, x, y, s, w=1.0, fs=9.5):
     a.plot([x, x + w], [y - 0.02, y - 0.02], color=GOLD, lw=0.9, solid_capstyle="butt"); return t
 Page.sec = _sec
 
-def _kv(self, a, x, y, label, value="", xv=0.52, fs=7.5):
-    """ligne libellé / valeur : libellé normal, valeur en gras ; filet fin dessous"""
-    self.text(a, x, y, label, fontsize=fs, va="center")
+def _kv(self, a, x, y, label, value="", xv=0.52, fs=7.5, fil=0.0275, bold=False):
+    """ligne libellé / valeur : libellé normal, valeur en gras ; filet fin dessous (à fil sous la ligne)"""
+    self.text(a, x, y, label, fontsize=fs, va="center", weight="bold" if bold else "normal")
     if value: self.text(a, x + xv, y, value, fontsize=fs, va="center", weight="bold")
-    a.plot([x, 1.0], [y - 0.0275, y - 0.0275], color="#d4d4d0", lw=0.4)
+    a.plot([x, 1.0], [y - fil, y - fil], color="#d4d4d0", lw=0.4)
 Page.kv = _kv
 
 def _ast(self, ref, tag_pos=(0.965, 0.919)):
@@ -343,17 +346,19 @@ def table_pages(ref, titre, n, cols, rows, widths, fs=6.2, maxrows=99, ast=None,
     rows = [[u(str(c)) for c in r] for r in rows]
     cw = [int(w * 0.92 * W / (fs * 0.0069)) for w in widths]       # caractères par ligne et colonne (approx.)
     lh = fs / 72 / H * 1.25
-    def nl(r): return max(len(textwrap.wrap(str(c), max(4, k))) or 1 for c, k in zip(r, cw))
+    ent = lambda r: str(r[0]).startswith("§ ")                           # ligne d'ensemble : bandeau sur toute la largeur
+    def nl(r): return 1 if ent(r) else max(len(textwrap.wrap(str(c), max(4, k))) or 1 for c, k in zip(r, cw))
     pages, cur, h = [], [], 0.0
     avail = 0.77 - 0.034
     for r in rows:
-        hr = nl(r) * lh + 0.012
+        hr = nl(r) * lh + 0.012 + (0.006 if ent(r) else 0)
         if cur and (h + hr > avail or len(cur) >= maxrows):
             carry, keep = [], cur
             if grp:                                   # ne pas couper un groupe : il passe en entier à la page suivante
                 k = len(cur)
                 while k > 0 and grp(cur[k - 1][0]) == grp(r): k -= 1
                 if 0 < k < len(cur) and sum(x[1] for x in cur[k:]) + hr <= avail: carry, keep = cur[k:], cur[:k]
+            if keep and ent(keep[-1][0]): carry, keep = [keep[-1]] + carry, keep[:-1]     # jamais un bandeau d'ensemble en bas de page
             pages.append(keep); cur = list(carry); h = sum(x[1] for x in cur)
         cur.append((r, hr)); h += hr
     if cur: pages.append(cur)
@@ -366,9 +371,15 @@ def table_pages(ref, titre, n, cols, rows, widths, fs=6.2, maxrows=99, ast=None,
         a.add_patch(Rectangle((0, top - hh), 1, hh, fc="#222", ec="none"))
         for x, c in zip(xs, cols): pg.text(a, x + 0.004, top - hh / 2, c, color="white", fontsize=fs + 0.8, va="center", weight="bold")
         y = top - hh
+        alt = 0
         for j, (r, hr) in enumerate(pr):
             y -= hr
-            if j % 2 == 0: a.add_patch(Rectangle((0, y), 1, hr, fc=ALT, ec="none"))
+            if ent(r):                                # bandeau d'ensemble : fond doré pâle, titre en gras, filet doré
+                a.add_patch(Rectangle((0, y), 1, hr, fc="#efe6cc", ec="none"))
+                a.plot([0, 1], [y, y], color=GOLD, lw=0.8, solid_capstyle="butt")
+                pg.text(a, 0.004, y + hr / 2 - 0.001, str(r[0])[2:], fontsize=fs + 0.6, weight="bold", va="center"); alt = 0; continue
+            if alt % 2 == 0: a.add_patch(Rectangle((0, y), 1, hr, fc=ALT, ec="none"))
+            alt += 1
             a.plot([0, 1], [y, y], color="#b9b9b4", lw=0.4, solid_capstyle="butt")      # filet sous chaque ligne
             for x, w, c, k in zip(xs, widths, r, cw):
                 pg.text(a, x + 0.004, y + hr - 0.006, "\n".join(textwrap.wrap(str(c), max(4, k))), fontsize=fs, va="top")
@@ -404,7 +415,7 @@ def side_labels(pg, a, items, xl=None, xr=None, mid=None, fs=6.2):
             a.plot(*p, marker="o", ms=1.6, color="#000", zorder=9)
             pg.texts.append(t)
 
-def legend(pg, rect, entries, ref, page, note=""):
+def legend(pg, rect, entries, ref, page, note="", xn=0.20):
     """légende encadrée : ID en gras, nom, page du tableau (« p. ») et autres plans montrant l'élément (« voir »)"""
     for e in entries: CTX["vu"].setdefault(e[0], set()).add(page)
     a = pg.fig.add_axes(rect); a.set_xlim(0, 1); a.set_ylim(0, 1); a.axis("off")
@@ -414,7 +425,7 @@ def legend(pg, rect, entries, ref, page, note=""):
     a.add_patch(Rectangle((0, 1 - 0.22 / hin), 1, 0.22 / hin, fc="#222", ec="none"))
     for x, s, ha in ((0.03, "LÉGENDE", "left"), (0.83, "tableau", "right"), (0.97, "voir", "right")):
         pg.text(a, x, 1 - 0.11 / hin, s, fontsize=6.5, color="white", weight="bold", va="center", ha=ha)
-    nmax = int(rect[2] * W * 0.46 / (fs * 0.0075))
+    nmax = int(rect[2] * W * 0.46 * (0.83 - xn) / 0.63 / (fs * 0.0075))      # xn : début de la colonne « nom »
     y = 1 - 0.26 / hin
     for i, e in enumerate(entries):
         k, name = e[0], u(e[1]); y -= rh
@@ -422,7 +433,7 @@ def legend(pg, rect, entries, ref, page, note=""):
         tab = e[2] if len(e) > 2 else CTX["elem"].get({"J9": "J7", "J8": "J7"}.get(k, k)); autres = sorted(CTX["vu"].get(k, set()) - {page})
         if len(name) > nmax: name = name[:nmax - 1].rstrip() + "…"
         pg.text(a, 0.03, y + rh / 2, f"{k} :", fontsize=fs, weight="bold", va="center")
-        pg.text(a, 0.20, y + rh / 2, name, fontsize=fs, va="center")
+        pg.text(a, xn, y + rh / 2, name, fontsize=fs, va="center")
         pg.text(a, 0.83, y + rh / 2, f"p.{tab}" if tab else "—", fontsize=fs, va="center", ha="right")
         pg.text(a, 0.97, y + rh / 2, ",".join(f"{p}" for p in autres[:2]) or "—", fontsize=fs, va="center", ha="right")
     if note: pg.text(a, 0.03, y - rh / 2, note, fontsize=fs, va="center", color="#555", style="italic")

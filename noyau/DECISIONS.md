@@ -1,5 +1,5 @@
 # Décisions en attente — Escalier Tiny (v14, 14/12/2026)
-*Une ligne = une décision ou action = un chat. Ordre = ordre de déblocage. Chaque résultat est écrit dans `model/model.py` ou le noyau, contrôlé par `check.py`, puis poussé **après accord d'Henri**. Cotes : `model/model.py` prévaut. Pages « p. » = rendu de test v14 (`python3 gen/build.py`, 53 p.), à revérifier si le générateur change. Importance : ●●● bloque la structure ou la sécurité · ●● bloque une découpe ou un achat · ● confort, forme.*
+*Une ligne = une décision ou action = un chat. Ordre = ordre de déblocage. Chaque résultat est écrit dans `model/model.py` ou le noyau, contrôlé par `check.py`, puis poussé **après accord d'Henri**. Cotes : `model/model.py` prévaut. Pages « p. » = rendu de test v14 d'avant le lot D (53 p.) ; le PDF compte maintenant 50 p. : à remettre à jour à la relecture finale (D21). Importance : ●●● bloque la structure ou la sécurité · ●● bloque une découpe ou un achat · ● confort, forme.*
 
 ## Suivi
 | # | Décision ou action | Dépend de | Imp. | Pages | État |
