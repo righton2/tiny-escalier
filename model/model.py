@@ -93,7 +93,7 @@ PIECES = {
     'FM2': P('FM', 'Sapin 27', 'Tasseau de fixation murale', (0,27,0,400,975,1045), "Vissé dans l'ossature (F1-F13)"),
     'FM3': P('FM', 'Sapin 27', 'Tasseau de fixation murale', (0,27,805,850,0,1059), "Vissé dans l'ossature (F1-F13)"),
     'TQ1': P('TQ', 'Sapin 27×45', 'Tasseau sous M8', (30,420,pi(30,3),pi(420,30),1734,1779), 'Collé D3 + 4 vis 4×60'),
-    'FRIGO': P('ENV', '—', 'Frigo 600×600×850', (0,600,-350,250,0,850), 'Environnement'),
+    'FRIGO': P('ENV', '—', 'Frigo Beldeko 595×545×818', (55,600,-345,250,0,818), 'Environnement (notice reçue 16/12)'),
     'CT1': P('ENV', '—', 'Enveloppe de caisse de tiroir', (463,825,335,835,40,215), 'Contrôle de collision seulement'),
     'CT2': P('ENV', '—', 'Enveloppe de caisse de tiroir', (463,825,335,835,258,433), 'Contrôle de collision seulement'),
     'CT3': P('ENV', '—', 'Enveloppe de caisse de tiroir', (463,825,335,835,476,621), 'Contrôle de collision seulement'),
