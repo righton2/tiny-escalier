@@ -28,6 +28,17 @@ def small_cut(pg, rect, axis, val, mode, xw, yw, xt, yt, xl, yl, xf, title, mz=N
     for h0, h1, z0, z1 in mz: a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=mz_z))
     if sol: a.plot([xw[0], xw[1]], [0, 0], color="k", lw=0.8)
     if avant: avant(a)
+    rc = {}
+    for k in cut:
+        h0, h1, v0, v1 = lib.cut_rect(mode, M.PIECES[k].box); h0, h1, v0, v1 = max(h0, xw[0]), min(h1, xw[1]), max(v0, yw[0]), min(v1, yw[1])
+        if h0 < h1 and v0 < v1: rc[k] = (h0, h1, v0, v1)
+    if rc:                                                               # lot C : taille des pièces coupées, positions sur les axes
+        yw = (yw[0] - 140, yw[1]); hmin = min(r[0] for r in rc.values()); w = xw[1] - xw[0]
+        lib.cotes(pg, a, [(r[0], r[1], r[2]) for r in rc.values()], yw[0] + 180, -70, minlen=w / 6, maxrows=2, fs=5.4)
+        lib.cotes(pg, a, [(r[2], r[3], r[0]) for r in rc.values()], hmin - 45, -70, horiz=False, minlen=w / 6, maxrows=2, fs=5.4)
+        lib.positions(a, [v for r in rc.values() for v in r[:2]], [v for r in rc.values() for v in r[2:]],
+                      fx=lambda v: xf(v) if xf else f"{v:g}", tol=w / 25, rot=0)
+        a.set_ylim(*yw)
     m = m or lib.marge(rect, (xw[1] - xw[0], yw[1] - yw[0]))
     lib.clip(a, xw, yw, (m, m))
     items = []
@@ -115,7 +126,11 @@ def c42(n):
     a = pg.fig.add_axes(rect); a.set_aspect("equal", adjustable="box")
     lib.draw_vue(pg, a, "SUD", pieces=set(M.PIECES) - set(M.ENVIRONNEMENT) - set(M.PLAN_DE_TRAVAIL))
     ticks(a, list(range(400, 1301, 100)), list(range(0, 951, 250)), "X (mm)", "Z (mm)")
-    xw, yw = (380, 1320), (-60, 960); items, ent = [], []
+    xw, yw = (380, 1320), (-200, 960); items, ent = [], []
+    nic = [(nm, *(float(v) for v in x.split("–")), *(float(v) for v in z.split("–"))) for nm, x, z, *_ in M.NICHES]
+    lib.cotes(pg, a, [(x0, x1, z0) for _, x0, x1, z0, z1 in nic], -45, -45, maxrows=3, fs=5.6)
+    lib.cotes(pg, a, [(z0, z1, x1) for _, x0, x1, z0, z1 in nic], 1290, 40, horiz=False, maxrows=3, fs=5.6)
+    lib.positions(a, [v for _, x0, x1, z0, z1 in nic for v in (x0, x1)], [v for _, x0, x1, z0, z1 in nic for v in (z0, z1)], tol=14, rot=0)
     for nm, x, z, *_ in M.NICHES:
         x0, x1 = (float(v) for v in x.split("–")); z0, z1 = (float(v) for v in z.split("–"))
         a.add_patch(Rectangle((x0, z0), x1 - x0, z1 - z0, fc="none", ec="#7e57a8", lw=1.0, ls="--", zorder=7))
@@ -162,6 +177,10 @@ def c43(n):
     for k in ("L1", "L2", "L3", "L4", "L5", "LM", "Tm6", "FM1", "FM2", "FM3", "TQ1", "Tv1", "Tv2", "Tv3", "L7", "Tv4", "Tv6"):
         b = M.PIECES[k].box; d = dims3(k)
         items.append((k, ((b[0] + b[1]) / 2, -(b[2] + b[3]) / 2))); ent.append((k, f"{d[2]:g}×{d[1]:g}, L {d[0]:g}mm : {M.PIECES[k].desc}"))
+    Rs = lib.rects("DESSUS", [k for k, _ in items])
+    lib.cotes(pg, a, [(r[0], r[1], r[2]) for r in Rs.values()], -880, -40, minlen=100, maxrows=2, fs=5.4)
+    lib.cotes(pg, a, [(r[2], r[3], r[1]) for r in Rs.values()], 1290, 40, horiz=False, minlen=100, maxrows=2, fs=5.4)
+    lib.positions(a, [v for r in Rs.values() for v in r[:2]], [v for r in Rs.values() for v in r[2:]], fy=FMT_Y, tol=22)
     mg = lib.marge(lib.PLAN, (1620, 1900)); lib.clip(a, xw, yw, (mg, mg))
     lib.side_labels(pg, a, items, xl=xw[0] - 45, xr=xw[1] + 45)
     lib.legend(pg, lib.LEG, ent, "4.3", n, note="orange : ossature du mur")
@@ -210,6 +229,10 @@ def c46(n):
         if p is None:
             r = (x0, x1, max(-y1, -400), min(-y0, 1100)); pointilles(a, k, r); p = ((r[0] + r[1]) / 2, r[2] + (r[3] - r[2]) * 0.3)
         items.append((k, p)); seen.append(k)
+    Rd = lib.rects("DESSUS", ("PT", "PTa", "L7", "Tv4", "Tv6"))
+    lib.cotes(pg, a, [(r[0], r[1], r[2]) for r in Rd.values()], -330, -35, minlen=40, maxrows=3, fs=5.4)
+    lib.cotes(pg, a, [(max(r[2], -400), min(r[3], 1100), r[1]) for r in Rd.values()], 650, 45, horiz=False, minlen=40, maxrows=3, fs=5.4)
+    lib.positions(a, [v for r in Rd.values() for v in r[:2]], [v for r in Rd.values() for v in r[2:]], fy=FMT_Y, tol=25, tolx=80, rot=0)
     lib.clip(a, (-100, 800), (-400, 1100), (230, 0))
     lib.side_labels(pg, a, items, xl=-160)
     b = pg.fig.add_axes((0.365, 0.13, 0.385, 0.75)); b.set_aspect("equal", adjustable="box")
@@ -221,6 +244,10 @@ def c46(n):
         h0, h1, z0, z1 = lib.box_rect("EST", M.PIECES[k].box); h0, h1 = max(h0, -400), min(h1, 1000); p = lib.visible("EST", k)
         if p is None: pointilles(b, k, (h0, h1, z0, z1))
         items.append((k, ((h0 + h1) / 2, (z0 + z1) / 2) if p is None or not -400 < p[0] < 1000 else p)); seen.append(k)
+    Re = lib.rects("EST", ("PT", "L7", "Tv4", "FRIGO", "CL2"))
+    lib.cotes(pg, b, [(max(Re[k][0], -400), min(Re[k][1], 1000), 900) for k in ("PT", "L7", "Tv4", "FRIGO")], 1250, 45, minlen=40, maxrows=3, fs=5.4)
+    lib.cotes(pg, b, [(Re[k][2], Re[k][3], Re[k][1]) for k in ("FRIGO", "CL2")], 420, 45, horiz=False, minlen=40, maxrows=2, fs=5.4)
+    lib.positions(b, [v for r in Re.values() for v in (max(r[0], -400), min(r[1], 1000))], [0, 850, 855, 882, 900, 1554], tol=45, tolx=85, fx=lambda v: f"{-v:g}", rot=0)
     lib.clip(b, (-400, 1000), (-60, 1500), (0, 320))
     lib.side_labels(pg, b, items, xr=1070)
     ent = [(k, M.PIECES[k].desc) for k in M.PIECES if k in seen]
