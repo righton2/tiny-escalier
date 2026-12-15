@@ -39,7 +39,7 @@ _manque = [k for k in M.PIECES if k not in ENS_DE and k not in ("J8", "J9")]
 assert not _manque, f"pièces sans ensemble : {_manque}"
 
 # ---- poids estimé (densités supposées) ---------------------------------------------------------------------
-DENSITES = [("CP bouleau", 680, "CP bouleau"), ("CP Twin", 550, "CP Twin Okoumé"), ("CP", 450, "autres CP et panneaux"),
+DENSITES = [("CP bouleau", 680, "CP bouleau"), ("CP Twin", 510, "CP Twin Okoumé"), ("CP", 450, "autres CP et panneaux"),
             ("P9", 450, "autres CP et panneaux"), ("P6", 450, "autres CP et panneaux"), ("Sapin", 450, "sapin"), ("Acier", 7850, "acier")]
 
 def densite(mat):
