@@ -28,7 +28,7 @@
 | D19 | Géométriser meuble, AP1, Tv5 ; charges (V16) | D07, D15-D18 | ●●● | 32-35, 48 | À FAIRE |
 | D20 | Fixation de L7 (V21) | D02, D19 | ●●● | 20, 32-33, 48 | À FAIRE |
 | | **D. Finalisation** | | | | |
-| D21 | Mise en page : lots A à D, puis relecture finale | lots : — ; relecture : D01-D20 | ●● | 1, 5-10, 13-14, 18-19 | À FAIRE |
+| D21 | Mise en page : lots A à D, puis relecture finale | lots : A, B, C faits, D à faire ; relecture : D01-D20 | ●● | 1, 5-10, 13-14, 18-19 | À FAIRE |
 | D22 | Débit réel et épaisseurs des tiroirs | D21 | ●● | 36-45 | À FAIRE |
 | D23 | Relecture croisée par ton collègue | D22 | ●● | tout | À FAIRE |
 | D24 | Jalon v15 | D23 | ● | — | À FAIRE |
@@ -80,7 +80,7 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 **D20 — L7.** Contexte : lisse arrière, ancrée dans MC1 et MC2 seulement, avant frigo et plan. Problème : entraxes et position des vis ; MC2 étroit ; pare-vapeur percé (patchs). Enjeu : seul ancrage mural du plan. Conséquence : non démontable une fois le frigo en place.
 
-**D21 — Mise en page.** Contexte : demandes graphiques d'Henri dans `noyau/MAQUETTE.md`. Méthode : un chat par lot (A charte, B repère et lecture, C cotes et vis, D contenu) ; les lots n'attendent pas D01-D20. Relecture finale une fois la géométrie figée : chapitre par chapitre (1.4 à 1.7, perspectives, coupes, couverture, 2.2 avec la photo du nez à joindre par Henri), planches de 4 pages. Enjeu : lisibilité au montage.
+**D21 — Mise en page.** Contexte : demandes graphiques d'Henri dans `noyau/MAQUETTE.md`. Méthode : un chat par lot (A charte, B repère et lecture, C cotes et vis, D contenu) ; les lots n'attendent pas D01-D20. Relecture finale une fois la géométrie figée : chapitre par chapitre (1.4 à 1.7, perspectives, coupes, couverture, 2.2 avec la photo du nez à joindre par Henri), planches de 4 pages. Lot C (15/12) : cotes par élément et report des positions sur les axes (1.4-1.7, 2.1, 2.2, 3.1 en 3 pages, 3.2, 3.3, 4.1-4.3, 4.6), vis par type (3.1, 3.2) ; hypothèse à confirmer : vis 4×40 de M5 à X 13,5mm (axe de FM1) ; reste à positionner : 4×30 et 4×25 (platines), L7 (V21), Tv2-Tv1. Enjeu : lisibilité au montage.
 
 **D22 — Débit réel.** Contexte : calepinage par rangées, chutes élevées, épaisseurs des tiroirs en hypothèse. À fournir : formats de panneaux possédés ou à acheter, épaisseurs réelles des pièces de tiroirs. Travail : recalculer calepinage et chutes, remplacer les hypothèses. Enjeu : achat et découpe. Conséquence : panneaux achetés en trop ou pièces qui ne sortent pas.
 

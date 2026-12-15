@@ -15,8 +15,9 @@
 - Tout élément mis en valeur : étiquette et légende (ex. tasseaux du 2.1).
 - Étiquettes hors des lignes (aplat ou marge), flèches agrandies si besoin.
 
-## Lot C — Plans : cotes et vis · témoins 1.7, 3.1, 3.2 · À FAIRE
+## Lot C — Plans : cotes et vis · FAIT SUR TOUS LES PLANS (rendu de contrôle à valider par Henri) · reste : 4×30 et 4×25 (platines), 4 vis de L7, vis Tv2-Tv1 (positions absentes du modèle)
 - Cotes X, Y, Z de chaque élément utile à la construction, sur tous les axes (1.7, zooms 3.1) ; si trop chargé, garder les plus utiles.
+- (15/12) Sur **tous les plans** : flèches de cote donnant la taille de chaque élément quand c'est nécessaire (en X comme en Y ou Z) et report des positions des éléments sur les axes.
 - Vis : cercle avec croix, **une couleur par type** (7 types : 5×80, 5×70, 4×60, 4×50, 4×40, 4×30, 4×25 ; exception à la règle couleur du noyau), types en légende, positions cotées (3.2).
 
 ## Lot D — Contenu · témoins 0l, 1.1, 2.2, 3.3 · À FAIRE

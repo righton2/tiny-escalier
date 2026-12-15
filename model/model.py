@@ -184,6 +184,8 @@ SOLVIS = [(49.5, y) for y in (300, 420, 540, 660, 780)] + [(x, 322.5) for x in (
          [(x, 827.5) for x in (500, 700, 900, 1100, 1225)] + [(x, 827.5) for x in (130, 260, 390)] + \
          [(x, 272.5) for x in (130, 255, 380)] + [(427.5, y) for y in (350, 470, 590, 710)]
 TQ1_VIS_X = (100, 190, 280, 350)           # 4×60 par le dessous, au milieu du bandeau [Π+3, Π+30]
+M5_VIS = [(13.5, y) for y in (600, 700, 790)]     # 4×40 dans FM1, à l'axe du tasseau (X, Y)
+W_VIS = [(500, 280), (560, 280)]                  # 4×50 en biais W1/W2 (X, Y ≈)
 # Caissons (h, l, p) : C1…C8
 CAISSONS = [("C1", 225, 550, 200, "niche N1"), ("C2", 450, 550, 200, "niches N2 (bas), N3 (haut)"),
             ("C3", 675, 550, 200, "tiroirs T1-T3, niche N4"), ("C4", 900, 550, 200, "tiroirs T1-T3, niche N4"),
