@@ -426,3 +426,83 @@ def legend(pg, rect, entries, ref, page, note=""):
         pg.text(a, 0.83, y + rh / 2, f"p.{tab}" if tab else "—", fontsize=fs, va="center", ha="right")
         pg.text(a, 0.97, y + rh / 2, ",".join(f"{p}" for p in autres[:2]) or "—", fontsize=fs, va="center", ha="right")
     if note: pg.text(a, 0.03, y - rh / 2, note, fontsize=fs, va="center", color="#555", style="italic")
+
+# ---- cotes et vis (maquette lot C) ------------------------------------------------------------------------
+VIS_COUL = {"5×80": "#d62728", "5×70": "#1f4fd8", "4×60": "#1a9641", "4×50": "#e0218a",
+            "4×40": "#7b1fa2", "4×30": "#8c5a2b", "4×25": "#00897b"}
+
+def vis(a, x, y, t, ms=6.4):
+    """vis : cercle avec croix, une couleur par type"""
+    a.plot([x], [y], marker="o", ms=ms, mfc="white", mec=VIS_COUL[t], mew=1.1, zorder=8.5, ls="none")
+    a.plot([x], [y], marker="+", ms=ms, mec=VIS_COUL[t], mew=1.0, zorder=8.6, ls="none")
+
+def legende_vis(pg, rect, lignes):
+    """lignes = [(type, texte)] ; encadré avec le symbole de chaque type"""
+    a = pg.fig.add_axes(rect); a.set_xlim(0, 1); a.set_ylim(0, 1); a.axis("off")
+    n = len(lignes) + 1
+    a.add_patch(Rectangle((0, 0), 1, 1, fc="none", ec="#555", lw=0.7))
+    a.add_patch(Rectangle((0, 1 - 1 / n), 1, 1 / n, fc="#222", ec="none"))
+    pg.text(a, 0.04, 1 - 0.5 / n, "VIS (une couleur par type)", fontsize=6.5, color="white", weight="bold", va="center")
+    for i, (t, s) in enumerate(lignes):
+        y = 1 - (i + 1.5) / n
+        vis(a, 0.06, y, t)
+        pg.text(a, 0.12, y, t, fontsize=6.5, weight="bold", va="center"); pg.text(a, 0.28, y, s, fontsize=6.5, va="center")
+
+def chaine(pg, a, pts, at, horiz=True, fs=5.8, col="#333", cote=1):
+    """cotes cumulées depuis l'origine : pts = [(position, point_de_la_vis)] ; at = ordonnée (ou abscisse) de la ligne
+    pts en coordonnées de tracé ; la valeur écrite est |position| ; cote = sens du texte par rapport à la ligne"""
+    pos = sorted(p for p, _ in pts)
+    if horiz: a.plot([pos[0], pos[-1]], [at, at], lw=0.5, color=col, zorder=7)
+    else:     a.plot([at, at], [pos[0], pos[-1]], lw=0.5, color=col, zorder=7)
+    dy = a.get_ylim()[1] - a.get_ylim()[0]; off = dy * 0.008 * cote
+    for p, q in pts:
+        if horiz:
+            a.plot([p, p], [q, at], lw=0.25, color="#666", ls=":", zorder=7); a.plot([p], [at], marker="|", ms=4, color=col, zorder=7)
+            t = a.text(p, at + off, mm(round(abs(p), 1)), fontsize=fs, rotation=90, ha="center", va="bottom" if cote > 0 else "top", zorder=9, bbox=dict(fc=PALE, ec="none", pad=0.3))
+        else:
+            a.plot([q, at], [p, p], lw=0.25, color="#666", ls=":", zorder=7); a.plot([at], [p], marker="_", ms=4, color=col, zorder=7)
+            t = a.text(at + off, p, mm(round(abs(p), 1)), fontsize=fs, ha="left" if cote > 0 else "right", va="center", zorder=9, bbox=dict(fc=PALE, ec="none", pad=0.3))
+        pg.texts.append(t)
+
+def cotes(pg, a, segs, base, pas, horiz=True, fs=5.8, minlen=0, maxrows=9):
+    """taille de chaque élément : segs = [(u, v, ligne_de_bord)] en coordonnées de tracé. Intervalles identiques fusionnés,
+    rangés du plus court au plus long sur des lignes sans recouvrement : base, base + pas, …  (lot C)"""
+    uniq = {}
+    for u, v, bord in segs: uniq.setdefault((round(min(u, v), 1), round(max(u, v), 1)), bord)
+    rangs = []
+    for (u, v), bord in sorted(uniq.items(), key=lambda kv: (kv[0][1] - kv[0][0], kv[0])):
+        if v - u < minlen: continue
+        for i, r in enumerate(rangs):
+            if all(v <= x + 0.5 or u >= y - 0.5 for x, y in r): r.append((u, v)); break
+        else:
+            i = len(rangs)
+            if i >= maxrows: continue
+            rangs.append([(u, v)])
+        at = base + i * pas
+        for p in (u, v):
+            a.plot(*(([p, p], [bord, at]) if horiz else ([bord, at], [p, p])), lw=0.25, color="#666", ls=":", zorder=7)
+        a.annotate("", xy=(v, at) if horiz else (at, v), xytext=(u, at) if horiz else (at, u), zorder=8,
+                   arrowprops=dict(arrowstyle="<->", lw=0.5, color="#333", shrinkA=0, shrinkB=0, mutation_scale=6))
+        m = (u + v) / 2
+        t = a.text(m if horiz else at, at if horiz else m, mm(round(v - u, 1)), fontsize=fs, ha="center", va="center",
+                   rotation=0 if horiz else 90, zorder=9, bbox=dict(fc=PALE, ec="none", pad=0.3))
+        pg.texts.append(t)
+
+def positions(a, xs, ys, fx=lambda v: f"{v:g}", fy=lambda v: f"{v:g}", tol=0, rot=90, tolx=None):
+    """report des limites des éléments sur les axes : graduations et quadrillage à ces positions (lot C)"""
+    def fus(vs, t):                                  # valeurs triées, sans doublon ni valeurs à moins de t l'une de l'autre
+        out = []
+        for v in sorted(set(round(v, 1) for v in vs)):
+            if not out or v - out[-1] > t: out.append(v)
+        return out
+    xs, ys = fus(xs, tol if tolx is None else tolx), fus(ys, tol)
+    a.set_xticks(xs); a.set_xticklabels([fx(round(v, 1)) for v in xs], rotation=rot)
+    a.set_yticks(ys); a.set_yticklabels([fy(round(v, 1)) for v in ys])
+
+def rects(vue, keys):
+    """{clé: (h0, h1, v0, v1)} dans la vue (SUD, EST, NORD ou DESSUS) ; bornes hors cadre non rognées"""
+    out = {}
+    for k in keys:
+        b = M.PIECES[k].box
+        out[k] = (b[0], b[1], -b[3], -b[2]) if vue == "DESSUS" else box_rect(vue, b)
+    return out
