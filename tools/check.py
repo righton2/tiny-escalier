@@ -17,8 +17,8 @@ def inter(a, b):
 B = {k: p.box for k, p in m.PIECES.items()}
 N = len(B)
 chk("VERSION définie (entier) et citée dans le titre du noyau", isinstance(m.VERSION, int) and f"état v{m.VERSION}" in open(os.path.join(os.path.dirname(__file__), "..", "noyau", "NOYAU.md"), encoding="utf-8").read().split("\n")[0], str(m.VERSION))
-chk("nombre de boîtes = 84", N == 84, str(N))
-chk("sans PL1/PL2 = 82", N - len([k for k in m.PLATINES if k in B]) == 82)
+chk("nombre de boîtes = 85", N == 85, str(N))
+chk("sans PL1/PL2 = 83", N - len([k for k in m.PLATINES if k in B]) == 83)
 chk("boîtes bien formées (x0<x1…)", all(b[0] < b[1] and b[2] < b[3] and b[4] < b[5] for b in B.values()))
 
 # collisions
@@ -30,13 +30,18 @@ for a, b in itertools.combinations(B, 2):
 chk("0 collision (hors paires admises)", not coll, str(coll[:5]))
 chk("paires admises présentes = 3", len(admis) == len(m.ADMIS), str([x[:2] for x in admis]))
 
-# contact Tv4 / Ta14 (Tv4 prolongée Y -920→300, about sur Ta14 en Y=300)
+# contact Tv4 / Ta14 (Tv4 prolongée Y -920→300, butée sur Ta14 en Y=300 : positionnement) et appui AP2 (D07)
 if "Tv4" in B and "Ta14" in B:
     t, a = B["Tv4"], B["Ta14"]
     chk("Tv4 en butée sur Ta14 (Y=300, recouvrement X et Z)", t[3] == a[2] == 300 and inter(t, a)[0] > 0 and inter(t, a)[2] > 0,
         f"Tv4 {t} / Ta14 {a}")
 else:
     chk("Tv4 et Ta14 présents", False)
+if "AP2" in B and "Tv4" in B:
+    p_, t_ = B["AP2"], B["Tv4"]
+    chk("AP2 : pied au sol sous Tv4 (Z 0 → dessous de Tv4, recouvrement X, Y dans l'interstice 250-300)", p_[4] == 0 and p_[5] == t_[4] and p_[0] >= t_[0] and p_[1] <= t_[1] and p_[2] >= 250 and p_[3] <= 300, f"AP2 {p_}")
+else:
+    chk("AP2 et Tv4 présents", False)
 
 # emprise de l'escalier
 esc = [k for k in B if k not in m.ENVIRONNEMENT and k not in m.PLAN_DE_TRAVAIL]

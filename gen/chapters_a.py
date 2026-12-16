@@ -194,7 +194,7 @@ def c11(n):
             ("Nez oblique au mur droit", "1230mm (82,32°)"), ("Plafond au mur gauche", f"Z {lib.mm(M.PLAFOND_Z)}")]
     env = [("Frigo", "600 × 600 × 850mm"), ("Jeu latéral du frigo", "aucun"), ("Plan de travail", "CP Twin Okoumé 18mm"),
            ("Dessus du plan de travail", "Z 900mm"), ("Nez de la mezzanine", "S1"), ("Porte la mezzanine", "R1"),
-           ("Modèle", f"{len(M.PIECES)} boîtes (82 sans PL1 et PL2)")]
+           ("Modèle", f"{len(M.PIECES)} boîtes (83 sans PL1 et PL2)")]
     pg.sec(b, 0, 0.97, "Chiffres clés"); y = 0.915
     for k, v in cles: pg.kv(b, 0, y, k, v, xv=0.5, fs=7.2, fil=0.02); y -= 0.04
     y -= 0.04; pg.sec(b, 0, y, "Environnement"); y -= 0.055

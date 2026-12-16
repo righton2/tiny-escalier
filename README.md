@@ -5,9 +5,9 @@ Objectif : réduire la consommation de jetons (≈ 50 000 → ≈ 8 000 noyau + 
 | Dossier | Contenu | Chargé à chaque chat ? |
 |---|---|---|
 | `noyau/NOYAU.md` | règles, conventions, décisions, état, pièges, table V1–V26 (à coller dans le projet claude.ai) | oui |
-| `model/model.py` | **source unique des cotes** : 84 boîtes, ossature, fenêtres, fixations, mezzanine | oui (joint/cloné) |
+| `model/model.py` | **source unique des cotes** : 85 boîtes, ossature, fenêtres, fixations, mezzanine | oui (joint/cloné) |
 | `model/vigilances.json` | V1–V26 texte complet | à la demande |
-| `tools/check.py` | contrôles : 84 boîtes / 82 sans PL, 0 collision, contacts, vis, V1–V26, taille du noyau | avant toute génération |
+| `tools/check.py` | contrôles : 85 boîtes / 83 sans PL, 0 collision, contacts, vis, V1–V26, taille du noyau | avant toute génération |
 | `tools/noyau_vig.py` | régénère la table des vigilances du noyau | rarement |
 | `gen/lib.py`, `gen/build.py` | générateur PDF par chapitre (`--status`, `--only`), contrôle de chevauchement | pour générer |
 | archives (hors dépôt, PC d'Henri) | dossier intégral v14, historique, anciens dossiers | non |

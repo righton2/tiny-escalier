@@ -88,7 +88,7 @@ PIECES = {
     'Ta11': P('Ta', 'Sapin 18×18', 'Taquet', (27,435,375,393,1311,1329), 'Ta14 : about de Tv4 (v14)'),
     'Ta12': P('Ta', 'Sapin 18×18', 'Taquet', (417,435,363,562.5,1072,1090), 'Ta14 : about de Tv4 (v14)'),
     'Ta13': P('Ta', 'Sapin 18×18', 'Taquet', (27,45,400,562.5,1072,1090), 'Ta14 : about de Tv4 (v14)'),
-    'Ta14': P('Ta', 'Sapin 18×18', 'Taquet', (450,638,300,318,861,879), 'Ta14 : about de Tv4 (v14)'),
+    'Ta14': P('Ta', 'Sapin 18×18', 'Taquet', (450,638,300,318,861,879), 'Cadrage de N4 ; Tv4 bute dessus (positionnement), l\'appui est AP2'),
     'FM1': P('FM', 'Sapin 27', 'Tasseau de fixation murale', (0,27,400,800,1020,1104), "Vissé dans l'ossature (F1-F13)"),
     'FM2': P('FM', 'Sapin 27', 'Tasseau de fixation murale', (0,27,0,400,975,1045), "Vissé dans l'ossature (F1-F13)"),
     'FM3': P('FM', 'Sapin 27', 'Tasseau de fixation murale', (0,27,805,850,0,1059), "Vissé dans l'ossature (F1-F13)"),
@@ -104,16 +104,17 @@ PIECES = {
     'PT': P('PT', 'CP Twin Okoumé CTBX 18', 'Plan de travail', (0,600,-920,250,882,900), 'Une pièce en L avec PTa'),
     'PTa': P('PT', 'CP Twin Okoumé CTBX 18', 'Avancée du plan', (450,600,250,300,882,900), 'Contre le chant de M4 (W1/W2)'),
     'L7': P('LL', 'Sapin 45×27 plat', 'Lisse arrière du plan', (0,45,-920,223,855,882), 'Vis dans MC1 et MC2'),
-    'Tv4': P('Tv', 'Sapin 45×27 plat', 'Rail avant du plan', (555,600,-920,300,855,882), 'About sur Ta14 (PROPOSÉ v14)'),
+    'Tv4': P('Tv', 'Sapin 45×27 plat', 'Rail avant du plan', (555,600,-920,300,855,882), 'Appui à Y 300 : pied AP2 ; bute sur Ta14 (positionnement)'),
+    'AP2': P('Tv', 'Sapin 27×45', 'Pied sous Tv4', (555,600,263,290,0,855), 'D07 validé 16/12 : pied visible dans l\'interstice Y 250–300'),
     'Tv6': P('Tv', 'Sapin ≈ 27×27', 'Appui du plan sur CL2', (0,435,223,250,855,882), 'Collé et vissé sur CL2'),
 }
 
 # Paires en contact ou faux positifs admis au contrôle de collision
 ADMIS = {frozenset(p) for p in (("CL2", "FM2"), ("TQ1", "PL1"), ("TQ1", "PL2"))}
-# Pièces sans effet dans la zone du plan (convention de comptage : 84 avec, 82 sans)
+# Pièces sans effet dans la zone du plan (convention de comptage : 85 avec, 83 sans)
 PLATINES = ("PL1", "PL2")
 ENVIRONNEMENT = ("FRIGO", "CT1", "CT2", "CT3")        # frigo + enveloppes de caisses de tiroirs
-PLAN_DE_TRAVAIL = ("PT", "PTa", "L7", "Tv4", "Tv6")
+PLAN_DE_TRAVAIL = ("PT", "PTa", "L7", "Tv4", "Tv6", "AP2")
 # Non géométrisés (OUVERT) : Tv5 (reprise sous J8/J9, V16), AP1 (appui côté évier, V16-V17), meuble cuisine (KC1-KC7)
 
 # Mezzanine (référence, hors contrôle de collision)

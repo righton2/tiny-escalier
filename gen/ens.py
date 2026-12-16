@@ -28,7 +28,7 @@ ENSEMBLES = [
     ("C7-C8", "caissons autoporteurs", ["J7", "CL2", "CM7", "CM8", "E3", "E4", "E5"]),
     ("Renforts et fixations", "lisses, tasseaux, taquets et platines",
      ["L1", "L2", "L3", "L4", "L5", "LM", "Tm6"] + [k for k, p in M.PIECES.items() if p.grp == "Ta" and k != "Ta14"] + ["FM1", "FM2", "FM3", "TQ1", "PL1", "PL2"]),
-    ("Plan de travail", "plan, appuis, taquet d'about et frigo", ["PT", "PTa", "L7", "Tv4", "Tv6", "Ta14", "FRIGO"]),
+    ("Plan de travail", "plan, appuis, pied AP2, taquet et frigo", ["PT", "PTa", "L7", "Tv4", "Tv6", "AP2", "Ta14", "FRIGO"]),
 ]
 ENS_DE = {}
 for _nom, _desc, _ids in ENSEMBLES:

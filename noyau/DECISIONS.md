@@ -12,7 +12,7 @@
 | D04 | Liaison M4/plan : W1, W2 à 17° (V3) | — | ●● | 20, 32-33, 48 | À FAIRE |
 | D05 | Panneau LM et frigo Beldeko : données (V23, V18) | — | ●● | 32-33, 49 | FAIT (16/12) |
 | D06 | Finition du plan (V22, V19) | — | ●● | 32, 46, 49 | À FAIRE |
-| D07 | Tv4 en about sur Ta14 (V17) | D05 | ●●● | 18-19, 32-33, 48 | À FAIRE |
+| D07 | Appui avant de Tv4 : pied visible AP2 (V17) | D05 | ●●● | 18-19, 32-33, 48 | FAIT (16/12) ; reste vis du pied et rail (voir fiche) |
 | D08 | Tenue de CL2 posée seule | — | ●●● | 6, 9, 46 | À FAIRE |
 | D09 | Convention « 84 boîtes » | — | ● | 4, 26-31, 53 | À FAIRE |
 | D10 | Platines : vis basses et dépassement (V6, V5) | D01 | ●● | 19-20, 48 | À FAIRE |
@@ -52,11 +52,11 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 **D06 — Finition.** Options : A époxy + PU bi-composant (recommandée) · B stratifié compact collé · C vernis marine. Enjeu : noyau peuplier sensible à l'eau (découpe d'évier, chants). Conséquence : achat, poids, épaisseur (B).
 
-**D07 — Tv4.** Contexte : rail avant plat (frigo dessous), about sur Ta14 PROPOSÉ. Problème : environ 55 kg par extrémité sur un taquet collé ; flèche ≈ 6-7 mm sous 100 kg ; vis de liaison non définie. Options : about sur Ta14 · équerre cachée · cornière acier ou alu · pied visible dans l'interstice Y 250-300. Enjeu : appui avant du plan. Conséquence : possible blocage du frigo si flèche > jeu de 5. Mise à jour 16/12 : jeu sous Tv4 = 37 (frigo de 818) : un rail sur chant 27×45 (Z 837-882, jeu 19 au frigo, pieds au plus bas) devient possible, flèche divisée par ≈ 4,6.
+**D07 — Appui avant de Tv4 (FAIT 16/12 : pied visible AP2).** Contexte : rail avant plat au-dessus du frigo, jeu sous Tv4 de 37 ; Tv4 bute sur Ta14 mais n'y repose pas (la charge ≈ 55 kg ne passait que par des vis dans un taquet 18×18 collé). Quatre solutions comparées (schéma du 16/12) : about sur Ta14, équerre cachée (traction dans le CP de M4), cornière, **pied visible (retenu)**. Décision : **AP2** = pied sapin 27×45, X 555–600, Y 263–290, Z 0–855, dans l'interstice Y 250–300, à peindre comme l'escalier ; Ta14 reste en cadrage de N4 et en butée de positionnement. Charge critique de flambement ≈ 1 t pour ≈ 55 kg. Modèle : 85 boîtes (83 sans PL1/PL2), V16 et V17 réécrites. **Reste à décider :** vis de liaison haute (sous Tv4) et basse (sol : dépend du plancher, D02) ; rail Tv4 sur chant 27×45 (Z 837–882, jeu 19 au frigo, flèche ÷ 4,6, dégagement de la notice à confirmer, V18) ou plat (flèche ≈ 6-7 mm sous 100 kg).
 
 **D08 — CL2.** Contexte : au sol, posée en premier (phase 4), porte Tv6. Problème : tenue avant liaison non vérifiée. Enjeu : basculement au montage. Conséquence : fixation au sol ou étai provisoire, ordre de pose.
 
-**D09 — Convention de comptage.** « 84 boîtes, PL1/PL2 comprises (82 sans) » est PROPOSÉ : à valider. Enjeu : lisibilité du dossier et contrôles de `check.py`.
+**D09 — Convention de comptage.** « 85 boîtes, PL1/PL2 et AP2 comprises (83 sans PL1/PL2) » est PROPOSÉ : à valider. Enjeu : lisibilité du dossier et contrôles de `check.py`.
 
 **D10 — Platines.** Contexte : PL1/PL2 droites dans le canal, vis basses dans TQ1. Problème : V6 demande encore confirmation de la vis basse (4×25, déjà dans le modèle) ; dépassement au-dessus de M8 signalé, non bloquant. Enjeu : attache haute de l'escalier. Conséquence : clore V6, garder ou rouvrir le coffrage (V5).
 
