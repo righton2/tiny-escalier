@@ -131,7 +131,7 @@
 | V14 | plan de travail porteur | À VÉRIFIER |
 | V15 | garde-corps / main courante | À VOIR PLUS TARD |
 | V16 | descente de charges de J8 et J9 sur le plan de travail | À VÉRIFIER |
-| V17 | appui avant impossible sur le frigo | À VÉRIFIER |
+| V17 | appui avant de Tv4 au-dessus du frigo : portée et flèche | À VÉRIFIER |
 | V18 | jeu et ventilation du frigo | À VÉRIFIER |
 | V19 | étanchéité de la découpe d'évier et des chants | À VÉRIFIER |
 | V20 | vissage dans un CP à noyau de peuplier | À VÉRIFIER |
