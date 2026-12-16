@@ -340,11 +340,11 @@ def auto_label(pg, a, text, target, unit=None, fs=6.5, offs=None, bg=True):
             t.remove()
     return None
 
-def table_pages(ref, titre, n, cols, rows, widths, fs=6.2, maxrows=99, ast=None, note=None, sub="", grp=None):
+def table_pages(ref, titre, n, cols, rows, widths, fs=6.2, maxrows=99, ast=None, note=None, sub="", grp=None, ratio=0.92):
     """tableau à cellules multilignes, paginé ; en-tête sombre, lignes alternées, filet sous chaque ligne ;
     page remplie ; grp(ligne) -> clé de groupe : saut de page seulement au changement de groupe (sauf groupe plus long qu'une page)"""
     rows = [[u(str(c)) for c in r] for r in rows]
-    cw = [int(w * 0.92 * W / (fs * 0.0069)) for w in widths]       # caractères par ligne et colonne (approx.)
+    cw = [int(w * ratio * W / (fs * 0.0069)) for w in widths]       # caractères par ligne et colonne (approx.)
     lh = fs / 72 / H * 1.25
     ent = lambda r: str(r[0]).startswith("§ ")                           # ligne d'ensemble : bandeau sur toute la largeur
     def nl(r): return 1 if ent(r) else max(len(textwrap.wrap(str(c), max(4, k))) or 1 for c, k in zip(r, cw))

@@ -77,7 +77,7 @@ def c34(n):
     rows = [[r, v, q, e, c, nt] for r, v, q, e, c, nt in M.FIXATIONS]
     tot = collections.Counter()
     for r, v, q, e, c, nt in M.FIXATIONS: tot[v] += q
-    rows.append(["Total", " ; ".join(f"{v} : {q}" for v, q in tot.items()), "", "", "", "hors vis de liaison de Tv4 et tourillons, pas encore définies"])
+    rows.append(["Total", " ; ".join(f"{v} : {q}" for v, q in tot.items()), "", "", "", "hors vis de liaison de Tv4, de AP2 et tourillons, pas encore définies"])
     out = table_pages("3.4", "Tableau des fixations", n, ["Réf.", "Vis", "Qté", "Élément", "Fixé sur", "Position et remarque"], rows, [.10, .13, .05, .12, .14, .46], fs=7, ast="3.4",
                       sub="Vis par fixation, élément fixé et position")
     for i, pg in enumerate(out):                                   # page du tableau de chaque vis F (légendes du 3.1)
@@ -89,7 +89,7 @@ def c34(n):
 @chap("3.5", "Éléments de fixation")
 def c35(n):
     rows = []
-    for k in ("FM1", "FM2", "FM3", "Tm6", "TQ1", "PL1", "PL2", "L7", "Tv4", "Tv6"):
+    for k in ("FM1", "FM2", "FM3", "Tm6", "TQ1", "PL1", "PL2", "L7", "Tv4", "Tv6", "AP2"):
         p = M.PIECES[k]; d = dims3(k); b = p.box
         rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}mm", f"X {b[0]:g}–{b[1]:g} ; Y {b[2]:.0f}–{b[3]:.0f} ; Z {b[4]:g}–{b[5]:g}", p.role])
     rows += [["Bande de joint", "Tescon Vana ou butyle, 50mm", "—", "≈ 2 m", "sous FM1 (400mm), FM2 (400mm), FM3 (1060mm)", "vis 5×80 à travers, patch sous chaque tête"],
@@ -165,7 +165,7 @@ def c43(n):
     ticks(a, list(range(0, 1500, 250)), list(range(-750, 751, 250)), "X (mm)", "Y (mm)", yfmt=FMT_Y)
     pg.triad(a, (1300, 120), [(1, 0, "X"), (0, 1, "−Y")], 120)
     items, ent = [], []
-    for k in ("L1", "L2", "L3", "L4", "L5", "LM", "Tm6", "FM1", "FM2", "FM3", "TQ1", "Tv1", "Tv2", "Tv3", "L7", "Tv4", "Tv6"):
+    for k in ("L1", "L2", "L3", "L4", "L5", "LM", "Tm6", "FM1", "FM2", "FM3", "TQ1", "Tv1", "Tv2", "Tv3", "L7", "Tv4", "Tv6", "AP2"):
         b = M.PIECES[k].box; d = dims3(k)
         items.append((k, ((b[0] + b[1]) / 2, -(b[2] + b[3]) / 2))); ent.append((k, f"{d[2]:g}×{d[1]:g}, L {d[0]:g}mm : {M.PIECES[k].desc}"))
     Rs = lib.rects("DESSUS", [k for k, _ in items])
@@ -183,7 +183,7 @@ def c44(n):
     keys = [k for k in sapin_keys() if k not in M.ENVIRONNEMENT]
     iso.draw_iso(pg, a, "SE", keys=keys + ["M8"], ossature=True, fenetres=False, mezzanine=False, zmax=2200)
     iso.triad_iso(pg, a, "SE")
-    ids = iso.label_ids(pg, a, "SE", ["FM1", "FM2", "FM3", "Tm6", "TQ1", "PL1", "PL2", "L7", "Tv4", "Tv6", "LM", "L1", "L2", "Ta14"])
+    ids = iso.label_ids(pg, a, "SE", ["FM1", "FM2", "FM3", "Tm6", "TQ1", "PL1", "PL2", "L7", "Tv4", "Tv6", "AP2", "LM", "L1", "L2", "Ta14"])
     lib.legend(pg, lib.LEG, [(k, M.PIECES[k].desc) for k in ids], "4.4", n, note="orange : ossature du mur")
     return [pg]
 
@@ -219,7 +219,7 @@ def c46(n):
     ticks(a, list(range(0, 801, 200)), list(range(-400, 1101, 200)), "X (mm)", "Y (mm) : mezzanine en haut", yfmt=FMT_Y)
     pg.text(a, 0.5, 1.02, "vue de dessus", transform=a.transAxes, ha="center", fontsize=7.5, weight="bold")
     items = []
-    for k in ("PT", "PTa", "L7", "Tv4", "Tv6", "FRIGO", "Ta14", "J8"):
+    for k in ("PT", "PTa", "L7", "Tv4", "Tv6", "AP2", "FRIGO", "Ta14", "J8"):
         x0, x1, y0, y1, *_ = M.PIECES[k].box; p = lib.visible("DESSUS", k)
         if p is None:
             r = (x0, x1, max(-y1, -400), min(-y0, 1100)); pointilles(a, k, r); p = ((r[0] + r[1]) / 2, r[2] + (r[3] - r[2]) * 0.3)
@@ -235,31 +235,31 @@ def c46(n):
     ticks(b, list(range(-400, 1001, 200)), list(range(0, 1501, 250)), "Y (mm)", "Z (mm)", xfmt=lambda v: f"{-v:g}")
     pg.text(b, 0.5, 1.02, "vue EST (salon à gauche, mezzanine à droite)", transform=b.transAxes, ha="center", fontsize=7.5, weight="bold")
     items = []
-    for k in ("PT", "L7", "Tv4", "Tv6", "FRIGO", "CL2"):
+    for k in ("PT", "L7", "Tv4", "Tv6", "AP2", "FRIGO", "CL2"):
         h0, h1, z0, z1 = lib.box_rect("EST", M.PIECES[k].box); h0, h1 = max(h0, -400), min(h1, 1000); p = lib.visible("EST", k)
         if p is None: pointilles(b, k, (h0, h1, z0, z1))
         items.append((k, ((h0 + h1) / 2, (z0 + z1) / 2) if p is None or not -400 < p[0] < 1000 else p)); seen.append(k)
     Re = lib.rects("EST", ("PT", "L7", "Tv4", "FRIGO", "CL2"))
     lib.cotes(pg, b, [(max(Re[k][0], -400), min(Re[k][1], 1000), 900) for k in ("PT", "L7", "Tv4", "FRIGO")], 1250, 45, minlen=40, maxrows=3, fs=5.4)
     lib.cotes(pg, b, [(Re[k][2], Re[k][3], Re[k][1]) for k in ("FRIGO", "CL2")], 420, 45, horiz=False, minlen=40, maxrows=2, fs=5.4)
-    lib.positions(b, [v for r in Re.values() for v in (max(r[0], -400), min(r[1], 1000))], [0, 850, 855, 882, 900, 1554], tol=45, tolx=85, fx=lambda v: f"{-v:g}", rot=0)
+    lib.positions(b, [v for r in Re.values() for v in (max(r[0], -400), min(r[1], 1000))], [0] + [v for r in Re.values() for v in r[2:]], tol=45, tolx=85, fx=lambda v: f"{-v:g}", rot=0)
     lib.clip(b, (-400, 1000), (-60, 1500), (0, 320))
     lib.side_labels(pg, b, items, xr=1070)
     ent = [(k, M.PIECES[k].desc) for k in M.PIECES if k in seen]
     lib.legend(pg, (0.765, 0.36, 0.22, 0.52), ent, "4.6", n, note="contour en tirets : pièce cachée")
     pg.triad(a, None, [(1, 0, "X"), (0, 1, "−Y")], 0, cote="gauche")
     pg.triad(b, None, [(-1, 0, "Y"), (0, 1, "Z")], 0)
-    pg.ast("4.6"); pg.note("ATTENTION", "Au-dessus du frigo : pièces plates de 27mm au plus (jeu 64mm sous le plan, 37mm sous Tv4) ; descente de charges de J8/J9 et about de Tv4 sur Ta14 à vérifier (V16, V17).")
+    pg.ast("4.6"); pg.note("ATTENTION", "Au-dessus du frigo : jeu 64mm sous le plan, 19mm sous Tv4 (sur chant 27×45) ; Tv4 repose côté escalier sur le pied AP2 (visible, Y 250–300) ; descente de charges de J8/J9 et flèche de Tv4 à vérifier (V16, V17).")
     rows = []
-    for k in ("PT", "PTa", "L7", "Tv4", "Tv6", "Ta14", "FRIGO"):
+    for k in ("PT", "PTa", "L7", "Tv4", "Tv6", "AP2", "Ta14", "FRIGO"):
         p = M.PIECES[k]; d = dims3(k); rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}mm", p.role])
     rows += [["Tv5", "Reprise sous J8/J9", "à définir", "—", "non géométrisée (V16)"], ["AP1", "Appui côté évier", "à définir", "—", "non géométrisée (V16, V17, KC5)"]]
     return [pg] + table_pages("4.6", "Plan de travail : pièces et appuis", n + 1, ["ID", "Désignation", "Matériau", "Dimensions", "Rôle"], rows, [.07, .24, .20, .17, .32], fs=7, sub="Dimensions et rôle de chaque pièce du plan")
 
 @chap("4.7", "Meuble cuisine (OUVERT)")
 def c47(n):
-    zones = [["Escalier", "223 → 300mm", "Tv6 sur CL2 ; about de Tv4 sur Ta14 ; J8, J9, E3-E5, M4, PTa au-dessus", "aucune"],
-             ["Frigo", "−345 → 250mm", "frigo Beldeko 595 × 545 × 818mm, jeu 64mm sous le plan : pièces plates ≤ 27mm", "Fen-C dès Y −165"],
+    zones = [["Escalier", "223 → 300mm", "Tv6 sur CL2 ; pied AP2 sous Tv4 (interstice 250 → 300) ; J8, J9, E3-E5, M4, PTa au-dessus", "aucune"],
+             ["Frigo", "−345 → 250mm", "frigo Beldeko 595 × 545 × 818mm, jeu 64mm sous le plan, 19mm sous Tv4 (sur chant)", "Fen-C dès Y −165"],
              ["Meuble / évier", "−920 → −350mm (570mm)", "libre de Z 0 à 882 ; cavité vide derrière, MC2 en bout", "Fen-C, appui Z 1225"]]
     kc = [["KC1", "Évier : modèle ou cotes de découpe, bac simple ou double, égouttoir, position en Y"],
           ["KC2", "Fen-C : fixe ou ouvrante, sens d'ouverture, cadre, tablette, store ; hauteur du robinet"],
@@ -406,7 +406,7 @@ PHASES = [("0", "Repérage", "Repérer V1, V3, TR2, TR3, MC1 et MC2 sur la membr
           ("1", "Mur", "Bande de joint ; FM1 à FM3 (F1 à F13) ; Tm6 (F14, F15)."),
           ("2", "Sol", "Lisses LM, L1 à L5 ; plancher PS."),
           ("3", "Volée 1", "C1 à C4 à blanc ; contrôle de rigidité (V4) avant le collage définitif de M1 à M4."),
-          ("4", "Plan de travail et colonnes", "CL2 d'abord (posée seule : tenue à vérifier), puis L7 (avant frigo et plan), Tv6 sur CL2, AP1, Tv4 en about sur Ta14 (après M4), Tv5, puis PT ; évier découpé, chants imprégnés et finition AVANT la pose ; contrôle du jeu au-dessus du frigo ; puis C5-C6, puis C7-C8 (contrôle de rigidité avant de coller les étagères au mur)."),
+          ("4", "Plan de travail et colonnes", "CL2 d'abord (posée seule : tenue à vérifier), puis L7 (avant frigo et plan), Tv6 sur CL2, AP1, pied AP2 puis Tv4 (après M4, bute sur Ta14), Tv5, puis PT ; évier découpé, chants imprégnés et finition AVANT la pose ; contrôle du jeu au-dessus du frigo ; puis C5-C6, puis C7-C8 (contrôle de rigidité avant de coller les étagères au mur)."),
           ("5", "Nez", "M8, TQ1, platines."),
           ("6", "Finitions", "Porte PP, tringle, coulisses, silicone ; lambris après l'escalier ; contrôle final : pousser latéralement le haut de la volée 2, aucun jeu à hauteur de FM1/FM2.")]
 @chap("6", "Mise en œuvre")
@@ -415,7 +415,7 @@ def c6(n):
     p1 = table_pages("6", "Ordre de pose (phases 0 à 6)", n, ["Phase", "Étape", "Contenu"], rows, [.08, .20, .72], fs=7.5, ast="6", sub="Sept phases, du repérage aux finitions")
     tips = [["À sec d'abord", "assembler à blanc avant tout collage"], ["Repérer tout", "cotes depuis le nez Y = 0 et le plancher Z = 0"],
             ["Membrane", "ne jamais ouvrir le pare-vapeur : bande de joint + patch sous chaque tête de vis"], ["Pré-percer", "avant-trous, jamais de vis dans un chant"],
-            ["Nez oblique", "tracer le nez oblique sur le plancher de la mezzanine avant de couper M8 et E3-E5"], ["Frigo et plan", "L7 se visse avant le frigo ; jeu de 37mm sous Tv4, pieds du frigo au plus bas (818)"],
+            ["Nez oblique", "tracer le nez oblique sur le plancher de la mezzanine avant de couper M8 et E3-E5"], ["Frigo et plan", "L7 se visse avant le frigo ; jeu de 19mm sous Tv4 (sur chant), pieds du frigo au plus bas (818)"],
             ["Colle", "D3 pour les assemblages bois ; PU pour l'avancée PTa"], ["Points à valider", "V22 (finition du plan), V15 (garde-corps) : à voir plus tard"]]
     p2 = table_pages("6", "Conseils de chantier", n + len(p1), ["Thème", "Conseil"], tips, [.2, .8], fs=7.5, sub="Rappels pour le chantier")
     return p1 + p2
@@ -432,5 +432,5 @@ def c7(n):
     for v in V:
         ref = M.ANCRES.get(v["code"]); pgn = CTX["pages"].get(ref, "?")
         rows.append([v["code"], v["titre"], v["texte"].replace("**", ""), v["statut"], f"p. {pgn}"])
-    return table_pages("7", "Points de vigilance", n, ["Réf.", "Sujet", "Texte intégral", "Statut", "Astérisque"], rows, [.05, .14, .64, .09, .08], fs=6.6, sub="Texte, statut et page de chaque astérisque",
+    return table_pages("7", "Points de vigilance", n, ["Réf.", "Sujet", "Texte intégral", "Statut", "Astérisque"], rows, [.05, .14, .64, .09, .08], fs=6.6, ratio=0.90, sub="Texte, statut et page de chaque astérisque",
                        note=("INFO", "Chaque repère *Vn apparaît une seule fois dans le dossier ; la dernière colonne donne sa page."))
