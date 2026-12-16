@@ -5,7 +5,7 @@
   python3 gen/build.py -o out.pdf [--sheets DIR]   # document complet (2 passes : sommaire et chapitre 7) ; planches de 4 pages
 Tous les chiffres viennent de model/. Sortie : PDF + contrôle de chevauchement de texte (code retour 1 si > 0)
 + contrôle « une seule astérisque par vigilance »."""
-import os, sys, json, argparse, re
+import os, sys, json, argparse, re, subprocess
 sys.path.insert(0, os.path.dirname(__file__))
 import lib
 lib.plt.rcParams['figure.max_open_warning'] = 0
@@ -13,6 +13,17 @@ from lib import M, CTX
 import chapters_a, chapters_b
 from reg import CH
 from matplotlib.backends.backend_pdf import PdfPages
+
+def edition():
+    """Numéro du PDF : VERSION.nombre de commits (+ si fichiers modifiés non commités). Sans historique Git complet : VERSION seule."""
+    def git(*a):
+        return subprocess.run(["git", "-C", os.path.dirname(os.path.abspath(__file__)), *a], capture_output=True, text=True, check=True).stdout.strip()
+    try:
+        if git("rev-parse", "--is-shallow-repository") == "true": return str(M.VERSION)
+        return f"{M.VERSION}.{git('rev-list', '--count', 'HEAD')}" + ("+" if git("status", "--porcelain", "-uno") else "")
+    except (OSError, subprocess.CalledProcessError):
+        return str(M.VERSION)
+M.VERSION = edition()             # utilisé par le nom du fichier et la couverture
 
 def run(refs, verbose=True):
     pages, n = [], 1

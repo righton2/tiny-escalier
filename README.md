@@ -1,6 +1,6 @@
 # tiny-escalier — pack de travail « Escalier Tiny » (plan A850)
 
-Objectif : réduire la consommation de jetons (≈ 50 000 → ≈ 8 000 noyau + ≈ 5 000 modèle). Version courante : `VERSION` dans `model/model.py` ; jalons = étiquettes Git `vN`.
+Objectif : réduire la consommation de jetons (≈ 50 000 → ≈ 8 000 noyau + ≈ 5 000 modèle). Version courante : `VERSION` dans `model/model.py` ; jalons = étiquettes Git `vN`. Le PDF est numéroté `vN.M` : M = nombre de commits, automatique (+1 à chaque push ; « + » = modifications non commitées).
 
 | Dossier | Contenu | Chargé à chaque chat ? |
 |---|---|---|
