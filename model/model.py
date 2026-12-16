@@ -119,8 +119,8 @@ PLAN_DE_TRAVAIL = ("PT", "PTa", "L7", "Tv4", "Tv6", "AP2")
 
 # Mezzanine (référence, hors contrôle de collision)
 MEZZANINE = dict(
-    plancher_poly=[(0, 0), (2300, 310), (2300, -920), (0, -920)], plancher_z=(2015, 2030),
-    rive_z0=1905, S1_poly=[(0, 0), (2300, 310), (2300, 230), (0, -80)], S1_z=(1935, 2015),
+    plancher_poly=[(0, 0), (2300, 310), (2300, -920), (0, -920)], plancher_z=(2016, 2030),
+    rive_z0=1905, S1_ep=35, S1_poly=[(0, 0), (2300, 310), (2300, 275), (0, -35)], S1_z=(1934, 2016),
     R1=dict(y=(-165, 400), z=(1980, 2060)))
 
 # Ossature du mur gauche (schéma de Henri du 11/12/2026, AUTORITAIRE) : (désignation, y0, y1, z0, z1, section, rôle)

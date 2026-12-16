@@ -108,7 +108,7 @@ def draw_iso(pg, a, cam, keys=None, color_mode="gris", ossature=False, fenetres=
         solid(a, cam, piece_poly(k), p.box[4], p.box[5], col, ec=EC, lw=LW, z=2 + i * 1e-3)
     if mezzanine:                                        # au-dessus de tout : peinte en dernier, en transparence
         P = M.MEZZANINE; xm = 1400; yn = max(ylim[0], min(y for _, y in P["plancher_poly"])); g = color_mode == "gris"
-        solid(a, cam, [(0, M.pi(0, 0) - 80), (xm, M.pi(xm) - 80), (xm, M.pi(xm)), (0, 0)], P["S1_z"][0], P["S1_z"][1], pal["s1"] if bp else "#b8b8b8" if g else "#cfa968", ec=EC, lw=LW, z=4.0, alpha=0.55)
+        solid(a, cam, [(0, M.pi(0, 0) - P["S1_ep"]), (xm, M.pi(xm) - P["S1_ep"]), (xm, M.pi(xm)), (0, 0)], P["S1_z"][0], P["S1_z"][1], pal["s1"] if bp else "#b8b8b8" if g else "#cfa968", ec=EC, lw=LW, z=4.0, alpha=0.55)
         solid(a, cam, [(0, 0), (xm, M.pi(xm)), (xm, yn), (0, yn)], P["plancher_z"][0], P["plancher_z"][1], pal["mz"] if bp else "#c9c9c9" if g else "#d9c9a8", ec=pal["mz_ec"] if bp else "#777", z=4.1, alpha=pal["mz_a"] if bp else 0.45, hatch="////" if g or bp else None)
         if cam == "SE":                                  # platines au sud du nez : devant S1
             for k in M.PLATINES:

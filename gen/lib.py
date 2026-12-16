@@ -319,7 +319,7 @@ def draw_cut(pg, a, axis, val, mode, label=True):
 def mezz_cut(x):
     """mezzanine dans une coupe à X donné, repère h = -Y : plancher et S1 (le nez est oblique)"""
     P = M.MEZZANINE; n = M.pi(x, 0)
-    return [(-n, -min(y for _, y in P["plancher_poly"]), *P["plancher_z"]), (-n, -(n - 80), *P["S1_z"])]
+    return [(-n, -min(y for _, y in P["plancher_poly"]), *P["plancher_z"]), (-n, -(n - P["S1_ep"]), *P["S1_z"])]
 
 import textwrap, math
 def auto_label(pg, a, text, target, unit=None, fs=6.5, offs=None, bg=True):

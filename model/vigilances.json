@@ -57,10 +57,10 @@
  },
  {
   "code": "V8",
-  "titre": "cotes de la mezzanine (remplace la « cote de 203 cm »)",
-  "probleme": "**Relevé photo :** dessus du plancher **2030** (et non 2025), CP ≈ 15, S1 ≈ 80 de haut, dessous ≈ **1935** (±5), rive au mur 1905. **Conséquences :** dernière contremarche (M8 → plancher) **230** au lieu de 225 ; espace M8 → dessous de S1 ≈ 135 ; vis hautes des platines (Z 1955, 1980) à 20 du bord bas de S1. **Reste à relever :** épaisseur en Y de S1 (80 ou 35). **À confirmer au mètre.**",
+  "titre": "cotes de la mezzanine (relevées au mètre le 16/12)",
+  "probleme": "**Relevé au mètre (Henri, 16/12) :** dessus du plancher **2030**, CP **14**, dessous de S1 **1934**, épaisseur de S1 en Y **35**, rive au mur **1905**. **Conséquences :** dernière contremarche (M8 → plancher) **230** ; espace M8 → dessous de S1 ≈ 134 ; vis hautes des platines (Z 1955, 1980) à 21 du bord bas de S1. **Reste à vérifier :** les vis hautes 4×30 des platines entrent dans S1 de 35 d'épaisseur en Y : réserve de 5 mm à la sortie, à contrôler (vis 4×25 possible).",
   "solution": "",
-  "texte": "**Relevé photo :** dessus du plancher **2030** (et non 2025), CP ≈ 15, S1 ≈ 80 de haut, dessous ≈ **1935** (±5), rive au mur 1905. **Conséquences :** dernière contremarche (M8 → plancher) **230** au lieu de 225 ; espace M8 → dessous de S1 ≈ 135 ; vis hautes des platines (Z 1955, 1980) à 20 du bord bas de S1. **Reste à relever :** épaisseur en Y de S1 (80 ou 35). **À confirmer au mètre.**",
+  "texte": "**Relevé au mètre (Henri, 16/12) :** dessus du plancher **2030**, CP **14**, dessous de S1 **1934**, épaisseur de S1 en Y **35**, rive au mur **1905**. **Conséquences :** dernière contremarche (M8 → plancher) **230** ; espace M8 → dessous de S1 ≈ 134 ; vis hautes des platines (Z 1955, 1980) à 21 du bord bas de S1. **Reste à vérifier :** les vis hautes 4×30 des platines entrent dans S1 de 35 d'épaisseur en Y : réserve de 5 mm à la sortie, à contrôler (vis 4×25 possible).",
   "statut": "À VÉRIFIER"
  },
  {
@@ -186,9 +186,9 @@
  {
   "code": "V24",
   "titre": "relevé d'ossature, reste à confirmer",
-  "probleme": "le schéma de Henri (autoritaire, §6) fixe MC1, MC2, TR1 à TR8, R1 (Y −165→400), V1 à V3, LB et les deux fenêtres. **Reste inconnu :** épaisseur réelle en Y et profondeur en X de chaque élément (35 et > 40 supposés), largeur exacte de MC2 (≈ 25 sur le dessin), nature et épaisseur du parement et du pare-vapeur côté cuisine, ouvrant ou fixe des fenêtres, étendue de Fen-S (≥ 135 de large, à relever), jeu de 15 entre l'escalier (Y 850) et la face sud de V3 (865) avec l'habillage éventuel de la fenêtre. Lecture graphique à ±5.",
+  "probleme": "le schéma de Henri (autoritaire, §6) fixe MC1, MC2, TR1 à TR8, R1 (Y −165→400), V1 à V3, LB et les deux fenêtres. **Relevé 16/12 :** aucun parement derrière l'escalier (lambris peuplier ailleurs) ; pare-vapeur agrafé sur les montants et traverses, scotché : face de l'ossature = X 0, sans saillie ; crédence PVC étanche de 5 côté cuisine (vis de L7 : 80 − 45 − 5 = 30 dans l'ossature). **Reste inconnu (fiche de relevé D02) :** bords réels de V1, V3, MC1, MC2, TR2, TR3, sections des bois (épaisseur en Y et profondeur en X), ouvrant ou fixe et étendue des fenêtres (Fen-S ≥ 135 de large), saillie éventuelle d'un habillage de Fen-S côté escalier, composition et niveau du sol, aplomb du mur. Lecture graphique à ±5.",
   "solution": "cotes du schéma retenues ; trous tests Ø2 avant toute fixation (phase 0 du §7).",
-  "texte": "**Problème :** le schéma de Henri (autoritaire, §6) fixe MC1, MC2, TR1 à TR8, R1 (Y −165→400), V1 à V3, LB et les deux fenêtres. **Reste inconnu :** épaisseur réelle en Y et profondeur en X de chaque élément (35 et > 40 supposés), largeur exacte de MC2 (≈ 25 sur le dessin), nature et épaisseur du parement et du pare-vapeur côté cuisine, ouvrant ou fixe des fenêtres, étendue de Fen-S (≥ 135 de large, à relever), jeu de 15 entre l'escalier (Y 850) et la face sud de V3 (865) avec l'habillage éventuel de la fenêtre. Lecture graphique à ±5. **Solution provisoire :** cotes du schéma retenues ; trous tests Ø2 avant toute fixation (phase 0 du §7).",
+  "texte": "**Problème :** le schéma de Henri (autoritaire, §6) fixe MC1, MC2, TR1 à TR8, R1 (Y −165→400), V1 à V3, LB et les deux fenêtres. **Relevé 16/12 :** aucun parement derrière l'escalier (lambris peuplier ailleurs) ; pare-vapeur agrafé sur les montants et traverses, scotché : face de l'ossature = X 0, sans saillie ; crédence PVC étanche de 5 côté cuisine (vis de L7 : 80 − 45 − 5 = 30 dans l'ossature). **Reste inconnu (fiche de relevé D02) :** bords réels de V1, V3, MC1, MC2, TR2, TR3, sections des bois (épaisseur en Y et profondeur en X), ouvrant ou fixe et étendue des fenêtres (Fen-S ≥ 135 de large), saillie éventuelle d'un habillage de Fen-S côté escalier, composition et niveau du sol, aplomb du mur. Lecture graphique à ±5. **Solution provisoire :** cotes du schéma retenues ; trous tests Ø2 avant toute fixation (phase 0 du §7).",
   "statut": "OUVERT"
  },
  {

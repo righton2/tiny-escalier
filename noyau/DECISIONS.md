@@ -5,7 +5,7 @@
 | # | Décision ou action | Dépend de | Imp. | Pages | État |
 |---|---|---|---|---|---|
 | | **A. Relevés sur place (tu mesures, le chat corrige le modèle)** | | | | |
-| D01 | Cotes mezzanine et S1 (V8) | — | ●●● | 4, 14, 19, 48 | À FAIRE |
+| D01 | Cotes mezzanine et S1 (V8) | — | ●●● | 4, 14, 19, 48 | FAIT (16/12) ; reste le contrôle des vis hautes 4×30 dans S1 de 35 |
 | D02 | Relevé ossature, fenêtres, plancher (V24, V13) | — | ●●● | 11-13, 17, 49 | À FAIRE |
 | | **B. Trancher les décisions** | | | | |
 | D03 | Tiroir T1 et lisse L2 (V25) | — | ●● | 22, 49 | À FAIRE |
@@ -40,9 +40,9 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 ## Fiches
 
-**D01 — Mezzanine et S1.** Contexte : cotes tirées d'une photo, pas du mètre. Problème : hauteur du dessus, dessous de S1 et épaisseur de S1 en Y (80 ou 35) non confirmés. Enjeu : porte les vis hautes des platines, proches du bord bas de S1. Conséquence : dernière contremarche, M8, platines à recaler si écart. À fournir : 3 relevés au mètre.
+**D01 — Mezzanine et S1 (FAIT 16/12, relevé au mètre par Henri).** Dessus du plancher 2030 ; CP 14 (dessous 2016) ; dessous de S1 1934 ; épaisseur de S1 en Y **35** (et non 80) ; rive au mur 1905. Modèle : `MEZZANINE` (plancher_z 2016-2030, S1_z 1934-2016, S1_ep 35, S1_poly recalculé). Conséquences : dernière contremarche 230 inchangée ; vis hautes des platines (Z 1955, 1980) à 21 du bord bas de S1 ; **vis 4×30 dans 35 d'épaisseur : réserve de 5 mm à la sortie, à contrôler (vis 4×25 possible)**.
 
-**D02 — Ossature.** Contexte : schéma du 11/12, lu à ±5. Problème : épaisseur en Y et profondeur en X des montants, largeur de MC2, parement et pare-vapeur côté cuisine, fenêtres (ouvrantes ou fixes, étendue de Fen-S), jeu avec V3, épaisseur du plancher (vis de sol). Enjeu : toutes les fixations murales et au sol. Conséquence : vis dans le vide, membrane percée pour rien ou plancher traversé. Débloque D11, D15, D20. À fournir : relevés sur place.
+**D02 — Ossature (EN COURS 16/12).** Contexte : schéma du 11/12, lu à ±5. **Acquis (Henri, 16/12) :** pas de parement derrière l'escalier (lambris peuplier ailleurs) ; pare-vapeur agrafé sur montants et traverses, scotché (face de l'ossature = X 0) ; crédence PVC étanche 5 mm côté cuisine. **Reste à relever** (fiche imprimable remise le 16/12, repères A1-A5 ruban à 1,10 m depuis l'angle avec t = Y + 920, B1-B2 traverses, C1-C3 sections, D1-D6 fenêtres, E1-E4 sol, niveau, aplomb) : bords de V1, V3, MC1, MC2, TR2, TR3, sections des bois, fenêtres (ouvrant ou fixe, étendue de Fen-S, habillage), composition et niveau du sol, aplomb du mur. Enjeu : toutes les fixations murales et au sol. Débloque D11, D15, D20.
 
 **D03 — T1 / L2.** Contexte : T1 maintenu (12/12). Problème : L2 passe sous la façade et le fond avec très peu de jeu. Options : A entailler L2 · B remonter T1 · C L2 en deux tronçons · (ou vérification à blanc sans changement). Enjeu : tiroir qui frotte. Conséquence : débit de L2 ou des pièces de T1.
 
