@@ -192,7 +192,7 @@ def c11(n):
             ("Plate-forme M5", f"{pb('M5')[1] - pb('M5')[0]:g} × {pb('M5')[3] - pb('M5')[2]:g}mm"),
             ("Rive au mur", f"Z {lib.mm(M.MEZZANINE['rive_z0'])}"), ("Nez oblique au mur gauche", "920mm"),
             ("Nez oblique au mur droit", "1230mm (82,32°)"), ("Plafond au mur gauche", f"Z {lib.mm(M.PLAFOND_Z)}")]
-    env = [("Frigo", "595 × 545 × 818mm"), ("Jeu latéral du frigo", "aucun"), ("Plan de travail", "CP Twin Okoumé 18mm"),
+    env = [("Frigo", "595 × 545 × 818mm"), ("Jeu latéral du frigo", f"{lib.mm(350 + M.PIECES['FRIGO'].box[2])} côté AP1, 0 côté CL2"), ("Plan de travail", "CP Twin Okoumé 18mm"),
            ("Dessus du plan de travail", "Z 900mm"), ("Nez de la mezzanine", "S1"), ("Porte la mezzanine", "R1"),
            ("Modèle", f"{len(M.PIECES)} boîtes (83 sans PL1 et PL2)")]
     pg.sec(b, 0, 0.97, "Chiffres clés"); y = 0.915
