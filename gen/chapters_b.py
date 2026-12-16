@@ -242,7 +242,7 @@ def c46(n):
     Re = lib.rects("EST", ("PT", "L7", "Tv4", "FRIGO", "CL2"))
     lib.cotes(pg, b, [(max(Re[k][0], -400), min(Re[k][1], 1000), 900) for k in ("PT", "L7", "Tv4", "FRIGO")], 1250, 45, minlen=40, maxrows=3, fs=5.4)
     lib.cotes(pg, b, [(Re[k][2], Re[k][3], Re[k][1]) for k in ("FRIGO", "CL2")], 420, 45, horiz=False, minlen=40, maxrows=2, fs=5.4)
-    lib.positions(b, [v for r in Re.values() for v in (max(r[0], -400), min(r[1], 1000))], [0, 850, 855, 882, 900, 1554], tol=45, tolx=85, fx=lambda v: f"{-v:g}", rot=0)
+    lib.positions(b, [v for r in Re.values() for v in (max(r[0], -400), min(r[1], 1000))], [0] + [v for r in Re.values() for v in r[2:]], tol=45, tolx=85, fx=lambda v: f"{-v:g}", rot=0)
     lib.clip(b, (-400, 1000), (-60, 1500), (0, 320))
     lib.side_labels(pg, b, items, xr=1070)
     ent = [(k, M.PIECES[k].desc) for k in M.PIECES if k in seen]
