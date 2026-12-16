@@ -25,10 +25,9 @@ class Plain(Page):
 
 @chap("0c", "Couverture")
 def cover(n):
-    """couverture « blueprint » : papier bleu, quadrillage de calque, traits clairs, cadre à repères de zones, cartouche"""
-    nb = CTX.get("couverture") == "nb"                                    # variante noir et blanc pour imprimante laser
-    pg = Plain(); f = pg.fig; BG, LN, AC = ("#ffffff", "#000000", "#444444") if nb else ("#0d3b78", "#e8f2ff", "#7fd0f5"); f.patch.set_facecolor(BG)
-    GR = "#888888" if nb else "#7aa4d8"
+    """couverture « blueprint » noir et blanc (imprimante laser) : fond blanc, quadrillage de calque gris, traits noirs, cadre à repères de zones, cartouche"""
+    pg = Plain(); f = pg.fig; BG, LN, AC = "#ffffff", "#000000", "#444444"; f.patch.set_facecolor(BG)
+    GR = "#888888"
     Wi, Hi = lib.W, lib.H
     g = f.add_axes((0, 0, 1, 1)); g.set_xlim(0, Wi); g.set_ylim(0, Hi); g.axis("off"); g.set_zorder(0)
     for i in range(int(Wi / 0.25) + 1):                                   # quadrillage : maille 0,25in, trait fort tous les 1in
@@ -71,10 +70,10 @@ def cover(n):
     # perspective sud-est
     g.text(0.75, 1.30, "NOTES", fontsize=7, weight="bold", color=AC, va="center")
     g.plot([0.75, 2.0], [1.16, 1.16], color=AC, lw=0.8)
-    for i, t in enumerate(("Cotes en millimètres.", "Mezzanine en transparence (hachures).", "Ossature du mur et fenêtres en gris clair." if nb else "Ossature du mur et fenêtres en bleu clair.")):
+    for i, t in enumerate(("Cotes en millimètres.", "Mezzanine en transparence (hachures).", "Ossature du mur et fenêtres en gris clair.")):
         g.text(0.75, 0.98 - i * 0.2, t, fontsize=6.8, color=LN, va="center")
     a = f.add_axes((0.30, 0.245, 0.665, 0.685)); a.set_aspect("equal"); a.axis("off"); a.set_zorder(2)
-    iso.draw_iso(pg, a, "SE", keys=KEYS_ESC, color_mode="blueprint_nb" if nb else "blueprint", ossature=True, fenetres=True)
+    iso.draw_iso(pg, a, "SE", keys=KEYS_ESC, color_mode="blueprint", ossature=True, fenetres=True)
     def cote3(p0, p1, off, txt):                                          # cote d'architecte dans la perspective
         q0 = tuple(u + v for u, v in zip(p0, off)); q1 = tuple(u + v for u, v in zip(p1, off))
         for p, q in ((p0, q0), (p1, q1)):

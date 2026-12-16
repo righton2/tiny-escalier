@@ -79,8 +79,7 @@ def bounds(cam, keys):
 
 def draw_iso(pg, a, cam, keys=None, color_mode="gris", ossature=False, fenetres=False, mezzanine=True,
              ylim=(-950, 1000), zmax=2200, ids=None):
-    """color_mode : 'gris' (gris du groupe), 'bois' (couverture bois), 'blueprint' (traits clairs sur fond bleu),
-    'blueprint_nb' (traits noirs sur fond blanc, gris clairs : impression laser noir et blanc)"""
+    """color_mode : 'gris' (gris du groupe), 'bois' (couverture bois), 'blueprint' (couverture : traits noirs sur fond blanc, gris clairs, impression laser noir et blanc)"""
     keys = list(keys or M.PIECES.keys())
     allpts = []
     pal = PAL.get(color_mode); bp = pal is not None
@@ -122,10 +121,6 @@ def draw_iso(pg, a, cam, keys=None, color_mode="gris", ossature=False, fenetres=
 
 M_OR = "#f28c28"
 
-# couverture blueprint : bleus par famille de pièces (marches claires, panneaux moyens, sapin sombre)
-BP = {"sol": "#134a86", "mur": "#144579", "oss": "#6fb3ea", "autre": "#2f6cb0", "PL": "#dbeaff",
-      "M": "#5b95d1", "PT": "#4d88c4", "ENV": "#1a4f8c",
-      "L": "#1f5a9c", "LM": "#1f5a9c", "Tv": "#1f5a9c", "Tm": "#1f5a9c", "Ta": "#1f5a9c", "FM": "#1f5a9c", "TQ": "#1f5a9c", "LL": "#1f5a9c"}
 
 def triad_iso(pg, a, cam, origin=None, L=None):
     """repère de la perspective : mêmes directions que le dessin, posé contre lui"""
@@ -165,8 +160,7 @@ def label_ids(pg, a, cam, ids, unit=None):
 
 _NB_SAPIN = "#bdbdbd"
 PAL = {
- "blueprint": dict(BP, ec="#e8f2ff", lw=0.45, bord="#8fb4de", oss_ec="#cfe6ff", oss_a=0.4, fen_fc="#9ed9ea", fen_ec="#e8f2ff", fen_a=0.5, s1="#7aa6d6", mz="#5b8fcf", mz_ec="#cfe6ff", mz_a=0.4),
- "blueprint_nb": dict(sol="#f5f5f5", mur="#fbfbfb", oss="#b5b5b5", autre="#ececec", PL="#8c8c8c", M="#d2d2d2", PT="#c6c6c6", ENV="#ffffff",
+ "blueprint": dict(sol="#f5f5f5", mur="#fbfbfb", oss="#b5b5b5", autre="#ececec", PL="#8c8c8c", M="#d2d2d2", PT="#c6c6c6", ENV="#ffffff",
                       **{g: _NB_SAPIN for g in ("L", "LM", "Tv", "Tm", "Ta", "FM", "TQ", "LL")},
                       ec="#000000", lw=0.55, bord="#777777", oss_ec="#555555", oss_a=0.55, fen_fc="#ffffff", fen_ec="#000000", fen_a=0.9,
                       s1="#c8c8c8", mz="#dcdcdc", mz_ec="#444444", mz_a=0.45),
