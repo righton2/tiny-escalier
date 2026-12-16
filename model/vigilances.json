@@ -123,24 +123,24 @@
   "code": "V16",
   "titre": "descente de charges de J8 et J9 sur le plan de travail",
   "probleme": "J8 et J9 (X 435–450, Y ≈ 63–250) et les étagères E3-E5 posent sur le plan, **au-dessus du frigo** ; avec une personne sur M7/M8 (≈ 150 kg, effet dynamique), la charge doit rejoindre le sol et l'ossature sans écraser le frigo ni faire fléchir le plan. CL2 est au sol (pas concernée).",
-  "solution": "Tv5 (reprise sous J8/J9, plate au-dessus du frigo), L7 (MC1 et MC2), Tv4 (AP1 d'un côté, **pied AP2 de l'autre (D07 validé 16/12)**), appui Tv6 côté escalier (X 0–435) ; **calcul de descente de charges à faire** sur la géométrie du §5. **Tv4 s'appuyait en v13 sur « Tv6 » : erreur, elles ne se touchent pas.** Reste à vérifier : la liaison haute (Tv4) et basse (sol) du pied AP2, réaction ≈ 55 kg en compression.",
-  "texte": "**Problème :** J8 et J9 (X 435–450, Y ≈ 63–250) et les étagères E3-E5 posent sur le plan, **au-dessus du frigo** ; avec une personne sur M7/M8 (≈ 150 kg, effet dynamique), la charge doit rejoindre le sol et l'ossature sans écraser le frigo ni faire fléchir le plan. CL2 est au sol (pas concernée). **Solution provisoire :** Tv5 (reprise sous J8/J9, plate au-dessus du frigo), L7 (MC1 et MC2), Tv4 (AP1 d'un côté, **pied AP2 de l'autre (D07 validé 16/12)**), appui Tv6 côté escalier (X 0–435) ; **calcul de descente de charges à faire** sur la géométrie du §5. **Tv4 s'appuyait en v13 sur « Tv6 » : erreur, elles ne se touchent pas.** Reste à vérifier : la liaison haute (Tv4) et basse (sol) du pied AP2, réaction ≈ 55 kg en compression.",
+  "solution": "Tv5 (reprise sous J8/J9, plate au-dessus du frigo), L7 (MC1 et MC2), Tv4 (AP1 d'un côté, **about sur Ta14 de l'autre**), appui Tv6 côté escalier (X 0–435) ; **calcul de descente de charges à faire** sur la géométrie du §5. **Tv4 s'appuyait en v13 sur « Tv6 » : erreur, elles ne se touchent pas.** Reste à vérifier : l'about sur Ta14 (taquet 18 × 18 collé sous M4, réaction ≈ 55 kg, cisaillement) et la vis de liaison. Repli : cornière acier ou alu (§4.6), équerre cachée, pied dans l'interstice Y 250–300 (visible).",
+  "texte": "**Problème :** J8 et J9 (X 435–450, Y ≈ 63–250) et les étagères E3-E5 posent sur le plan, **au-dessus du frigo** ; avec une personne sur M7/M8 (≈ 150 kg, effet dynamique), la charge doit rejoindre le sol et l'ossature sans écraser le frigo ni faire fléchir le plan. CL2 est au sol (pas concernée). **Solution provisoire :** Tv5 (reprise sous J8/J9, plate au-dessus du frigo), L7 (MC1 et MC2), Tv4 (AP1 d'un côté, **about sur Ta14 de l'autre**), appui Tv6 côté escalier (X 0–435) ; **calcul de descente de charges à faire** sur la géométrie du §5. **Tv4 s'appuyait en v13 sur « Tv6 » : erreur, elles ne se touchent pas.** Reste à vérifier : l'about sur Ta14 (taquet 18 × 18 collé sous M4, réaction ≈ 55 kg, cisaillement) et la vis de liaison. Repli : cornière acier ou alu (§4.6), équerre cachée, pied dans l'interstice Y 250–300 (visible).",
   "statut": "À VÉRIFIER"
  },
  {
   "code": "V17",
-  "titre": "appui avant de Tv4 au-dessus du frigo : portée et flèche",
-  "probleme": "le frigo occupe X 55–600 sur Y −345→250 : aucun pied sous le bord avant dans cette zone, et Tv4 y est limité à 27 de haut (pas de rail sur chant). **Portée libre ≈ 650 entre AP1 (Y −350) et le pied AP2 (Y 263–290)**. Flèche indicative d'un rail plat 27×45 : ≈ 6-7 mm sous 100 kg au milieu (jeu sous Tv4 : 37).",
-  "solution": "pied AP2 (sapin 27×45, du sol à Tv4, dans l'interstice Y 250–300, visible, à peindre comme l'escalier) côté escalier ; AP1 côté évier. **À définir :** vis de liaison haute (Tv4) et basse (sol) ; rail sur chant 27×45 (Z 837–882, jeu 19 au frigo, flèche ÷ 4,6) à décider ; compression du pied sans souci (≈ 1 t de charge critique pour 55 kg).",
-  "texte": "**Problème :** le frigo occupe X 55–600 sur Y −345→250 : aucun pied sous le bord avant dans cette zone, et Tv4 y est limité à 27 de haut (pas de rail sur chant). **Portée libre ≈ 650 entre AP1 (Y −350) et le pied AP2 (Y 263–290)**. Flèche indicative d'un rail plat 27×45 : ≈ 6-7 mm sous 100 kg au milieu (jeu sous Tv4 : 37). **Solution provisoire :** pied AP2 (sapin 27×45, du sol à Tv4, dans l'interstice Y 250–300, visible, à peindre comme l'escalier) côté escalier ; AP1 côté évier. **À définir :** vis de liaison haute (Tv4) et basse (sol) ; rail sur chant 27×45 (Z 837–882, jeu 19 au frigo, flèche ÷ 4,6) à décider ; compression du pied sans souci (≈ 1 t de charge critique pour 55 kg).",
+  "titre": "appui avant impossible sur le frigo",
+  "probleme": "le frigo occupe X 55–600 sur Y −345→250 : aucun pied sous le bord avant dans cette zone, et Tv4 y est resté à 27 de haut dans le modèle (frigo de 818 : un rail sur chant de 45 reste possible, à voir en D07). **Portée libre ≈ 650 entre AP1 (Y −350) et l'about sur Ta14 (Y 300)** ; en v13 elle était donnée à ≈ 600 entre AP1 et Tv6, appui inexistant. Flèche indicative d'un rail plat 27×45 : ≈ 6-7 mm sous 100 kg au milieu.",
+  "solution": "rail plat entre AP1 et Ta14, à vérifier en flèche et en résistance.",
+  "texte": "**Problème :** le frigo occupe X 55–600 sur Y −345→250 : aucun pied sous le bord avant dans cette zone, et Tv4 y est resté à 27 de haut dans le modèle (frigo de 818 : un rail sur chant de 45 reste possible, à voir en D07). **Portée libre ≈ 650 entre AP1 (Y −350) et l'about sur Ta14 (Y 300)** ; en v13 elle était donnée à ≈ 600 entre AP1 et Tv6, appui inexistant. Flèche indicative d'un rail plat 27×45 : ≈ 6-7 mm sous 100 kg au milieu. **Solution provisoire :** rail plat entre AP1 et Ta14, à vérifier en flèche et en résistance.",
   "statut": "À VÉRIFIER"
  },
  {
   "code": "V18",
   "titre": "jeu et ventilation du frigo",
-  "probleme": "le jeu au-dessus du frigo passe de 12 à 32 ; il reste 5 sous L7, Tv4, Tv5 et Tv6 (27 de haut). **À vérifier :** dégagement exigé par la notice du frigo.",
-  "solution": "pièces plates de 27 au plus au-dessus du frigo.",
-  "texte": "**Problème :** le jeu au-dessus du frigo passe de 12 à 32 ; il reste 5 sous L7, Tv4, Tv5 et Tv6 (27 de haut). **À vérifier :** dégagement exigé par la notice du frigo. **Solution provisoire :** pièces plates de 27 au plus au-dessus du frigo.",
+  "probleme": "frigo Beldeko encastrable sous plan 595 × 545 × 818 (notice reçue) : niche de 600 de large, ≥ 550 de profondeur et 820-900 de haut (ici 600 × 600 × 882), ventilation frontale par le socle > 200 cm². Jeu de 64 sous le plan et de 37 sous L7, Tv4, Tv5 et Tv6 (27 de haut), pieds au plus bas. **À vérifier :** socle dégagé (aucune plinthe devant), prise de courant accessible en permanence (pas derrière le frigo), charnière à droite (côté évier) ou porte réversible.",
+  "solution": "avant du frigo à X 600 (arrière à X 55), pieds au plus bas ; AP1 à Y −350 (niche de 600) ; pièces plates de 27 au plus au-dessus du frigo tant que D07 n'a pas tranché.",
+  "texte": "**Problème :** frigo Beldeko encastrable sous plan 595 × 545 × 818 (notice reçue) : niche de 600 de large, ≥ 550 de profondeur et 820-900 de haut (ici 600 × 600 × 882), ventilation frontale par le socle > 200 cm². Jeu de 64 sous le plan et de 37 sous L7, Tv4, Tv5 et Tv6 (27 de haut), pieds au plus bas. **À vérifier :** socle dégagé (aucune plinthe devant), prise de courant accessible en permanence (pas derrière le frigo), charnière à droite (côté évier) ou porte réversible. **Solution provisoire :** avant du frigo à X 600 (arrière à X 55), pieds au plus bas ; AP1 à Y −350 (niche de 600) ; pièces plates de 27 au plus au-dessus du frigo tant que D07 n'a pas tranché.",
   "statut": "À VÉRIFIER"
  },
  {
@@ -177,11 +177,11 @@
  },
  {
   "code": "V23",
-  "titre": "données matériau manquantes",
-  "probleme": "**Problème :** densité du Twin Okoumé et épaisseur réelle (18 nominal) inconnues : elles fixent le poids (hypothèse 8 kg/m²), les jeux (5 sous L7/Tv4) et la flèche. À relever sur la fiche du fournisseur.",
+  "titre": "données du CP okoumé du plan",
+  "probleme": "**Problème :** données du CP okoumé 18 reçues : densité 510 kg/m³ (fiche du panneau LM réf. 65508716, 27,45 kg), module de flexion 3 340 N/mm² et résistance 23,5 N/mm² dans le sens // (DoP Malvaux Marine Okoumé BS1088, à confirmer si c'est bien le produit LM). Poids du plan ≈ 6,4 kg (9,0 kg/m²). **À vérifier :** épaisseur réelle (18 nominal) au pied à coulisse à la réception.",
   "solution": "",
-  "texte": "**Problème :** densité du Twin Okoumé et épaisseur réelle (18 nominal) inconnues : elles fixent le poids (hypothèse 8 kg/m²), les jeux (5 sous L7/Tv4) et la flèche. À relever sur la fiche du fournisseur.",
-  "statut": "OUVERT"
+  "texte": "**Problème :** données du CP okoumé 18 reçues : densité 510 kg/m³ (fiche du panneau LM réf. 65508716, 27,45 kg), module de flexion 3 340 N/mm² et résistance 23,5 N/mm² dans le sens // (DoP Malvaux Marine Okoumé BS1088, à confirmer si c'est bien le produit LM). Poids du plan ≈ 6,4 kg (9,0 kg/m²). **À vérifier :** épaisseur réelle (18 nominal) au pied à coulisse à la réception.",
+  "statut": "À VÉRIFIER"
  },
  {
   "code": "V24",
