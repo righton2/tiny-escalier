@@ -9,7 +9,7 @@
    - **AUCUN PUSH SANS L'ACCORD D'HENRI** (prime sur tout le reste) : le prévenir avant (liste « fichier : changement ») et attendre son oui. « pousse » de sa part vaut accord pour ce qui a été listé.
    - **Écrire (push, après accord) :** si `add_repo` (push) a marché : `git -c push.negotiate=true push origin main`. **Sinon**, utiliser les outils du connecteur GitHub (`push_files`, un seul commit, uniquement les fichiers modifiés, branche `main`, contenu lu depuis le clone). Aucun identifiant ne se demande à Henri.
    - **Après tout push :** vérifier que le commit est bien sur `main` (`git ls-remote` ou `get_commit`), et le dire à Henri avec le message du commit.
-   - **Si ni push git ni connecteur ne marchent :** le dire en une phrase avec l'erreur exacte, livrer les fichiers modifiés en zip, ne pas insister.
+   - **Si ni push git ni connecteur ne marchent :** le dire en une phrase avec l'erreur exacte, proposer la connexion des connecteurs disponibles. Si push impossible, alors livrer les fichiers modifiés en zip, pour push par un autre chat.
    - Un seul chat pousse à la fois : `git pull` juste avant de modifier ; pousser seulement quand `check.py` passe ET qu'Henri a donné son accord.
    Puis lancer `python3 tools/check.py` et `python3 gen/build.py --status`. Répondre en 5 lignes : contrôles, chapitres, décisions en attente. Ne rien générer d'autre.
 2. Ensuite, traiter UNIQUEMENT la prochaine action donnée par Henri :
