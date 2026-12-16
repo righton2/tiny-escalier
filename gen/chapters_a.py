@@ -25,74 +25,17 @@ class Plain(Page):
 
 @chap("0c", "Couverture")
 def cover(n):
-    """couverture « blueprint » noir et blanc (imprimante laser) : fond blanc, quadrillage de calque gris, traits noirs, cadre à repères de zones, cartouche"""
-    pg = Plain(); f = pg.fig; BG, LN, AC = "#ffffff", "#000000", "#444444"; f.patch.set_facecolor(BG)
-    GR = "#888888"
-    Wi, Hi = lib.W, lib.H
-    g = f.add_axes((0, 0, 1, 1)); g.set_xlim(0, Wi); g.set_ylim(0, Hi); g.axis("off"); g.set_zorder(0)
-    for i in range(int(Wi / 0.25) + 1):                                   # quadrillage : maille 0,25in, trait fort tous les 1in
-        mj = i % 4 == 0; g.plot([i * 0.25] * 2, [0, Hi], color=GR, lw=0.55 if mj else 0.25, alpha=0.35 if mj else 0.18, zorder=0)
-    for i in range(int(Hi / 0.25) + 1):
-        mj = i % 4 == 0; g.plot([0, Wi], [i * 0.25] * 2, color=GR, lw=0.55 if mj else 0.25, alpha=0.35 if mj else 0.18, zorder=0)
-    for m, lw in ((0.25, 1.4), (0.40, 0.5)):                              # double cadre
-        g.add_patch(Rectangle((m, m), Wi - 2 * m, Hi - 2 * m, fc="none", ec=LN, lw=lw, zorder=1))
-    nx, ny = 8, 6                                                         # repères de zones : 1-8 en haut et en bas, A-F à gauche et à droite
-    for i in range(nx + 1):
-        x = 0.40 + (Wi - 0.80) * i / nx
-        g.plot([x, x], [0.25, 0.40], color=LN, lw=0.5, zorder=1); g.plot([x, x], [Hi - 0.40, Hi - 0.25], color=LN, lw=0.5, zorder=1)
-        if i < nx:
-            xm = x + (Wi - 0.80) / nx / 2
-            for y in (0.325, Hi - 0.325): g.text(xm, y, str(i + 1), color=LN, fontsize=6.5, ha="center", va="center")
-    for j in range(ny + 1):
-        y = 0.40 + (Hi - 0.80) * j / ny
-        g.plot([0.25, 0.40], [y, y], color=LN, lw=0.5, zorder=1); g.plot([Wi - 0.40, Wi - 0.25], [y, y], color=LN, lw=0.5, zorder=1)
-        if j < ny:
-            ym = y + (Hi - 0.80) / ny / 2
-            for x in (0.325, Wi - 0.325): g.text(x, ym, "FEDCBA"[j], color=LN, fontsize=6.5, ha="center", va="center")
-    # titre
-    g.text(0.75, 7.0, "E S C A L I E R", fontsize=30, weight="bold", color=LN, va="center")
-    g.text(0.75, 6.35, "T I N Y", fontsize=30, weight="bold", color=LN, va="center")
-    g.plot([0.75, 3.0], [5.95, 5.95], color=AC, lw=1.6)
-    g.text(0.75, 5.6, "Étude complète — plan A850", fontsize=13, color=AC, va="center")
-    # cartouche (bas à droite)
-    x0, x1, y0, y1, ym = 5.85, Wi - 0.40, 0.40, 1.90, 1.30
-    g.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=BG, ec=LN, lw=1.2, zorder=2)); g.plot([x0, x1], [ym, ym], color=LN, lw=0.8, zorder=3)
-    g.text(x0 + 0.15, (ym + y1) / 2, "ESCALIER TINY", fontsize=17, weight="bold", color=LN, va="center", zorder=3)
-    g.text(x1 - 0.15, (ym + y1) / 2, "ÉTUDE COMPLÈTE\nPLAN A850", fontsize=8.5, weight="bold", color=AC, va="center", ha="right", zorder=3, linespacing=1.4)
-    cell = [("OUVRAGE", "escalier le long du mur gauche vers la mezzanine"), ("DIMENSIONS", "L 850mm × P 1250mm × H 2030mm"),
-            ("CONTENU", "plans, fixation, éléments, débit, mise en œuvre"), ("ÉDITION", f"version {M.VERSION}\ncotes en mm")]
-    cw = (x1 - x0) / len(cell)
-    for i, (t, v) in enumerate(cell):
-        cx = x0 + i * cw
-        if i: g.plot([cx, cx], [y0, ym], color=LN, lw=0.8, zorder=3)
-        g.text(cx + 0.1, ym - 0.13, t, fontsize=5.8, weight="bold", color=AC, va="center", zorder=3)
-        g.text(cx + 0.1, ym - 0.3, "\n".join(lib.textwrap.wrap(v, 22)) if "\n" not in v else v, fontsize=6.6, color=LN, va="top", zorder=3, linespacing=1.35)
-    # perspective sud-est
-    g.text(0.75, 1.30, "NOTES", fontsize=7, weight="bold", color=AC, va="center")
-    g.plot([0.75, 2.0], [1.16, 1.16], color=AC, lw=0.8)
-    for i, t in enumerate(("Cotes en millimètres.", "Mezzanine en transparence (hachures).", "Ossature du mur et fenêtres en gris clair.")):
-        g.text(0.75, 0.98 - i * 0.2, t, fontsize=6.8, color=LN, va="center")
-    a = f.add_axes((0.30, 0.245, 0.665, 0.685)); a.set_aspect("equal"); a.axis("off"); a.set_zorder(2)
-    iso.draw_iso(pg, a, "SE", keys=KEYS_ESC, color_mode="blueprint", ossature=True, fenetres=True)
-    def cote3(p0, p1, off, txt):                                          # cote d'architecte dans la perspective
-        q0 = tuple(u + v for u, v in zip(p0, off)); q1 = tuple(u + v for u, v in zip(p1, off))
-        for p, q in ((p0, q0), (p1, q1)):
-            s, t = iso.proj("SE", *p), iso.proj("SE", *q); a.plot([s[0], t[0]], [s[1], t[1]], color=AC, lw=0.5, zorder=9)
-        t0, t1 = iso.proj("SE", *q0), iso.proj("SE", *q1)
-        a.annotate("", xy=t1, xytext=t0, arrowprops=dict(arrowstyle="<->", lw=0.8, color=AC, shrinkA=0, shrinkB=0), zorder=9)
-        ang = math.degrees(math.atan2(t1[1] - t0[1], t1[0] - t0[0])); ang = ang + 180 if ang > 90 or ang < -90 else ang
-        a.text((t0[0] + t1[0]) / 2, (t0[1] + t1[1]) / 2, txt, rotation=ang, color=AC, fontsize=7.5, weight="bold", ha="center", va="center", zorder=10,
-               bbox=dict(fc=BG, ec="none", pad=1.5))
-    cote3((0, 850, 0), (1250, 850, 0), (0, 260, 0), "1250")
-    cote3((1250, 0, 0), (1250, 850, 0), (260, 0, 0), "850")
-    cote3((1250, 850, 0), (1250, 850, M.MEZZANINE["plancher_z"][1]), (260, 0, 0), str(M.MEZZANINE["plancher_z"][1]))
-    xl, yl = a.get_xlim(), a.get_ylim(); a.set_xlim(xl[0] - 120, xl[1] + 60); a.set_ylim(yl[0] - 60, yl[1])
-    ox, oy = a.get_xlim()[0] + 330, a.get_ylim()[0] + 330                  # repère X Y Z, blanc, en bas à gauche du dessin
-    for d, nom in (((1, 0, 0), "X"), ((0, 1, 0), "Y"), ((0, 0, 1), "Z")):
-        dx, dy = iso.proj("SE", *d); dx0, dy0 = iso.proj("SE", 0, 0, 0); vx, vy = (dx - dx0) * 260, (dy - dy0) * 260
-        a.annotate("", xy=(ox + vx, oy + vy), xytext=(ox, oy), arrowprops=dict(arrowstyle="->", lw=1.0, color=LN, shrinkA=0, shrinkB=0), zorder=9)
-        a.text(ox + vx * 1.25, oy + vy * 1.25, nom, color=LN, fontsize=8, weight="bold", ha="center", va="center", zorder=9)
-    g.text(Wi - 0.55, Hi - 0.62, "perspective sud-est", fontsize=7.5, color=AC, ha="right", va="center", style="italic")
+    pg = Plain(); f = pg.fig; f.patch.set_facecolor("#f6f1e6")
+    f.text(0.06, 0.78, "E S C A L I E R", fontsize=30, weight="bold", color="#222")
+    f.text(0.06, 0.70, "T I N Y", fontsize=30, weight="bold", color="#222")
+    f.patches.append(Rectangle((0.06, 0.675), 0.2, 0.004, transform=f.transFigure, fc=lib.GOLD, ec="none"))
+    f.text(0.06, 0.63, "Étude complète — plan A850", fontsize=13, color="#444")
+    for i, (a, b) in enumerate((("Ouvrage", "escalier le long du mur gauche vers la mezzanine"), ("Dimensions", "L 850mm × P 1250mm × H 2030mm"),
+                                ("Contenu", "plans, fixation, éléments, débit, mise en œuvre"), ("Édition", f"version {M.VERSION}"))):
+        f.text(0.06, 0.52 - i * 0.05, a, fontsize=8, weight="bold", color=lib.GOLD); f.text(0.16, 0.52 - i * 0.05, b, fontsize=8, color="#333")
+    a = f.add_axes((0.34, 0.06, 0.64, 0.88)); a.set_aspect("equal"); a.axis("off")
+    iso.draw_iso(pg, a, "SE", keys=KEYS_ESC, color_mode="bois", ossature=True, fenetres=True)
+    iso.triad_iso(pg, a, "SE", (a.get_xlim()[0] + 220, a.get_ylim()[0] + 250), 250)
     return [pg]
 
 @chap("0s", "Sommaire", late=True)
@@ -192,9 +135,9 @@ def c11(n):
             ("Plate-forme M5", f"{pb('M5')[1] - pb('M5')[0]:g} × {pb('M5')[3] - pb('M5')[2]:g}mm"),
             ("Rive au mur", f"Z {lib.mm(M.MEZZANINE['rive_z0'])}"), ("Nez oblique au mur gauche", "920mm"),
             ("Nez oblique au mur droit", "1230mm (82,32°)"), ("Plafond au mur gauche", f"Z {lib.mm(M.PLAFOND_Z)}")]
-    env = [("Frigo", "600 × 600 × 850mm"), ("Jeu latéral du frigo", "aucun"), ("Plan de travail", "CP Twin Okoumé 18mm"),
+    env = [("Frigo", "595 × 545 × 818mm"), ("Jeu latéral du frigo", "aucun"), ("Plan de travail", "CP Twin Okoumé 18mm"),
            ("Dessus du plan de travail", "Z 900mm"), ("Nez de la mezzanine", "S1"), ("Porte la mezzanine", "R1"),
-           ("Modèle", f"{len(M.PIECES)} boîtes (83 sans PL1 et PL2)")]
+           ("Modèle", f"{len(M.PIECES)} boîtes (82 sans PL1 et PL2)")]
     pg.sec(b, 0, 0.97, "Chiffres clés"); y = 0.915
     for k, v in cles: pg.kv(b, 0, y, k, v, xv=0.5, fs=7.2, fil=0.02); y -= 0.04
     y -= 0.04; pg.sec(b, 0, y, "Environnement"); y -= 0.055
