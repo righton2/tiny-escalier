@@ -79,37 +79,41 @@ def bounds(cam, keys):
 
 def draw_iso(pg, a, cam, keys=None, color_mode="gris", ossature=False, fenetres=False, mezzanine=True,
              ylim=(-950, 1000), zmax=2200, ids=None):
-    """color_mode : 'gris' (gris du groupe), 'bois' (couverture)"""
+    """color_mode : 'gris' (gris du groupe), 'bois' (couverture bois), 'blueprint' (traits clairs sur fond bleu),
+    'blueprint_nb' (traits noirs sur fond blanc, gris clairs : impression laser noir et blanc)"""
     keys = list(keys or M.PIECES.keys())
     allpts = []
+    pal = PAL.get(color_mode); bp = pal is not None
+    EC, LW = (pal["ec"], pal["lw"]) if bp else ("#333", 0.25)
     # sol (plancher Z=0) : bande de repère
     floor = [(0, ylim[0]), (1400, ylim[0]), (1400, ylim[1]), (0, ylim[1])]
-    a.add_patch(Polygon([proj(cam, x, y, 0) for x, y in floor], fc="#e8e8e8" if color_mode == "gris" else "#efe9dc", ec="#aaa", lw=0.3, zorder=0.5))
+    a.add_patch(Polygon([proj(cam, x, y, 0) for x, y in floor], fc=pal["sol"] if bp else "#e8e8e8" if color_mode == "gris" else "#efe9dc", ec=pal["bord"] if bp else "#aaa", lw=0.3, zorder=0.5))
     # mur gauche : plan X = 0 (+ prismes d'ossature X -45 -> 0)
     wall = [(0, ylim[0], 0), (0, ylim[1], 0), (0, ylim[1], zmax), (0, ylim[0], zmax)]
-    a.add_patch(Polygon([proj(cam, *p) for p in wall], fc="#f3f3f3" if color_mode == "gris" else "#ebe6da", ec="#bbb", lw=0.3, zorder=0.6))
+    a.add_patch(Polygon([proj(cam, *p) for p in wall], fc=pal["mur"] if bp else "#f3f3f3" if color_mode == "gris" else "#ebe6da", ec=pal["bord"] if bp else "#bbb", lw=0.3, zorder=0.6))
     if ossature:
         for k, (d, y0, y1, z0, z1, sec, role) in M.OSSATURE.items():
             yy0, yy1 = max(y0, ylim[0]), min(y1, ylim[1]); zz1 = min(z1, zmax)
             if yy0 < yy1 and z0 < zz1:
-                solid(a, cam, [(-45, yy0), (0, yy0), (0, yy1), (-45, yy1)], z0, zz1, M_OR, ec="#a55a00", lw=0.25, z=0.8, alpha=0.45)
+                solid(a, cam, [(-45, yy0), (0, yy0), (0, yy1), (-45, yy1)], z0, zz1, pal["oss"] if bp else M_OR, ec=pal["oss_ec"] if bp else "#a55a00", lw=0.25, z=0.8, alpha=pal["oss_a"] if bp else 0.45)
     if fenetres:
         for k, (y0, y1, z0, z1) in M.FENETRES.items():
             a.add_patch(Polygon([proj(cam, -1, y0, z0), proj(cam, -1, y1, z0), proj(cam, -1, y1, z1), proj(cam, -1, y0, z1)],
-                                fc="#9ed9ea", ec="#3b8aa3", lw=0.6, alpha=0.65, zorder=0.9))
+                                fc=pal["fen_fc"] if bp else "#9ed9ea", ec=pal["fen_ec"] if bp else "#3b8aa3", lw=0.6, alpha=pal["fen_a"] if bp else 0.65, zorder=0.9))
     for i, k in enumerate(order(cam, keys)):
         p = M.PIECES[k]
-        if color_mode == "bois": col = WOOD["Sapin"] if p.mat.startswith("Sapin") else mat_color(p.mat)
+        if bp: col = pal.get(p.grp, pal["autre"])
+        elif color_mode == "bois": col = WOOD["Sapin"] if p.mat.startswith("Sapin") else mat_color(p.mat)
         else: col = M.GROUPES[p.grp][0]
         if k == "FRIGO" and color_mode == "bois": col = "#fafafa"
-        solid(a, cam, piece_poly(k), p.box[4], p.box[5], col, z=2 + i * 1e-3)
+        solid(a, cam, piece_poly(k), p.box[4], p.box[5], col, ec=EC, lw=LW, z=2 + i * 1e-3)
     if mezzanine:                                        # au-dessus de tout : peinte en dernier, en transparence
         P = M.MEZZANINE; xm = 1400; yn = max(ylim[0], min(y for _, y in P["plancher_poly"])); g = color_mode == "gris"
-        solid(a, cam, [(0, M.pi(0, 0) - 80), (xm, M.pi(xm) - 80), (xm, M.pi(xm)), (0, 0)], P["S1_z"][0], P["S1_z"][1], "#b8b8b8" if g else "#cfa968", z=4.0, alpha=0.55)
-        solid(a, cam, [(0, 0), (xm, M.pi(xm)), (xm, yn), (0, yn)], P["plancher_z"][0], P["plancher_z"][1], "#c9c9c9" if g else "#d9c9a8", ec="#777", z=4.1, alpha=0.45, hatch="////" if g else None)
+        solid(a, cam, [(0, M.pi(0, 0) - 80), (xm, M.pi(xm) - 80), (xm, M.pi(xm)), (0, 0)], P["S1_z"][0], P["S1_z"][1], pal["s1"] if bp else "#b8b8b8" if g else "#cfa968", ec=EC, lw=LW, z=4.0, alpha=0.55)
+        solid(a, cam, [(0, 0), (xm, M.pi(xm)), (xm, yn), (0, yn)], P["plancher_z"][0], P["plancher_z"][1], pal["mz"] if bp else "#c9c9c9" if g else "#d9c9a8", ec=pal["mz_ec"] if bp else "#777", z=4.1, alpha=pal["mz_a"] if bp else 0.45, hatch="////" if g or bp else None)
         if cam == "SE":                                  # platines au sud du nez : devant S1
             for k in M.PLATINES:
-                if k in keys: solid(a, cam, piece_poly(k), M.PIECES[k].box[4], M.PIECES[k].box[5], M.GROUPES[M.PIECES[k].grp][0] if g else mat_color(M.PIECES[k].mat), z=4.5)
+                if k in keys: solid(a, cam, piece_poly(k), M.PIECES[k].box[4], M.PIECES[k].box[5], pal["PL"] if bp else M.GROUPES[M.PIECES[k].grp][0] if g else mat_color(M.PIECES[k].mat), ec=EC, lw=LW, z=4.5)
     a.iso_keys = keys
     pts = [proj(cam, x, y, z) for x in (0, 1400) for y in ylim for z in (0, zmax)]
     xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
@@ -117,6 +121,11 @@ def draw_iso(pg, a, cam, keys=None, color_mode="gris", ossature=False, fenetres=
     return a
 
 M_OR = "#f28c28"
+
+# couverture blueprint : bleus par famille de pièces (marches claires, panneaux moyens, sapin sombre)
+BP = {"sol": "#134a86", "mur": "#144579", "oss": "#6fb3ea", "autre": "#2f6cb0", "PL": "#dbeaff",
+      "M": "#5b95d1", "PT": "#4d88c4", "ENV": "#1a4f8c",
+      "L": "#1f5a9c", "LM": "#1f5a9c", "Tv": "#1f5a9c", "Tm": "#1f5a9c", "Ta": "#1f5a9c", "FM": "#1f5a9c", "TQ": "#1f5a9c", "LL": "#1f5a9c"}
 
 def triad_iso(pg, a, cam, origin=None, L=None):
     """repère de la perspective : mêmes directions que le dessin, posé contre lui"""
@@ -153,3 +162,12 @@ def label_ids(pg, a, cam, ids, unit=None):
         p = visible_point(cam, k, a.iso_keys)
         if p and lib.auto_label(pg, a, k, p, unit=unit, fs=6.5): posees.append(k)
     return posees
+
+_NB_SAPIN = "#bdbdbd"
+PAL = {
+ "blueprint": dict(BP, ec="#e8f2ff", lw=0.45, bord="#8fb4de", oss_ec="#cfe6ff", oss_a=0.4, fen_fc="#9ed9ea", fen_ec="#e8f2ff", fen_a=0.5, s1="#7aa6d6", mz="#5b8fcf", mz_ec="#cfe6ff", mz_a=0.4),
+ "blueprint_nb": dict(sol="#f5f5f5", mur="#fbfbfb", oss="#b5b5b5", autre="#ececec", PL="#8c8c8c", M="#d2d2d2", PT="#c6c6c6", ENV="#ffffff",
+                      **{g: _NB_SAPIN for g in ("L", "LM", "Tv", "Tm", "Ta", "FM", "TQ", "LL")},
+                      ec="#000000", lw=0.55, bord="#777777", oss_ec="#555555", oss_a=0.55, fen_fc="#ffffff", fen_ec="#000000", fen_a=0.9,
+                      s1="#c8c8c8", mz="#dcdcdc", mz_ec="#444444", mz_a=0.45),
+}

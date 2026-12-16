@@ -24,7 +24,9 @@ def run(refs, verbose=True):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--status", action="store_true"); ap.add_argument("--only"); ap.add_argument("-o", default=f"Escalier Tiny - étude complète v{M.VERSION}.pdf")
-    ap.add_argument("--sheets"); a = ap.parse_args()
+    ap.add_argument("--sheets")
+    ap.add_argument("--couverture", choices=("bleu", "nb"), default="bleu", help="couverture blueprint : bleu (écran) ou nb (imprimante laser noir et blanc)")
+    a = ap.parse_args(); CTX["couverture"] = a.couverture
     if a.status:
         for r, (t, f, late) in CH.items(): print(("FAIT  " if f else "STUB  ") + f"{r:6s} {t}" + ("  [2 passes]" if late else ""))
         return 0
