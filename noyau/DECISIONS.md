@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | | **A. Relevés sur place (tu mesures, le chat corrige le modèle)** | | | | |
 | D01 | Cotes mezzanine et S1 (V8) | — | ●●● | 4, 14, 19, 48 | FAIT (16/12) ; reste le contrôle des vis hautes 4×30 dans S1 de 35 |
-| D02 | Relevé ossature, fenêtres, plancher (V24, V13) | — | ●●● | 11-13, 17, 49 | EN COURS (relevé intégré 17/12) |
+| D02 | Relevé ossature, fenêtres, plancher (V24, V13) | — | ●●● | 11-13, 17, 49 | EN COURS (relevé 17/12 intégré) |
 | | **B. Trancher les décisions** | | | | |
 | D03 | Tiroir T1 et lisse L2 (V25) | — | ●● | 22, 49 | À FAIRE |
 | D04 | Liaison M4/plan : W1, W2 à 17° (V3) | — | ●● | 20, 32-33, 48 | À FAIRE |
@@ -14,13 +14,13 @@
 | D06 | Finition du plan (V22, V19) | — | ●● | 32, 46, 49 | À FAIRE |
 | D07 | Appui avant de Tv4 : pied visible AP2 (V17) | D05 | ●●● | 18-19, 32-33, 48 | FAIT (16/12) ; reste vis du pied et rail (voir fiche) |
 | D08 | Tenue de CL2 posée seule | — | ●●● | 6, 9, 46 | À FAIRE |
-| D09 | Convention « 84 boîtes » | — | ● | 4, 26-31, 53 | À FAIRE |
+| D09 | Convention « 85 boîtes » | — | ● | 4, 26-31, 53 | À FAIRE |
 | D10 | Platines : vis basses et dépassement (V6, V5) | D01 | ●● | 19-20, 48 | À FAIRE |
 | D11 | Vis de Tm6 (V10) | D02 | ●● | 15-16, 48 | À FAIRE |
 | D12 | Planchers des niches N1/N2 (V1) | — | ●● | 23, 48 | À FAIRE |
 | D13 | Linteau de J6 (V7) | — | ●● | 23, 48 | À FAIRE |
 | D14 | Porte PP : paumelles et jeu (V9) | — | ●● | 20, 22, 48 | À FAIRE |
-| D29 | Erreurs et incohérences à corriger (liste du 17/12) | — ; point 10-11 : D02 | ●●● | — | EN COURS (29.1, 29.2, 29.10, 29.11 faits) |
+| D29 | Erreurs et incohérences à corriger (liste du 17/12) | — ; point 10-11 : D02 | ●●● | — | FAIT (14 points sur 14, 17/12) |
 | | **C. Meuble cuisine, AP1, Tv5** | | | | |
 | D15 | Évier, Fen-C, réseaux (KC1, KC2, KC7) | D02 | ●●● | 34-35 | À FAIRE |
 | D16 | Structure et façade du meuble (KC3, KC4) | D15 | ●● | 34-35 | À FAIRE |
@@ -43,11 +43,11 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 ## Fiches
 
-**D01 — Mezzanine et S1 (FAIT 16/12, relevé au mètre par Henri).** Dessus du plancher 2030 ; CP 14 (dessous 2016) ; dessous de S1 1934 ; épaisseur de S1 en Y **35** (et non 80) ; rive au mur 1905. Modèle : `MEZZANINE` (plancher_z 2016-2030, S1_z 1934-2016, S1_ep 35, S1_poly recalculé). Conséquences : dernière contremarche 230 inchangée ; vis hautes des platines (Z 1955, 1980) à 21 du bord bas de S1 ; **vis 4×30 dans 35 d'épaisseur : réserve de 5 mm à la sortie, à contrôler (vis 4×25 possible)**.
+**D01 — Mezzanine et S1 (FAIT 16/12, relevé au mètre par Henri).** Dessus du plancher 2030 ; CP 14 (dessous 2016) ; dessous de S1 1934 ; épaisseur de S1 en Y **35** (et non 80) ; rive au mur 1905. Modèle : `MEZZANINE` (plancher_z 2016-2030, S1_z 1934-2016, S1_ep 35, S1_poly recalculé). Conséquences : dernière contremarche 230 inchangée ; vis hautes des platines (Z 1955, 1980) à 21 du bord bas de S1 ; **vis 4×30 dans 35 d'épaisseur : 4×30 moins 3 de platine = 27 dans le bois, réserve ≈ 8 mm : 4×30 conservées, à contrôler au montage**.
 
-**D02 — Ossature (EN COURS, relevé de Henri du 17/12 intégré).** Acquis 16/12 : pas de parement derrière l'escalier (lambris peuplier ailleurs) ; pare-vapeur agrafé et scotché (face de l'ossature = X 0) ; crédence PVC 5 côté cuisine. **Relevé 17/12 :** MC2, MC1, V1, V3, TR3, TR2 recalés (cotes → `OSSATURE`), bois 35 × 80, MC2 visible sur 5 seulement hors cloison SDB, Fen-S étendue (→ `FENETRES`), deux fenêtres ouvrantes en bascule (charnières en bas), plancher peuplier 24 sur solives non localisées. **Reste :** bord sud et haut de Fen-C ; vis F10-F13 trop près du bord de V3 recalé ; Z de F2-F5 à recentrer dans TR2 recalée ; longueur des vis de sol (V13). Débloque D11, D15, D20.
+**D02 — Ossature (EN COURS, relevé de Henri du 17/12 intégré sauf Fen-C en hauteur).** Acquis 16/12 : pas de parement derrière l'escalier (lambris peuplier ailleurs) ; pare-vapeur agrafé et scotché (face de l'ossature = X 0) ; crédence PVC 5 côté cuisine. **Relevé 17/12 :** MC2 (35 dont 5 visibles, 30 dans la cloison SDB à découper, pas de tuyau) ; Fen-C Y −915 → −195 ; MC1, V1, V3, TR2, TR3 recalés, bois 35 × 80, Fen-S étendue (cotes → `OSSATURE`, `FENETRES`) ; fenêtres ouvrantes en bascule (charnières en bas) ; plancher peuplier 24 sur solives non localisées. **Reste :** haut de Fen-C (relevé Z 1736, modèle 1695) et bord sud (7 mm devant MC1) ; F10-F13 à recaler sur V3 et Z de F2-F5 dans TR2 ; vis de sol (V13) ; repères A5, B1, C1-C3, D1, D3, D4 non exploités. Débloque D11, D15, D20.
 
-**D03 — T1 / L2.** Contexte : T1 maintenu (12/12). Problème : L2 passe sous la façade et le fond avec très peu de jeu. Options : A entailler L2 · B remonter T1 · C L2 en deux tronçons · (ou vérification à blanc sans changement). Enjeu : tiroir qui frotte. Conséquence : débit de L2 ou des pièces de T1.
+**D03 — T1 / L2.** Contexte : T1 maintenu (12/12). Problème : L2 passe sous la façade et le fond avec très peu de jeu. Options : A entailler L2 · B façade T1 raccourcie de 5 par le bas et caisse remontée de 5 · C L2 raccourcie à X 836–1238 · (ou vérification à blanc sans changement). Enjeu : tiroir qui frotte. Conséquence : débit de L2 ou des pièces de T1.
 
 **D04 — W1/W2.** Contexte : rétablies (12/12), proposées en 4×50 en biais ≈ 17° (limite 21°) + colle PU. Problème : faible marge dans le chant de M4. Options : vis en biais · colle PU seule. Enjeu : liaison PTa/M4. Conséquence : perçage et ordre de pose.
 
@@ -81,7 +81,7 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 **D19 — Géométriser le meuble, AP1 et Tv5.** Contexte : J8/J9 et E3-E5 posent sur le plan au-dessus du frigo (≈ 150 kg avec une personne sur M7/M8, effet dynamique). Travail : à partir de KC1-KC7, ajouter meuble cuisine, AP1 et Tv5 dans `model.py`, calculer la descente de charges, vérifier la flèche de Tv4 ; `check.py` à 0 collision (comptes de boîtes à mettre à jour). Enjeu : sécurité de la volée 2. Conséquence : peut rouvrir D07, D18.
 
-**D20 — L7.** Contexte : lisse arrière, ancrée dans MC1 et MC2 seulement, avant frigo et plan. Problème : entraxes et position des vis ; **MC2 visible sur 5 seulement hors cloison SDB (relevé 17/12) : vis en biais, découpe de la cloison ou pied côté SDB** ; pare-vapeur percé (patchs). Enjeu : seul ancrage mural du plan. Conséquence : non démontable une fois le frigo en place.
+**D20 — L7.** Contexte : lisse arrière, ancrée dans MC1 et MC2 seulement, avant frigo et plan. Problème : entraxes et position des vis ; MC2 : 5 visibles seulement hors cloison SDB (relevé 17/12) ; pare-vapeur percé (patchs). Enjeu : seul ancrage mural du plan. Conséquence : non démontable une fois le frigo en place.
 
 **D21 — Mise en page.** Contexte : demandes graphiques d'Henri dans `noyau/MAQUETTE.md`. Méthode : un chat par lot (A charte, B repère et lecture, C cotes et vis, D contenu) ; les lots n'attendent pas D01-D20. Relecture finale une fois la géométrie figée : chapitre par chapitre (1.4 à 1.7, perspectives, coupes, couverture, 2.2 avec la photo du nez à joindre par Henri), planches de 4 pages. Lot C (15/12) : cotes par élément et report des positions sur les axes (1.4-1.7, 2.1, 2.2, 3.1 en 3 pages, 3.2, 3.3, 4.1-4.3, 4.6), vis par type (3.1, 3.2) ; hypothèse à confirmer : vis 4×40 de M5 à X 13,5mm (axe de FM1) ; reste à positionner : 4×30 et 4×25 (platines), L7 (V21), Tv2-Tv1. Enjeu : lisibilité au montage.
 
@@ -97,21 +97,21 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 **D28 — Fiches pas à pas.** Contexte : le chap. 6 (7 phases) commence au repérage ; découpe et assemblage des caissons en atelier absents, phase 4 surchargée. Travail : une fiche par étape (pièces par ID, vis type et nombre, zoom coté tiré du modèle, contrôle avant de continuer, rappel des vigilances). Question à trancher : une astérisque *Vn par document au lieu d'une seule pour l'ensemble. Enjeu : montage sans jongler entre documents.
 
-**D29 — Erreurs et incohérences à corriger (EN COURS, repérées le 17/12 ; 29.1, 29.2, 29.10, 29.11 corrigés).** Contexte : relecture croisée de `model.py`, des vigilances, de cette liste et du noyau. Chaque point est à confirmer puis corriger, partout où il apparaît.
+**D29 — Erreurs et incohérences à corriger (EN COURS, repérées le 17/12 ; 14 points sur 14 corrigés, 29.10 et 29.11 par le relevé D02).** Contexte : relecture croisée de `model.py`, des vigilances, de cette liste et du noyau. Chaque point est à confirmer puis corriger, partout où il apparaît.
 - ●●● **29.1 Section de AP2 (CORRIGÉ 17/12 : 27×45, X 555–600).** `PIECES['AP2']` : matériau « Sapin 27×45 », boîte 27×27 (X 573–600, Y 263–290). NOYAU §2 et V17 disent 27×45 ; fiche D07 dit 27×45 et X 555–600. Choisir la section, aligner boîte, textes et débit (la section du débit est déduite de la boîte). Le flambement « ≈ 1 t » correspond à 27×45 ; en 27×27 : ≈ 0,6 t (Euler, E 10 000, L 837, articulé).
 - ●●● **29.2 Flèche de Tv4 (CORRIGÉ 17/12).** D07 et V17 : « divisée par ≈ 4,6, ≈ 1,5 mm sur chant ». Une 27×45 retournée de plat à chant gagne (45/27)² ≈ 2,8 ; 4,6 = (45/27)³, valable seulement à largeur constante. Ordre de grandeur (100 kg au milieu, L 650, E 10 000, appuis simples) : ≈ 7,6 mm à plat, **≈ 2,7 mm sur chant**. Recalculer, corriger D07 et V17.
-- ●● **29.3 Section de Ta1 et Ta3.** Matériau « Sapin 18×18 », boîtes 15×18 (Y 235–250). `notes.json` A19 dit déjà 15×18.
-- ●● **29.4 V25, repli C.** Le tronçon « X 450–452 » de L2 ferait 2 mm de long ; des vis de sol de L2 (X 500, 700) tombent dans la partie supprimée. Repli à redéfinir avant D03.
-- ●● **29.5 V25, repli B.** « Remonter T1 de 5 (façade Z 35–245) » : le haut ne bouge pas, c'est une façade raccourcie de 5. Reformuler ou recoter avant D03.
-- ●● **29.6 Réserve des vis hautes dans S1.** D01 et V8 : « réserve de 5 » (35 − 30) sans déduire la platine de 3, alors que V6 la déduit. Réserve ≈ 8 ; à recalculer.
-- ● **29.7 Rôle de Ta1 à Ta13** (16 taquets, a/b compris) : tous « Ta14 : about de Tv4 (v14) » (rechercher-remplacer qui a débordé). Imprimé dans les tableaux du PDF.
-- ● **29.8 Rôle de J3 et J5** : « Joue (J6 : fenêtre Y 390–535,5 × Z 1117–1314) », description de J6 recopiée.
-- ● **29.9 Rôle de E1, E2, E6** : « E3-E5 coupées au nez (Π+3) », description de E3-E5 recopiée.
+- ●● **29.3 Section de Ta1 et Ta3 (CORRIGÉ 17/12 : 15×18, déjà tranché en A19).** Matériau « Sapin 18×18 », boîtes 15×18 (Y 235–250). `notes.json` A19 dit déjà 15×18.
+- ●● **29.4 V25, repli C (CORRIGÉ 17/12 : L2 en un seul tronçon X 836–1238, vis X 900, 1100, 1225).** Le tronçon « X 450–452 » de L2 ferait 2 mm de long ; des vis de sol de L2 (X 500, 700) tombent dans la partie supprimée. Repli à redéfinir avant D03.
+- ●● **29.5 V25, repli B (CORRIGÉ 17/12 : façade raccourcie par le bas, caisse remontée).** « Remonter T1 de 5 (façade Z 35–245) » : le haut ne bouge pas, c'est une façade raccourcie de 5. Reformuler ou recoter avant D03.
+- ●● **29.6 Réserve des vis hautes dans S1 (CORRIGÉ 17/12 : ≈ 8 mm).** D01 et V8 : « réserve de 5 » (35 − 30) sans déduire la platine de 3, alors que V6 la déduit. Réserve ≈ 8 ; à recalculer.
+- ● **29.7 (CORRIGÉ 17/12, rôles déduits de la géométrie) Rôle de Ta1 à Ta13** (16 taquets, a/b compris) : tous « Ta14 : about de Tv4 (v14) » (rechercher-remplacer qui a débordé). Imprimé dans les tableaux du PDF.
+- ● **29.8 (CORRIGÉ 17/12) Rôle de J3 et J5** : « Joue (J6 : fenêtre Y 390–535,5 × Z 1117–1314) », description de J6 recopiée.
+- ● **29.9 (CORRIGÉ 17/12) Rôle de E1, E2, E6** : « E3-E5 coupées au nez (Π+3) », description de E3-E5 recopiée.
 - ●● **29.10 Raccords sur MC1 (CORRIGÉ 17/12 par le relevé D02).** TR3 et R1 commencent à Y −165, TR6 à TR8 finissent à Y −165 : c'est l'axe de MC1 (−182 → −148), pas sa face. R1 est dite « entre MC1 et V1 ».
 - ● **29.11 Largeur de MC1 (CORRIGÉ 17/12 par le relevé D02).** Section « 35 en Y », bornes −182 → −148 = 34.
-- ● **29.12 Renvois périmés dans les vigilances** (imprimées au chap. 7) : « §5 » (V16, V25), « §6 » (V24), « §7 » (V13, V24), « §9.2 » (V21, V26), « §4.6 » (V22) viennent de l'ancienne numérotation.
-- ● **29.13 Titre de D09** : « 84 boîtes » alors que le modèle et la fiche disent 85.
-- ● **29.14 NOYAU périmé** : §3 « prochaine action : D01 » (faite) et « liste D01–D26 » (elle va jusqu'à D29) ; §1 « ≈ 40 pages » contre 51 au §3.
+- ● **29.12 (CORRIGÉ 17/12) Renvois périmés dans les vigilances** (imprimées au chap. 7) : « §5 » (V16, V25), « §6 » (V24), « §7 » (V13, V24), « §9.2 » (V21, V26), « §4.6 » (V22) viennent de l'ancienne numérotation.
+- ● **29.13 (CORRIGÉ 17/12) Titre de D09** : « 84 boîtes » alors que le modèle et la fiche disent 85.
+- ● **29.14 (CORRIGÉ 17/12) NOYAU périmé** : §3 « prochaine action : D01 » (faite) et « liste D01–D26 » (elle va jusqu'à D29) ; §1 « ≈ 40 pages » contre 51 au §3.
 
 ## Contrôles au montage (sans décision à prendre)
 V4 rigidité de la volée 1 avant collage · V12 gêne éventuelle de TQ1 sur E5 · V20 avant-trous, jamais de vis dans le chant.
