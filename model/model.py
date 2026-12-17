@@ -49,7 +49,7 @@ PIECES = {
     'J5': P('J', 'CP peuplier 15', 'Joue', (435,450,562.5,835,27,1104), 'Joue sous M5, côté nord'),
     'J6': P('J', 'CP peuplier 15', 'Joue', (435,450,375,562.5,27,1329), 'Joue (J6 : fenêtre Y 390–535,5 × Z 1117–1314)'),
     'J7': P('J', 'CP peuplier 15', 'Joue unique en gradins C7-C8', (435,450,250,375,27,1554), 'Ex J7+J9+J8 ; trois boîtes en collision'),
-    'CL2': P('CL', 'CP peuplier 15', 'Cloison nord de C7', (0,435,250,265,27,1554), 'Au sol ; entaille 27×70 pour FM2'),
+    'CL2': P('CL', 'CP peuplier 15', 'Cloison nord de C7', (0,435,250,265,27,1554), 'Au sol ; entaille 27×70 pour FM2 ; étayée au montage (D08)'),
     'CM7': P('CM', 'CP 12', 'Contremarche / cloison', (0,435,363,375,1102,1554), ''),
     'E6': P('E', 'CP 12', 'Étagère', (27,435,363,562.5,1090,1102), 'Étagère de penderie, sur Ta12 et Ta13'),
     'CM6': P('CM', 'CP 12', 'Contremarche / cloison', (27,435,550.5,562.5,1102,1329), ''),
@@ -221,3 +221,4 @@ def tiroirs():
         out += [(f"T{i}-flanc a", "CP 12 (hyp.)", "Flanc de caisse", (y1 - y0, h, 12)), (f"T{i}-flanc b", "CP 12 (hyp.)", "Flanc de caisse", (y1 - y0, h, 12)),
                 (f"T{i}-arrière", "CP 12 (hyp.)", "Arrière de caisse", (x1 - x0 - 24, h, 12)), (f"T{i}-fond", "CP 6 (hyp.)", "Fond de caisse", (y1 - y0, x1 - x0, 6))]
     return out
+
