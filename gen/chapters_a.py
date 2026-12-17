@@ -23,6 +23,9 @@ class Plain(Page):
     def __init__(self):
         self.fig = plt.figure(figsize=(lib.W, lib.H)); self.texts = []; self.titre = ""
 
+CONTENU = {"A": "vues, support, éléments, plan de travail", "B": "liste des éléments, débit, calepinage",
+           "C": "fixations, ordre de pose", "D": "meuble cuisine, vigilances"}
+
 @chap("0c", "Couverture")
 def cover(n):
     """couverture « blueprint » noir et blanc (imprimante laser) : fond blanc, quadrillage de calque gris, traits noirs, cadre à repères de zones, cartouche"""
@@ -53,14 +56,14 @@ def cover(n):
     g.text(0.75, 7.0, "E S C A L I E R", fontsize=30, weight="bold", color=LN, va="center")
     g.text(0.75, 6.35, "T I N Y", fontsize=30, weight="bold", color=LN, va="center")
     g.plot([0.75, 3.0], [5.95, 5.95], color=AC, lw=1.6)
-    g.text(0.75, 5.6, "Étude complète — plan A850", fontsize=13, color=AC, va="center")
+    g.text(0.75, 5.6, f"{CTX['vol']} — {CTX['noms'][CTX['vol']]}" if CTX["vol"] else "Étude complète — plan A850", fontsize=13, color=AC, va="center")
     # cartouche (bas à droite)
     x0, x1, y0, y1, ym = 5.85, Wi - 0.40, 0.40, 1.90, 1.30
     g.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=BG, ec=LN, lw=1.2, zorder=2)); g.plot([x0, x1], [ym, ym], color=LN, lw=0.8, zorder=3)
     g.text(x0 + 0.15, (ym + y1) / 2, "ESCALIER TINY", fontsize=17, weight="bold", color=LN, va="center", zorder=3)
-    g.text(x1 - 0.15, (ym + y1) / 2, "ÉTUDE COMPLÈTE\nPLAN A850", fontsize=8.5, weight="bold", color=AC, va="center", ha="right", zorder=3, linespacing=1.4)
+    g.text(x1 - 0.15, (ym + y1) / 2, f"DOCUMENT {CTX['vol']}\nPLAN A850" if CTX["vol"] else "ÉTUDE COMPLÈTE\nPLAN A850", fontsize=8.5, weight="bold", color=AC, va="center", ha="right", zorder=3, linespacing=1.4)
     cell = [("OUVRAGE", "escalier le long du mur gauche vers la mezzanine"), ("DIMENSIONS", "L 850mm × P 1250mm × H 2030mm"),
-            ("CONTENU", "plans, fixation, éléments, débit, mise en œuvre"), ("ÉDITION", f"version {lib.EDITION}\ncotes en mm")]
+            ("CONTENU", CONTENU.get(CTX["vol"], "plans, fixation, éléments, débit, mise en œuvre")), ("ÉDITION", f"version {lib.EDITION}\ncotes en mm")]
     cw = (x1 - x0) / len(cell)
     for i, (t, v) in enumerate(cell):
         cx = x0 + i * cw
@@ -97,9 +100,10 @@ def cover(n):
 
 @chap("0s", "Sommaire", late=True)
 def sommaire(n):
-    from reg import CH
+    from reg import CH, VOLS, LIMINAIRES
     pg = Page("Sommaire", "", n, sub="Chapitres et pages"); a = pg.ax(equal=False); a.set_xlim(0, 1); a.set_ylim(0, 1)
-    items = [(r, t) for r, (t, fn, _) in CH.items() if fn and r not in ("0c",)]
+    refs = VOLS[CTX["vol"]][1].split(",") if CTX["vol"] else list(CH)
+    items = [(r, CH[r][0]) for r in refs if CH[r][1] and r != "0c"]
     CHAP = {"1": "L'ouvrage", "2": "Support", "3": "Fixation", "4": "Éléments", "5": "Débit et calepinage"}
     hs, ls, gap = 0.032, 0.0245, 0.007          # pas : titre de chapitre, section, espace entre chapitres
     y, last = 0.985, None
@@ -111,7 +115,7 @@ def sommaire(n):
         pg.text(a, 1.0, y, str(p), fontsize=9.5, weight="bold", va="center", ha="right")
         a.plot([0, 1], [y - 0.0135, y - 0.0135], color=lib.GOLD, lw=0.8); y -= hs
     for r, t in items:
-        p = CTX["pages"].get(r, ""); top = r.split(".")[0]
+        g = CTX["pages"].get(r); p = lib.lieu(g)[1] if g else ""; top = r.split(".")[0]
         if r.startswith("0"):                    # pages liminaires : sans numéro
             pg.text(a, 0.0, y, t, fontsize=8, weight="bold", va="center"); pg.text(a, 1.0, y, str(p), fontsize=8, va="center", ha="right")
             a.plot([0, 1], [y - 0.0115, y - 0.0115], color="#d4d4d0", lw=0.4); y -= ls; continue
@@ -135,7 +139,7 @@ def lecture(n):
          ("Vue NORD", "depuis la cuisine (horizontal −X : le mur est à droite)."),
          ("Vue de DESSUS", "depuis le plafond (vertical −Y : mezzanine en haut)."),
          ("Nez oblique", "Y = 0,1348·X (7,68°)."),
-         ("Vigilance", "Un repère *Vn signale un point à vérifier, détaillé au chapitre 7.")]
+         ("Vigilance", "Un repère *Vn signale un point à vérifier, détaillé au chapitre 7 (document D, Suivi).")]
     y = 0.925
     for k, t in R:
         ls = lib.textwrap.wrap(t, 125)
@@ -156,7 +160,7 @@ def lecture(n):
         pg.text(a, x + 0.05, yy, f"{g} — {names[g]}", fontsize=7, va="center")
     a.add_patch(Rectangle((0.0, 0.07), 0.04, 0.026, fc="#f28c28", ec="#a55a00", alpha=0.6)); pg.text(a, 0.05, 0.083, "Ossature du mur (orange)", fontsize=7, va="center")
     a.add_patch(Rectangle((0.33, 0.07), 0.04, 0.026, fc="#9ed9ea", ec="#3b8aa3", alpha=0.7)); pg.text(a, 0.38, 0.083, "Fenêtres Fen-C et Fen-S (bleu)", fontsize=7, va="center")
-    pg.note("CONSEIL", "Ordre de lecture : 1 ouvrage, 2 support, 3 fixation, 4 éléments, 5 débit, 6 mise en œuvre, 7 vigilances.")
+    pg.note("CONSEIL", "Quatre documents : A Plans et légendes, B Débit et achats, C Fabrication et pose, D Suivi (vigilances).")
     return [pg]
 
 # ------------------------------------------------------------------ chapitre 1

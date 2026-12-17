@@ -33,6 +33,8 @@
 | D23 | Relecture croisée par ton collègue | D22 | ●● | tout | À FAIRE |
 | D24 | Jalon v15 | D23 | ● | — | À FAIRE |
 | D25 | PDF final (feu vert) | D24 | ●●● | tout | À FAIRE |
+| D27 | Découpage du PDF en 4 documents (`gen/reg.py` : VOLS) | — | ● | tout | FAIT (17/12) |
+| D28 | Document C : fiches de fabrication et de pose, une par étape | D01-D20, D27 | ●●● | C | À FAIRE (avant D23) |
 | | **E. Reporté** | | | | |
 | D26 | Garde-corps (V15) | à voir plus tard | ●●● | 7, 46, 48 | REPORTÉ |
 
@@ -52,7 +54,7 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 **D06 — Finition.** Options : A époxy + PU bi-composant (recommandée) · B stratifié compact collé · C vernis marine. Enjeu : noyau peuplier sensible à l'eau (découpe d'évier, chants). Conséquence : achat, poids, épaisseur (B).
 
-**D07 — Appui avant de Tv4 (FAIT 16/12 : pied visible AP2).** Contexte : rail avant plat (27) au-dessus du frigo, jeu sous Tv4 de 37 ; Tv4 bute sur Ta14 mais n'y repose pas (la charge ≈ 55 kg ne passait que par des vis dans un taquet 18×18 collé). Quatre solutions comparées (schéma du 16/12) : about sur Ta14, équerre cachée (traction dans le CP de M4), cornière, **pied visible (retenu)**. Décision : **AP2** = pied sapin 27×45, X 573–600, Y 263–290, Z 0–837, dans l'interstice Y 250–300, à peindre comme l'escalier ; Ta14 reste en cadrage de N4 et en butée de positionnement. Charge critique de flambement ≈ 1 t pour ≈ 55 kg. Modèle : 85 boîtes (83 sans PL1/PL2), V16 et V17 réécrites. **Rail Tv4 sur chant 27×45 (VALIDÉ 16/12)** : X 573–600, Z 837–882, jeu 19 au frigo, flèche divisée par ≈ 4,6 (≈ 1,5 mm sous 100 kg, indicatif) ; dégagement de la notice à confirmer (V18). **Reste à décider :** vis de liaison haute (sous Tv4) et basse (sol : dépend du plancher, D02).
+**D07 — Appui avant de Tv4 (FAIT 16/12 : pied visible AP2).** Contexte : rail avant plat (27) au-dessus du frigo, jeu sous Tv4 de 37 ; Tv4 bute sur Ta14 mais n'y repose pas (la charge ≈ 55 kg ne passait que par des vis dans un taquet 18×18 collé). Quatre solutions comparées (schéma du 16/12) : about sur Ta14, équerre cachée (traction dans le CP de M4), cornière, **pied visible (retenu)**. Décision : **AP2** = pied sapin 27×45, X 555–600, Y 263–290, Z 0–837, dans l'interstice Y 250–300, à peindre comme l'escalier ; Ta14 reste en cadrage de N4 et en butée de positionnement. Charge critique de flambement ≈ 1 t pour ≈ 55 kg. Modèle : 85 boîtes (83 sans PL1/PL2), V16 et V17 réécrites. **Rail Tv4 sur chant 27×45 (VALIDÉ 16/12)** : X 573–600, Z 837–882, jeu 19 au frigo, flèche divisée par ≈ 4,6 (≈ 1,5 mm sous 100 kg, indicatif) ; dégagement de la notice à confirmer (V18). **Reste à décider :** vis de liaison haute (sous Tv4) et basse (sol : dépend du plancher, D02).
 
 **D08 — CL2.** Contexte : au sol, posée en premier (phase 4), porte Tv6. Problème : tenue avant liaison non vérifiée. Enjeu : basculement au montage. Conséquence : fixation au sol ou étai provisoire, ordre de pose.
 
@@ -91,6 +93,8 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 **D25 — PDF final.** Seulement sur « feu vert », quand les étapes précédentes sont closes : « Escalier Tiny - étude complète v15.pdf », généré et envoyé.
 
 **D26 — Garde-corps.** Bord sud de M5 ouvert côté salon. Risque de chute ; reporté, à dessiner avant usage de l'escalier.
+
+**D28 — Fiches pas à pas.** Contexte : le chap. 6 (7 phases) commence au repérage ; découpe et assemblage des caissons en atelier absents, phase 4 surchargée. Travail : une fiche par étape (pièces par ID, vis type et nombre, zoom coté tiré du modèle, contrôle avant de continuer, rappel des vigilances). Question à trancher : une astérisque *Vn par document au lieu d'une seule pour l'ensemble. Enjeu : montage sans jongler entre documents.
 
 ## Contrôles au montage (sans décision à prendre)
 V4 rigidité de la volée 1 avant collage · V12 gêne éventuelle de TQ1 sur E5 · V20 avant-trous, jamais de vis dans le chant.

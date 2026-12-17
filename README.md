@@ -21,7 +21,8 @@ Cloner ce dépôt, `git pull`, lire `noyau/NOYAU.md` et suivre sa procédure. `D
 ## Utilisation
 ```
 python3 tools/check.py                         # doit afficher « Tous les contrôles passent »
-python3 gen/build.py --status                  # chapitres FAIT / STUB
+python3 gen/build.py --status                  # documents A-D et chapitres
+python3 gen/build.py -d sortie                 # les 4 PDF (A Plans, B Débit, C Pose, D Suivi)
 python3 gen/build.py --only 1.4,1.5 -o t.pdf   # test d'un chapitre
 ```
 Modifier le modèle par **remplacement ciblé** dans `model/model.py`, jamais par réécriture. Les scripts ne persistent pas d'un chat à l'autre : cloner ce dépôt (ou le joindre) au début de chaque chat.

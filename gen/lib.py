@@ -21,7 +21,18 @@ def _edition():
         return f"{M.VERSION}.{git('rev-list', '--count', base + '..HEAD')}" if base else str(M.VERSION)
     except (OSError, subprocess.CalledProcessError): return str(M.VERSION)
 EDITION = _edition()
-FOOT = f"Escalier Tiny - étude complète v{EDITION} - plan A850 - cotes en mm"
+def pied():
+    v = CTX["vol"]; doc = f"{v} {CTX['noms'][v]} - " if v else ""
+    return f"Escalier Tiny - {doc}v{EDITION} - plan A850 - cotes en mm"
+def lieu(g):
+    """page globale -> (document, page dans ce document) ; ("", g) hors découpage (--only)"""
+    d = [(deb, v) for v, deb in CTX["debuts"].items() if deb <= g]
+    if not d: return "", g
+    deb, v = max(d); return v, g - deb + 1
+def folio(g, depuis):
+    """renvoi vers la page g écrit sur la page « depuis » : « p.4 » dans le même document, sinon « B p.4 »"""
+    v, p = lieu(g)
+    return f"p.{p}" if v == lieu(depuis)[0] else f"{v} p.{p}"
 DRAW = (0.04, 0.13, 0.92, 0.77)          # x, y, w, h (fraction) ; bas 0.13 : en dessous = encadrés
 
 def mm(v):
@@ -74,8 +85,8 @@ class Page:
         t0 = f.text(0.03, 0.967, f"{ref}  {titre}", color="white", fontsize=12, va="center", weight="bold")
         if sub:                                   # sous-titre : dans le bandeau noir, en bas à droite (charte, lot A)
             self.texts += [t0, f.text(0.97, 0.9445, sub, color="#d9c98f", fontsize=7.5, ha="right", va="center")]
-        f.text(0.03, 0.02, FOOT, fontsize=7, color="#555")
-        f.text(0.97, 0.02, str(n), fontsize=8, ha="right", color="#555")
+        f.text(0.03, 0.02, pied(), fontsize=7, color="#555")
+        f.text(0.97, 0.02, str(lieu(n)[1]), fontsize=8, ha="right", color="#555")
 
     def ax(self, rect=DRAW, equal=True):
         a = self.fig.add_axes(rect)
@@ -243,7 +254,7 @@ def table(pg, a, cols, rows, widths, y0=0.97, rh=0.052, fs=7.5):
 
 # ---- ajouts : graduations, cotes, encadrés, astérisques, coupes --------------------------------------------
 NOTE_COL = {"CONSEIL": "#4f9d5d", "INFO": "#3b78b0", "NE PAS OUBLIER": "#d9b500", "ATTENTION": "#c0504d"}
-CTX = {"pages": {}, "total": 0, "elem": {}, "vu": {}}   # 1re passe : réf -> page ; ID -> page du tableau ; ID -> pages des plans
+CTX = {"pages": {}, "total": 0, "elem": {}, "vu": {}, "vol": "", "noms": {}, "debuts": {}}   # 1re passe : réf -> page ; ID -> page du tableau ; ID -> pages des plans
 
 def ticks(a, xt, yt, xl="", yl="", xfmt=None, yfmt=None):
     a.axis("on")
@@ -425,6 +436,13 @@ def side_labels(pg, a, items, xl=None, xr=None, mid=None, fs=6.2):
             a.plot(*p, marker="o", ms=1.6, color="#000", zorder=9)
             pg.texts.append(t)
 
+def renvois(gs, depuis):
+    """colonne « voir » : pages groupées par document (« 7,9 », « C p.8,9 », « 17, C p.4 »)"""
+    d = {}
+    for g in gs:
+        v, p = lieu(g); d.setdefault("" if v == lieu(depuis)[0] else f"{v} p.", []).append(str(p))
+    return ", ".join(k + ",".join(ps) for k, ps in d.items()) or "—"
+
 def legend(pg, rect, entries, ref, page, note="", xn=0.20):
     """légende encadrée : ID en gras, nom, page du tableau (« p. ») et autres plans montrant l'élément (« voir »)"""
     for e in entries: CTX["vu"].setdefault(e[0], set()).add(page)
@@ -433,9 +451,9 @@ def legend(pg, rect, entries, ref, page, note="", xn=0.20):
     fs = min(6.5, rh * hin * 72 * 0.62); used = rh * (len(entries) + (1 if note else 0)) + 0.3 / hin
     a.add_patch(Rectangle((0, 1 - used), 1, used, fc="none", ec="#555", lw=0.7))
     a.add_patch(Rectangle((0, 1 - 0.22 / hin), 1, 0.22 / hin, fc="#222", ec="none"))
-    for x, s, ha in ((0.03, "LÉGENDE", "left"), (0.83, "tableau", "right"), (0.97, "voir", "right")):
+    for x, s, ha in ((0.03, "LÉGENDE", "left"), (0.78, "tableau", "right"), (0.97, "voir", "right")):
         pg.text(a, x, 1 - 0.11 / hin, s, fontsize=6.5, color="white", weight="bold", va="center", ha=ha)
-    nmax = int(rect[2] * W * 0.46 * (0.83 - xn) / 0.63 / (fs * 0.0075))      # xn : début de la colonne « nom »
+    nmax = int(rect[2] * W * 0.46 * (0.78 - xn) / 0.58 / (fs * 0.0075))      # xn : début de la colonne « nom »
     y = 1 - 0.26 / hin
     for i, e in enumerate(entries):
         k, name = e[0], u(e[1]); y -= rh
@@ -444,8 +462,8 @@ def legend(pg, rect, entries, ref, page, note="", xn=0.20):
         if len(name) > nmax: name = name[:nmax - 1].rstrip() + "…"
         pg.text(a, 0.03, y + rh / 2, f"{k} :", fontsize=fs, weight="bold", va="center")
         pg.text(a, xn, y + rh / 2, name, fontsize=fs, va="center")
-        pg.text(a, 0.83, y + rh / 2, f"p.{tab}" if tab else "—", fontsize=fs, va="center", ha="right")
-        pg.text(a, 0.97, y + rh / 2, ",".join(f"{p}" for p in autres[:2]) or "—", fontsize=fs, va="center", ha="right")
+        pg.text(a, 0.78, y + rh / 2, folio(tab, page) if tab else "—", fontsize=fs, va="center", ha="right")
+        pg.text(a, 0.97, y + rh / 2, renvois(autres[:2], page), fontsize=fs, va="center", ha="right")
     if note: pg.text(a, 0.03, y - rh / 2, note, fontsize=fs, va="center", color="#555", style="italic")
 
 # ---- cotes et vis (maquette lot C) ------------------------------------------------------------------------

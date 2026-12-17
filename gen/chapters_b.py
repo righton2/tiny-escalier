@@ -69,7 +69,7 @@ def c33(n):
                    mz=[(-1400, 0, *M.MEZZANINE["plancher_z"]), (-1400, 0, *M.MEZZANINE["S1_z"])], avant=mur, extra=extra, sol=True)
     legende_coupes(p2, (i3, i4), "3.3", n + 1, note="orange : ossature ; bleu : fenêtre")
     p2.triad(p2.fig.axes[0], None, [(-1, 0, "Y"), (0, 1, "Z")], 0, cote="gauche"); p2.triad(p2.fig.axes[1], None, [(-1, 0, "X"), (0, 1, "Z")], 0)
-    p2.note("INFO", "Les coupes A et B regardent vers le nord (vue SUD) ; C se voit depuis l'est ; D depuis le nord, mur à droite, ossature en orange. La coupe E (horizontale) est au chapitre 2.1.")
+    p2.note("INFO", "Les coupes A et B regardent vers le nord (vue SUD) ; C se voit depuis l'est ; D depuis le nord, mur à droite, ossature en orange. La coupe E (horizontale) est au chapitre 2.1 (document A).")
     return [p1, p2]
 
 @chap("3.4", "Tableau des fixations")
@@ -430,7 +430,7 @@ def c7(n):
     V = json.load(open(os.path.join(os.path.dirname(__file__), "..", "model", "vigilances.json"), encoding="utf-8"))
     rows = []
     for v in V:
-        ref = M.ANCRES.get(v["code"]); pgn = CTX["pages"].get(ref, "?")
-        rows.append([v["code"], v["titre"], v["texte"].replace("**", ""), v["statut"], f"p. {pgn}"])
+        ref = M.ANCRES.get(v["code"]); g = CTX["pages"].get(ref); pg_ = lib.folio(g, n) if g else "?"
+        rows.append([v["code"], v["titre"], v["texte"].replace("**", ""), v["statut"], pg_])
     return table_pages("7", "Points de vigilance", n, ["Réf.", "Sujet", "Texte intégral", "Statut", "Astérisque"], rows, [.05, .14, .64, .09, .08], fs=6.6, ratio=0.90, sub="Texte, statut et page de chaque astérisque",
                        note=("INFO", "Chaque repère *Vn apparaît une seule fois dans le dossier ; la dernière colonne donne sa page."))
