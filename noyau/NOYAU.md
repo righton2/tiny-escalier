@@ -6,11 +6,7 @@
 ## PROCÉDURE « Applique le noyau » (déclencheur court : « Applique le noyau (righton2/tiny-escalier) : Dxx » ; Dxx = fiche de `noyau/DECISIONS.md` ; une demande en clair marche aussi)
 1. **Accès au dépôt righton2/tiny-escalier (public en lecture ; écriture selon le type de chat) :**
    - **Lire / exécuter :** `git clone https://github.com/righton2/tiny-escalier /home/claude/tiny-escalier` (sinon dans le dossier de travail), puis `git pull` : toujours partir de la dernière version de `main`. Si un outil `add_repo` existe, l'utiliser avec `access: "push"`.
-   - **AUCUN PUSH SANS L'ACCORD D'HENRI** (prime sur tout le reste) : le prévenir avant (liste « fichier : changement ») et attendre son oui. « pousse » de sa part vaut accord pour ce qui a été listé.
-   - **Écrire (push, après accord) :** si `add_repo` (push) a marché : `git -c push.negotiate=true push origin main`. **Sinon**, utiliser les outils du connecteur GitHub (`push_files`, un seul commit, uniquement les fichiers modifiés, branche `main`, contenu lu depuis le clone). Aucun identifiant ne se demande à Henri.
-   - **Après tout push :** vérifier que le commit est bien sur `main` (`git ls-remote` ou `get_commit`), et le dire à Henri avec le message du commit.
-   - **Si le push échoue :** appliquer l'escalade de §4 (connecteur d'abord, zip + patch + lien en dernier recours).
-   - Un seul chat pousse à la fois : `git pull` juste avant de modifier ; pousser seulement quand `check.py` passe ET qu'Henri a donné son accord.
+   - **Écrire :** uniquement selon les règles de push (point 4). **AUCUN PUSH SANS L'ACCORD D'HENRI** (prime sur tout le reste).
    Puis lancer `python3 tools/check.py` et `python3 gen/build.py --status`. Répondre en 5 lignes : contrôles, chapitres, décisions en attente. Ne rien générer d'autre.
 2. Ensuite, traiter UNIQUEMENT la prochaine action donnée par Henri :
    - **a** décisions en attente (`noyau/DECISIONS.md`) : point par point, sans générer ;
@@ -19,19 +15,31 @@
    - **d** PDF final : seulement si Henri écrit « feu vert ».
    Sans action précise : proposer a, b, c ou d et attendre.
 3. Règles du chat : le dépôt est la seule source des cotes ; modifications par remplacement ciblé, jamais réécriture complète ; après chaque modification du modèle : check.py, puis prévenir Henri et demander s'il faut pousser ; valider avant de générer ; archives non utilisées sauf demande ; scripts et rendus ne persistent pas d'un chat à l'autre.
-4. **Quand Henri dit « pousse » (ou équivalent)** — règles impératives :
+4. **RÈGLES DE PUSH** (impératives ; déclencheur : « pousse » ou équivalent). Henri a accordé l'accès complet au dépôt : un échec de push est anormal et ne se contourne jamais en silence.
+   **A. Accord** — **AUCUN PUSH SANS L'ACCORD D'HENRI** (prime sur tout le reste) ; « pousse » de sa part vaut accord pour ce qui a été listé.
+   - Dès que `check.py` passe : afficher la liste « à pousser » (fichier : changement en une ligne) et la liste « non validé / douteux », puis poser la question avec l'outil de choix (AskUserQuestion ou équivalent), 2 boutons **VALIDER** / **ANNULER**. Sans outil de boutons : demander de répondre VALIDER ou ANNULER.
+   - **VALIDER** : pousser les fichiers listés, vérifier le commit sur `main`, confirmer.
+   - **ANNULER** : ne rien pousser ; résumer les actions non poussées (une ligne numérotée chacune), puis pour CHACUNE demander « mettre en attente ? » avec 2 boutons **OUI** / **NON** (4 questions au plus par appel, enchaîner).
+     - **OUI** : l'ajouter à `noyau/DECISIONS.md` (nouveau Dxx, état EN ATTENTE, fiche assez précise pour refaire le changement). OUI vaut accord pour pousser cette seule mise à jour de la liste.
+     - **NON** : point abandonné ; annuler la modification locale, ne plus le proposer.
+   - Toute autre réponse (texte libre, pas de réponse) = pas d'accord : ne rien pousser.
+   **B. Périmètre** — ce qui est poussé
    - **Ne pousser QUE ce qu'Henri et le chat ont validé ensemble.** Avant tout push, présenter la liste « à pousser » (fichier : changement en une ligne) et la liste « non validé / douteux ».
    - **Doute ou oubli** (point modifié mais jamais validé, point dont Henri n'a pas parlé, changement non écrit dans model.py, fichier touché par accident) : ne pas le pousser, le signaler à Henri et lui proposer explicitement « oui, mettre à jour » ou « non, laisser en l'état », puis attendre sa réponse.
    - **Pousser un lot = l'appliquer à TOUT le document.** Les PDF de contrôle (chapitres témoins) servent à la mise au point. Au « pousse » / VALIDER : étendre les modifications validées à tous les chapitres concernés, contrôler le document complet (`check.py`, 0 chevauchement), pousser, **sans générer ni livrer de nouveau PDF de contrôle**. Le PDF final reste soumis au « feu vert ».
    - **Même règle pour toute décision ou relevé validé (Dxx, mesure d'Henri).** Au « pousse », la modification doit être effective sur **toutes les pages où l'élément apparaît** (vues et coupes, tableaux, calepinage, ordre de pose, vigilances, fiche 1.1), pas seulement sur les vues de contrôle. Avant de dire « effectif partout » : (1) chercher dans le PDF complet (`pdftotext`) les **anciennes valeurs** et les identifiants concernés, lister les pages ; (2) distinguer **appliqué au modèle et aux pages** de **seulement noté** (ex. acquis d'un relevé, texte de vigilance) et le dire à Henri ; (3) `git pull` juste avant le push et vérifier qu'un autre chat n'a pas écrasé du travail déjà poussé (comparer les fichiers touchés avec la version précédente).
+   **C. Exécution**
    - Étapes : (a) `git status` + diff ; (b) `python3 tools/check.py` — en cas d'échec, ne rien pousser, expliquer et proposer une solution ; (c) si décision validée ou modèle modifié, mettre à jour NOYAU.md (§3 état) et `noyau/DECISIONS.md` et `python3 tools/noyau_vig.py` ; (d) `git pull`, un seul commit clair, push sur main (git ou connecteur) ; (e) vérifier le commit sur main ; (f) répondre en 3 lignes : fichiers poussés, contrôles, message du commit.
-   - **Tout problème détecté** (incohérence, accès refusé, versioning, conflit de fusion, push partiel, contrôle en échec, autre) : l'expliquer en clair avec le message d'erreur exact et **proposer une solution** ; ne pas contourner en silence, ne jamais écraser (`--force`) sans l'accord d'Henri.
-   - **Si un push échoue ou n'est que partiel** (git ou connecteur), dans cet ordre, sans sauter d'étape :
-     1. **Rapport** : erreur exacte, « mis à jour sur GitHub » (fichiers + commit) et « NON mis à jour » (fichiers + raison).
+   - **Voies d'écriture :** si `add_repo` (push) a marché : `git -c push.negotiate=true push origin main`. **Sinon**, connecteur GitHub (`push_files`, un seul commit, uniquement les fichiers modifiés, branche `main`, contenu lu depuis le clone). Si une voie échoue, essayer l'autre avant d'escalader (D). Aucun identifiant ne se demande à Henri.
+   - **Un seul chat pousse à la fois :** `git pull` juste avant de modifier ; pousser seulement quand `check.py` passe ET qu'Henri a donné son accord.
+   - **Après tout push :** vérifier que le commit est bien sur `main` (`git ls-remote` ou `get_commit`), et le dire à Henri avec le message du commit. Ne pas conclure « terminé » tant que le commit n'est pas sur `main` ou que la livraison n'est pas faite.
+   **D. Si un push échoue ou n'est que partiel** (git ou connecteur), dans cet ordre, sans sauter d'étape :
+     1. **Rapport** : erreur exacte, « mis à jour sur GitHub » (fichiers + commit) et « NON mis à jour » (fichiers + raison), plus la **cause probable** (droit d'écriture de l'application GitHub de Claude sur le dépôt, protection de `main`, commit de base périmé, connecteur déconnecté).
      2. **Proposer SYSTÉMATIQUEMENT à Henri de connecter le connecteur GitHub** pour terminer le travail, à chaque échec : carte de connexion si l'outil existe, sinon Paramètres > Connecteurs > GitHub. Déjà connecté mais refusé : proposer de le reconnecter et de vérifier le droit d'écriture sur le dépôt. Puis attendre ; une fois connecté, `git pull`, pousser le reste (l'accord déjà donné vaut pour la même liste), vérifier le commit.
-     3. **Dernier recours** (connexion refusée ou nouvel échec), livrer en fichiers téléchargeables : un **zip** des seuls fichiers non poussés (arborescence du dépôt conservée), un **patch** `git format-patch origin/main`, et le **lien d'envoi** https://github.com/righton2/tiny-escalier/upload/main avec le message de commit à coller.
+     3. **Dernier recours** (connexion refusée ou nouvel échec), livrer en fichiers téléchargeables (présentés avec `present_files`) : un **zip** des seuls fichiers non poussés (arborescence du dépôt conservée), un **patch** `git format-patch origin/main`, et le **lien d'envoi cliquable** [Envoyer sur GitHub](https://github.com/righton2/tiny-escalier/upload/main) avec le message de commit à coller.
         Préciser à Henri : GitHub ne décompresse pas un zip (le décompresser, puis glisser les fichiers et dossiers sur la page) ; l'envoi web écrase sans détecter les conflits (donner le commit de départ, à comparer au dernier de `main`) et ne supprime aucun fichier (suppressions listées à part) ; le patch ne passe pas par cette page (`git am` ou autre chat).
-   - Ne pas conclure « terminé » tant que le commit n'est pas sur `main` ou que la livraison n'est pas faite.
+   **E. Tout problème** (hors échec de push)
+   - **Tout problème détecté** (incohérence, accès refusé, versioning, conflit de fusion, push partiel, contrôle en échec, autre) : l'expliquer en clair avec le message d'erreur exact et **proposer une solution** ; ne pas contourner en silence, ne jamais écraser (`--force`) sans l'accord d'Henri.
 
 5. **Pour chaque action ou décision à prendre** (liste : `noyau/DECISIONS.md`) :
    - Les traiter dans l'ordre logique de classement, c'est-à-dire l'ordre où elles se débloquent.
@@ -39,13 +47,6 @@
    - Synthétiser explicitement le contexte, la problématique, l'importance de la décision, ses conséquences et toute autre information pertinente. Ajouter le numéro de page du PDF qui permet de bien visualiser le contexte de la décision.
    - Quand la demande est traitée, vérifier si elle a été poussée. Sinon, demander à Henri s'il faut la pousser.
    - Quand la demande semble traitée définitivement, donner à Henri le message du nouveau chat (« Applique le noyau (…) Prochaine action : … ») avec la prochaine action logique à traiter.
-
-6. **Demande d'accord avant push (boutons)** : dès que `check.py` passe, afficher la liste « à pousser » (fichier : changement), puis poser la question avec l'outil de choix (AskUserQuestion ou équivalent), 2 boutons **VALIDER** / **ANNULER**. Sans outil de boutons : demander de répondre VALIDER ou ANNULER.
-   - **VALIDER** : pousser les fichiers listés, vérifier le commit sur `main`, confirmer.
-   - **ANNULER** : ne rien pousser ; résumer les actions non poussées (une ligne numérotée chacune), puis pour CHACUNE demander « mettre en attente ? » avec 2 boutons **OUI** / **NON** (4 questions au plus par appel, enchaîner).
-     - **OUI** : l'ajouter à `noyau/DECISIONS.md` (nouveau Dxx, état EN ATTENTE, fiche assez précise pour refaire le changement). OUI vaut accord pour pousser cette seule mise à jour de la liste.
-     - **NON** : point abandonné ; annuler la modification locale, ne plus le proposer.
-   - Toute autre réponse (texte libre, pas de réponse) = pas d'accord : ne rien pousser.
 
 ## 0. Règles de travail (par priorité)
 1. **Henri** : France (Orléans), bricoleur, construit seul sa tiny house sur remorque. **Français, précis, technique, sans bavardage. Économiser les ressources** (pas d'outil inutile, pas de redite). **Poids minimal** à chaque décision.

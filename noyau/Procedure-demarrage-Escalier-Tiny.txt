@@ -21,15 +21,22 @@ Applique le noyau (righton2/tiny-escalier) : D01
 Le chat : clone et met à jour le dépôt, lance tools/check.py et gen/build.py --status, te fait un état
 en 5 lignes, traite la demande, puis te prévient et ATTEND TON ACCORD avant tout push.
 
-====
-2bis. QUAND TU DIS « POUSSE »
 ====================================================================
+2bis. RÈGLES DE PUSH (accès complet accordé : un échec de push est anormal)
+====================================================================
+A. Accord
 - Le chat ne pousse JAMAIS sans ton accord : il te prévient avant et te propose les boutons VALIDER / ANNULER.
 - Après ANNULER : pour chaque action non poussée, OUI (mise en attente dans noyau/DECISIONS.md) ou NON (abandon).
+B. Périmètre
 - Le chat ne pousse QUE ce que vous avez validé ensemble : il te présente la liste « à pousser » et la liste « douteux ».
 - Doute ou oubli : il ne pousse pas ce point, te le signale et te propose « oui / non » avant d'agir.
-- Tout problème (incohérence, accès refusé, versioning, fusion…) : il explique l'erreur et propose une solution, sans écraser le dépôt sans ton accord.
-- Push partiel ou échec : voir section 3.
+C. Exécution
+- Voies d'écriture : git si disponible, sinon connecteur GitHub ; si l'une échoue, l'autre est essayée avant d'escalader (section 3).
+- Un seul chat modifie le dépôt à la fois (sinon : commits qui se croisent).
+- Un chat sans connecteur GitHub peut ne pas pouvoir pousser : connecte-le.
+- Après le push, le chat vérifie le commit sur main et te donne le message du commit.
+D. Autre problème (incohérence, accès refusé, versioning, fusion…)
+- Le chat explique l'erreur et propose une solution, sans écraser le dépôt sans ton accord.
 
 ====================================================================
 2ter. VERSIONS
@@ -39,16 +46,14 @@ en 5 lignes, traite la demande, puis te prévient et ATTEND TON ACCORD avant tou
 - Dis « version suivante » pour demander ce jalon ; le chat propose le numéro et attend ta validation.
 
 ====================================================================
-3. SI LE PUSH ÉCHOUE
+3. SI LE PUSH ÉCHOUE (dans cet ordre, sans sauter d'étape)
 ====================================================================
-- 1. Le chat donne l'erreur exacte et la liste « mis à jour / NON mis à jour ».
-- 2. Il te propose toujours de connecter (ou reconnecter) le connecteur GitHub, puis termine le push.
-- 3. En dernier recours : zip des fichiers non poussés + patch + lien d'envoi
+- 1. Rapport : erreur exacte, liste « mis à jour / NON mis à jour », cause probable (droit d'écriture de l'application GitHub de Claude sur le dépôt, protection de main, commit de base périmé, connecteur déconnecté).
+- 2. Le chat te propose toujours de connecter (ou reconnecter) le connecteur GitHub, puis termine le push.
+- 3. En dernier recours : zip des fichiers non poussés + patch, livrés en fichiers téléchargeables, + lien d'envoi cliquable :
   https://github.com/righton2/tiny-escalier/upload/main
   Décompresse le zip, glisse les fichiers et dossiers sur la page, colle le message de commit fourni, valide.
   (Avant : vérifie que le dernier commit de main est bien celui indiqué par le chat.)
-- Un seul chat modifie le dépôt à la fois (sinon : commits qui se croisent).
-- Un chat sans connecteur GitHub peut ne pas pouvoir pousser : connecte-le.
 
 ====================================================================
 4. ÉCONOMISER UN MAXIMUM DE JETONS
@@ -104,6 +109,6 @@ b) Meuble cuisine / AP1 / Tv5 :
      lance check.py (0 collision). »
 c) Retouche de mise en page :
    « Rends en test les chapitres 1.4 et 1.5. Défauts : [liste courte]. Montre-moi une planche de
-     4 pages. Corrige, relance les contrôles. »
+     4 pages, corrige, relance les contrôles. »
 d) PDF final :
    « Feu vert : génère Escalier Tiny - étude complète v15.pdf et envoie-le-moi. »
