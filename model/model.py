@@ -103,7 +103,7 @@ PIECES = {
     'PL2': P('PL', 'Acier 40×3', 'Platine droite', (385,425,pi(385),pi(425,3),1740,1990), 'Dans le canal [Π, Π+3]'),
     'PT': P('PT', 'CP Twin Okoumé CTBX 18', 'Plan de travail', (0,600,-920,250,882,900), 'Une pièce en L avec PTa'),
     'PTa': P('PT', 'CP Twin Okoumé CTBX 18', 'Avancée du plan', (450,600,250,300,882,900), 'Contre le chant de M4 (W1/W2)'),
-    'L7': P('LL', 'Sapin 45×27 plat', 'Lisse arrière du plan', (0,45,-920,223,855,882), 'Vis dans MC1 et MC2'),
+    'L7': P('LL', 'Sapin 45×27 plat', 'Lisse arrière du plan', (0,45,-950,223,855,882), 'Vis dans MC1 et MC2 ; encoche dans la cloison SDB'),
     'Tv4': P('Tv', 'Sapin 27×45 sur chant', 'Rail avant du plan', (573,600,-920,300,837,882), 'Appui à Y 300 : pied AP2 ; bute sur Ta14 (positionnement)'),
     'AP2': P('Tv', 'Sapin 27×45', 'Pied sous Tv4', (555,600,263,290,0,837), 'D07 validé 16/12 : pied visible dans l\'interstice Y 250–300'),
     'Tv6': P('Tv', 'Sapin ≈ 27×27', 'Appui du plan sur CL2', (0,435,223,250,855,882), 'Collé et vissé sur CL2'),
@@ -136,12 +136,12 @@ OSSATURE = {
  "TR5": ("Traverse haute de Fen-S", 865, 1000, 1695, 1730, "35 en Z", "se prolonge côté salon"),
  "R1":  ("Traverse de mezzanine", -165, 400, 1980, 2060, "80 en Z", "porte la mezzanine"),
  "MC1": ("Montant côté cuisine", -182, -148, 15, 2775, "35 en Y", "vis de L7"),
- "MC2": ("Montant de rive côté SDB", -920, -895, 15, 2775, "≈ 25 en Y", "vis de L7"),
- "TR6": ("Traverse basse de Fen-C", -920, -165, 1190, 1225, "35 en Z", ""),
- "TR7": ("Traverse haute de Fen-C", -920, -165, 1695, 1730, "35 en Z", ""),
- "TR8": ("Traverse haute côté cuisine", -920, -165, 2145, 2180, "35 en Z", ""),
+ "MC2": ("Montant de rive côté SDB", -950, -915, 15, 2775, "35 en Y", "vis de L7 ; jambage droit de Fen-C ; 30 dans la cloison"),
+ "TR6": ("Traverse basse de Fen-C", -915, -165, 1190, 1225, "35 en Z", ""),
+ "TR7": ("Traverse haute de Fen-C", -915, -165, 1695, 1730, "35 en Z", ""),
+ "TR8": ("Traverse haute côté cuisine", -915, -165, 2145, 2180, "35 en Z", ""),
 }
-FENETRES = {"Fen-C": (-920, -165, 1225, 1695), "Fen-S": (865, 1000, 1225, 1695)}   # (y0, y1, z0, z1), plan du mur X<0
+FENETRES = {"Fen-C": (-915, -195, 1225, 1695), "Fen-S": (865, 1000, 1225, 1695)}   # (y0, y1, z0, z1), plan du mur X<0
 PLAFOND_Z = 2775
 
 # Fixations : (réf, type de vis, quantité, élément, fixé sur, note)
