@@ -60,7 +60,7 @@ def cover(n):
     g.text(x0 + 0.15, (ym + y1) / 2, "ESCALIER TINY", fontsize=17, weight="bold", color=LN, va="center", zorder=3)
     g.text(x1 - 0.15, (ym + y1) / 2, "ÉTUDE COMPLÈTE\nPLAN A850", fontsize=8.5, weight="bold", color=AC, va="center", ha="right", zorder=3, linespacing=1.4)
     cell = [("OUVRAGE", "escalier le long du mur gauche vers la mezzanine"), ("DIMENSIONS", "L 850mm × P 1250mm × H 2030mm"),
-            ("CONTENU", "plans, fixation, éléments, débit, mise en œuvre"), ("ÉDITION", f"version {M.VERSION}\ncotes en mm")]
+            ("CONTENU", "plans, fixation, éléments, débit, mise en œuvre"), ("ÉDITION", f"version {lib.EDITION}\ncotes en mm")]
     cw = (x1 - x0) / len(cell)
     for i, (t, v) in enumerate(cell):
         cx = x0 + i * cw

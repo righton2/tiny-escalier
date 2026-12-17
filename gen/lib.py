@@ -11,7 +11,17 @@ import model as M
 
 W, H = 11.69, 8.27
 GOLD, ORANGE, BLEU, PALE, ALT = "#b8964a", "#f28c28", "#9ed9ea", "#fbf8ec", "#efefec"
-FOOT = "Escalier Tiny - étude complète - plan A850 - cotes en mm"
+def _edition():
+    """« 14.38 » = VERSION du modèle + nombre de commits depuis le dernier changement de VERSION. Sans historique Git : « 14 »."""
+    import subprocess
+    git = lambda *a: subprocess.check_output(["git", "-C", os.path.dirname(os.path.abspath(__file__)), *a], text=True, stderr=subprocess.DEVNULL).strip()
+    try:
+        if git("rev-parse", "--is-shallow-repository") == "true": return str(M.VERSION)
+        base = git("log", "-G", "^VERSION *=", "-n1", "--format=%H", "--", ":/model/model.py")
+        return f"{M.VERSION}.{git('rev-list', '--count', base + '..HEAD')}" if base else str(M.VERSION)
+    except (OSError, subprocess.CalledProcessError): return str(M.VERSION)
+EDITION = _edition()
+FOOT = f"Escalier Tiny - étude complète v{EDITION} - plan A850 - cotes en mm"
 DRAW = (0.04, 0.13, 0.92, 0.77)          # x, y, w, h (fraction) ; bas 0.13 : en dessous = encadrés
 
 def mm(v):

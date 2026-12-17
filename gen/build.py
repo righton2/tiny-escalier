@@ -34,7 +34,7 @@ def run(refs, verbose=True):
     return pages
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--status", action="store_true"); ap.add_argument("--only"); ap.add_argument("-o", default=f"Escalier Tiny - étude complète v{M.VERSION}.pdf")
+    ap = argparse.ArgumentParser(); ap.add_argument("--status", action="store_true"); ap.add_argument("--only"); ap.add_argument("-o", default=f"Escalier Tiny - étude complète v{lib.EDITION}.pdf")
     ap.add_argument("--sheets"); a = ap.parse_args()
     if a.status:
         for r, (t, f, late) in CH.items(): print(("FAIT  " if f else "STUB  ") + f"{r:6s} {t}" + ("  [2 passes]" if late else ""))
