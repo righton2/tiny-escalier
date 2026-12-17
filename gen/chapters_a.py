@@ -487,7 +487,7 @@ def c31(n):
         lib.legende_vis(pg, (0.725, 0.13, 0.265, 0.045), [("5×80", "F1 à F15 ; L7 : 4 vis à placer (V21)")])
         pg.triad(a, (xl[1] - (xl[1] - xl[0]) * .06, yl[0] + (yl[1] - yl[0]) * .75), [(-1, 0, "Y"), (0, 1, "Z")], (yl[1] - yl[0]) * .06)
         out.append(pg)
-    out[0].ast("3.1"); out[2].note("CONSEIL", "Vis 5×80, tête fraisée, avant-trou Ø3,5mm, à travers la bande de joint (Tescon ou butyle) ; F10 à F13 : position à redéfinir, V3 recalé au relevé du 17/12.")
+    out[0].ast("3.1"); out[2].note("CONSEIL", "Vis 5×80, tête fraisée, avant-trou Ø3,5mm, à travers la bande de joint (Tescon ou butyle) ; F10 à F13 à Y 842,5, au milieu du recouvrement FM3/V3 (835-850) : repère à contrôler.")
     return out
 
 @chap("3.2", "Fixation au sol et sous M8 (vue de dessus)", late=True)
