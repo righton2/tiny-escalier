@@ -1,5 +1,5 @@
 # Bouton « Générer le PDF » : onglet Actions > Générer le PDF > Run workflow.
-# Le PDF produit se télécharge dans la section « Artifacts » de l'exécution.
+# Les 4 PDF (A, B, C, D) se téléchargent dans la section « Artifacts » de l'exécution.
 name: Générer le PDF
 
 on:
@@ -21,8 +21,6 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0   # historique complet : sert au numéro de version
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-python@v6
         with:
@@ -38,15 +36,42 @@ jobs:
       - name: Contrôles du modèle
         run: python tools/check.py
 
-      - name: Générer le PDF
+      - name: Générer les 4 PDF
         id: build
         run: python gen/build.py
 
-      - name: Mettre le PDF en téléchargement
+      - name: Mettre le PDF A en téléchargement
         if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
         uses: actions/upload-artifact@v7
         with:
-          path: 'Escalier Tiny - étude complète v*.pdf'
+          path: 'Escalier Tiny - A * v*.pdf'
+          archive: false
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Mettre le PDF B en téléchargement
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: 'Escalier Tiny - B * v*.pdf'
+          archive: false
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Mettre le PDF C en téléchargement
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: 'Escalier Tiny - C * v*.pdf'
+          archive: false
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Mettre le PDF D en téléchargement
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: 'Escalier Tiny - D * v*.pdf'
           archive: false
           if-no-files-found: error
           retention-days: 90
