@@ -141,7 +141,7 @@ OSSATURE = {
  "TR7": ("Traverse haute de Fen-C", -915, -202, 1736, 1771, "35 en Z", ""),
  "TR8": ("Traverse haute côté cuisine", -915, -202, 2145, 2180, "35 en Z", ""),
 }
-FENETRES = {"Fen-C": (-915, -195, 1222, 1736), "Fen-S": (867, 1428, 1222, 1695)}   # (y0, y1, z0, z1), plan du mur X<0
+FENETRES = {"Fen-C": (-915, -202, 1222, 1736), "Fen-S": (867, 1428, 1222, 1695)}   # (y0, y1, z0, z1), plan du mur X<0
 PLAFOND_Z = 2775
 
 # Fixations : (réf, type de vis, quantité, élément, fixé sur, note)

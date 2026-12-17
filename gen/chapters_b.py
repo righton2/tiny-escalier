@@ -259,7 +259,7 @@ def c46(n):
 @chap("4.7", "Meuble cuisine (OUVERT)")
 def c47(n):
     zones = [["Escalier", "223 → 300mm", "Tv6 sur CL2 ; pied AP2 sous Tv4 (interstice 250 → 300) ; J8, J9, E3-E5, M4, PTa au-dessus", "aucune"],
-             ["Frigo", "−345 → 250mm", "frigo Beldeko 595 × 545 × 818mm, jeu 64mm sous le plan, 19mm sous Tv4 (sur chant)", "Fen-C dès Y −195"],
+             ["Frigo", "−345 → 250mm", "frigo Beldeko 595 × 545 × 818mm, jeu 64mm sous le plan, 19mm sous Tv4 (sur chant)", "Fen-C dès Y −202"],
              ["Meuble / évier", "−920 → −350mm (570mm)", "libre de Z 0 à 882 ; cavité vide derrière, MC2 en bout", "Fen-C, appui Z 1222"]]
     kc = [["KC1", "Évier : modèle ou cotes de découpe, bac simple ou double, égouttoir, position en Y"],
           ["KC2", "Fen-C : fixe ou ouvrante, sens d'ouverture, cadre, tablette, store ; hauteur du robinet"],
