@@ -1,0 +1,388 @@
+From 0841967976911ad5dd285b6d1923d88727fd3f1d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 10:35:36 +0000
+Subject: [PATCH] =?UTF-8?q?D27=20:=20d=C3=A9coupage=20en=204=20documents?=
+ =?UTF-8?q?=20(A=20Plans,=20B=20D=C3=A9bit,=20C=20Pose,=20D=20Suivi),=20pa?=
+ =?UTF-8?q?gination=20et=20renvois=20par=20document?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ README.md          |  3 +-
+ gen/build.py       | 80 +++++++++++++++++++++++++++-------------------
+ gen/chapters_a.py  | 20 +++++++-----
+ gen/chapters_b.py  |  6 ++--
+ gen/lib.py         | 34 +++++++++++++++-----
+ gen/reg.py         |  9 ++++++
+ noyau/DECISIONS.md |  4 +++
+ noyau/NOYAU.md     |  3 +-
+ 8 files changed, 106 insertions(+), 53 deletions(-)
+
+diff --git a/README.md b/README.md
+index e639be2..d341591 100644
+--- a/README.md
++++ b/README.md
+@@ -21,7 +21,8 @@ Cloner ce dépôt, `git pull`, lire `noyau/NOYAU.md` et suivre sa procédure. `D
+ ## Utilisation
+ ```
+ python3 tools/check.py                         # doit afficher « Tous les contrôles passent »
+-python3 gen/build.py --status                  # chapitres FAIT / STUB
++python3 gen/build.py --status                  # documents A-D et chapitres
++python3 gen/build.py -d sortie                 # les 4 PDF (A Plans, B Débit, C Pose, D Suivi)
+ python3 gen/build.py --only 1.4,1.5 -o t.pdf   # test d'un chapitre
+ ```
+ Modifier le modèle par **remplacement ciblé** dans `model/model.py`, jamais par réécriture. Les scripts ne persistent pas d'un chat à l'autre : cloner ce dépôt (ou le joindre) au début de chaque chat.
+diff --git a/gen/build.py b/gen/build.py
+index a56844f..92f8ad7 100644
+--- a/gen/build.py
++++ b/gen/build.py
+@@ -1,17 +1,17 @@
+ #!/usr/bin/env python3
+-"""Générateur du PDF « Escalier Tiny - étude complète vN ». Usage :
+-  python3 gen/build.py --status                    # liste des chapitres
++"""Générateur des 4 documents « Escalier Tiny » (gen/reg.py : VOLS). Usage :
++  python3 gen/build.py --status                    # documents et chapitres
+   python3 gen/build.py --only 1.4,4.5 -o t.pdf     # un ou plusieurs chapitres (test)
+-  python3 gen/build.py -o out.pdf [--sheets DIR]   # document complet (2 passes : sommaire et chapitre 7) ; planches de 4 pages
++  python3 gen/build.py [--doc A,C] [-d DIR]        # les 4 PDF (ou certains) ; 2 passes : renvois, sommaires, chapitre 7
+ Tous les chiffres viennent de model/. Sortie : PDF + contrôle de chevauchement de texte (code retour 1 si > 0)
+-+ contrôle « une seule astérisque par vigilance »."""
+++ contrôle « une seule astérisque par vigilance » sur l'ensemble des 4."""
+ import os, sys, json, argparse, re, subprocess
+ sys.path.insert(0, os.path.dirname(__file__))
+ import lib
+ lib.plt.rcParams['figure.max_open_warning'] = 0
+ from lib import M, CTX
+ import chapters_a, chapters_b
+-from reg import CH
++from reg import CH, VOLS, LIMINAIRES
+ from matplotlib.backends.backend_pdf import PdfPages
+ 
+ def edition():
+@@ -25,44 +25,60 @@ def edition():
+         return str(M.VERSION)
+ M.VERSION = edition()             # utilisé par le nom du fichier et la couverture
+ 
+-def run(refs, verbose=True):
++def run(plan):
++    """plan = [(document, [chapitres])]. Pages numérotées en continu en interne ; lib.lieu() donne la page du document."""
+     pages, n = [], 1
+-    for r in refs:
+-        t, fn, late = CH[r]; CTX["pages"][r] = n
+-        ps = fn(n); pages += [(r, p) for p in ps]; n += len(ps)
++    for v, refs in plan:
++        CTX["vol"] = v
++        if v: CTX["debuts"][v] = n
++        for r in refs:
++            fn = CH[r][1]
++            if not fn: continue
++            CTX["pages"][r] = n; ps = fn(n); pages += [(v, r, n + k, p) for k, p in enumerate(ps)]; n += len(ps)
+     CTX["total"] = n - 1
+     return pages
+ 
+ def main():
+-    ap = argparse.ArgumentParser(); ap.add_argument("--status", action="store_true"); ap.add_argument("--only"); ap.add_argument("-o", default=f"Escalier Tiny - étude complète v{lib.EDITION}.pdf")
+-    ap.add_argument("--sheets"); a = ap.parse_args()
++    ap = argparse.ArgumentParser(); ap.add_argument("--status", action="store_true"); ap.add_argument("--only"); ap.add_argument("-o", default="test.pdf")
++    ap.add_argument("--doc", help="documents à écrire (ex. A,C) ; défaut : les quatre"); ap.add_argument("-d", default=".", help="dossier de sortie"); a = ap.parse_args()
++    CTX["noms"] = {v: nom for v, (nom, _) in VOLS.items()}
++    dans = [r for _, l in VOLS.values() for r in l.split(",") if r not in LIMINAIRES]
++    assert sorted(dans) == sorted(r for r in CH if r not in LIMINAIRES), "chaque chapitre doit être dans un seul document"
+     if a.status:
+-        for r, (t, f, late) in CH.items(): print(("FAIT  " if f else "STUB  ") + f"{r:6s} {t}" + ("  [2 passes]" if late else ""))
++        for v, (nom, l) in VOLS.items():
++            print(f"--- {v} {nom}")
++            for r in l.split(","):
++                t, f, late = CH[r]; print(("FAIT  " if f else "STUB  ") + f"{r:6s} {t}" + ("  [2 passes]" if late else ""))
+         return 0
+-    refs = a.only.split(",") if a.only else list(CH)
+-    if a.only and "0s" in refs:                      # sommaire de test : numéros de page du document complet
+-        for r_, pg_ in run([r for r in CH if CH[r][1]]): lib.plt.close(pg_.fig)
+-    pages = run(refs)
+-    if True:                                         # 2e passe : chapitres dépendant de la pagination
+-        for r in refs:
+-            if CH[r][2]:
+-                start = CTX["pages"][r]; new = CH[r][1](start)
+-                idx = [i for i, (rr, p) in enumerate(pages) if rr == r]
+-                assert len(idx) == len(new), f"pagination instable : chapitre {r}"
+-                for i, p in zip(idx, new): pages[i] = (r, p)
++    plan = [("", a.only.split(","))] if a.only else [(v, l.split(",")) for v, (_, l) in VOLS.items()]
++    pages = run(plan)                                # les quatre sont toujours construits : renvois entre documents
++    debut = {(v, r): g for v, r, g, _ in reversed(pages)}
++    for (v, r), g in debut.items():                  # 2e passe : chapitres dépendant de la pagination
++        if not CH[r][2]: continue
++        CTX["vol"] = v
++        for (v2, r2), g2 in debut.items():
++            if v2 == v: CTX["pages"][r2] = g2
++        idx = [i for i, p in enumerate(pages) if p[:2] == (v, r)]; new = CH[r][1](g)
++        assert len(idx) == len(new), f"pagination instable : chapitre {r}"
++        for i, p in zip(idx, new): lib.plt.close(pages[i][3].fig); pages[i] = (v, r, pages[i][2], p)
+     bad = 0; ast = {}
+-    with PdfPages(a.o) as pdf:
+-        for i, (r, pg) in enumerate(pages, 1):
+-            ov = pg.overlaps(); bad += len(ov)
+-            if ov: print(f"chevauchement p.{i} ({r}) :", ov[:3])
+-            for t in pg.fig.texts:
+-                for m in re.findall(r"\*V\d+", t.get_text()): ast[m] = ast.get(m, 0) + 1
+-            pdf.savefig(pg.fig)
++    for v, _ in plan:
++        lot = [p for p in pages if p[0] == v]
++        sortie = a.o if a.only else os.path.join(a.d, f"Escalier Tiny - {v} {CTX['noms'][v]} v{lib.EDITION}.pdf")
++        ecrire = a.only or not a.doc or v in a.doc.split(",")
++        with PdfPages(sortie if ecrire else os.devnull) as pdf:
++            for _, r, g, pg in lot:
++                ov = pg.overlaps(); bad += len(ov)
++                if ov: print(f"chevauchement {v} p.{lib.lieu(g)[1]} ({r}) :", ov[:3])
++                for t in pg.fig.texts:
++                    for m in re.findall(r"\*V\d+", t.get_text()): ast[m] = ast.get(m, 0) + 1
++                if ecrire: pdf.savefig(pg.fig)
++        if ecrire: print(f"{len(lot)} page(s) -> {sortie}")
+     if not a.only:
+         miss = [f"V{i}" for i in range(1, 27) if ast.get(f"*V{i}", 0) != 1]
+         print("astérisques : ", "OK (V1 à V26 une fois chacune)" if not miss else f"à corriger : {miss} {[(m, ast.get(f'*{m}', 0)) for m in miss]}")
+         bad += len(miss)
+-    for r, pg in pages: lib.plt.close(pg.fig)
+-    print(f"{len(pages)} page(s) -> {a.o} ; chevauchements/erreurs : {bad}")
++    for p in pages: lib.plt.close(p[3].fig)
++    print(f"{len(pages)} page(s) au total ; chevauchements/erreurs : {bad}")
+     return 1 if bad else 0
+ if __name__ == "__main__": sys.exit(main())
+diff --git a/gen/chapters_a.py b/gen/chapters_a.py
+index e763c09..fb15eca 100644
+--- a/gen/chapters_a.py
++++ b/gen/chapters_a.py
+@@ -23,6 +23,9 @@ class Plain(Page):
+     def __init__(self):
+         self.fig = plt.figure(figsize=(lib.W, lib.H)); self.texts = []; self.titre = ""
+ 
++CONTENU = {"A": "vues, support, éléments, plan de travail", "B": "liste des éléments, débit, calepinage",
++           "C": "fixations, ordre de pose", "D": "meuble cuisine, vigilances"}
++
+ @chap("0c", "Couverture")
+ def cover(n):
+     """couverture « blueprint » noir et blanc (imprimante laser) : fond blanc, quadrillage de calque gris, traits noirs, cadre à repères de zones, cartouche"""
+@@ -53,14 +56,14 @@ def cover(n):
+     g.text(0.75, 7.0, "E S C A L I E R", fontsize=30, weight="bold", color=LN, va="center")
+     g.text(0.75, 6.35, "T I N Y", fontsize=30, weight="bold", color=LN, va="center")
+     g.plot([0.75, 3.0], [5.95, 5.95], color=AC, lw=1.6)
+-    g.text(0.75, 5.6, "Étude complète — plan A850", fontsize=13, color=AC, va="center")
++    g.text(0.75, 5.6, f"{CTX['vol']} — {CTX['noms'][CTX['vol']]}" if CTX["vol"] else "Étude complète — plan A850", fontsize=13, color=AC, va="center")
+     # cartouche (bas à droite)
+     x0, x1, y0, y1, ym = 5.85, Wi - 0.40, 0.40, 1.90, 1.30
+     g.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=BG, ec=LN, lw=1.2, zorder=2)); g.plot([x0, x1], [ym, ym], color=LN, lw=0.8, zorder=3)
+     g.text(x0 + 0.15, (ym + y1) / 2, "ESCALIER TINY", fontsize=17, weight="bold", color=LN, va="center", zorder=3)
+-    g.text(x1 - 0.15, (ym + y1) / 2, "ÉTUDE COMPLÈTE\nPLAN A850", fontsize=8.5, weight="bold", color=AC, va="center", ha="right", zorder=3, linespacing=1.4)
++    g.text(x1 - 0.15, (ym + y1) / 2, f"DOCUMENT {CTX['vol']}\nPLAN A850" if CTX["vol"] else "ÉTUDE COMPLÈTE\nPLAN A850", fontsize=8.5, weight="bold", color=AC, va="center", ha="right", zorder=3, linespacing=1.4)
+     cell = [("OUVRAGE", "escalier le long du mur gauche vers la mezzanine"), ("DIMENSIONS", "L 850mm × P 1250mm × H 2030mm"),
+-            ("CONTENU", "plans, fixation, éléments, débit, mise en œuvre"), ("ÉDITION", f"version {lib.EDITION}\ncotes en mm")]
++            ("CONTENU", CONTENU.get(CTX["vol"], "plans, fixation, éléments, débit, mise en œuvre")), ("ÉDITION", f"version {lib.EDITION}\ncotes en mm")]
+     cw = (x1 - x0) / len(cell)
+     for i, (t, v) in enumerate(cell):
+         cx = x0 + i * cw
+@@ -97,9 +100,10 @@ def cover(n):
+ 
+ @chap("0s", "Sommaire", late=True)
+ def sommaire(n):
+-    from reg import CH
++    from reg import CH, VOLS, LIMINAIRES
+     pg = Page("Sommaire", "", n, sub="Chapitres et pages"); a = pg.ax(equal=False); a.set_xlim(0, 1); a.set_ylim(0, 1)
+-    items = [(r, t) for r, (t, fn, _) in CH.items() if fn and r not in ("0c",)]
++    refs = VOLS[CTX["vol"]][1].split(",") if CTX["vol"] else list(CH)
++    items = [(r, CH[r][0]) for r in refs if CH[r][1] and r != "0c"]
+     CHAP = {"1": "L'ouvrage", "2": "Support", "3": "Fixation", "4": "Éléments", "5": "Débit et calepinage"}
+     hs, ls, gap = 0.032, 0.0245, 0.007          # pas : titre de chapitre, section, espace entre chapitres
+     y, last = 0.985, None
+@@ -111,7 +115,7 @@ def sommaire(n):
+         pg.text(a, 1.0, y, str(p), fontsize=9.5, weight="bold", va="center", ha="right")
+         a.plot([0, 1], [y - 0.0135, y - 0.0135], color=lib.GOLD, lw=0.8); y -= hs
+     for r, t in items:
+-        p = CTX["pages"].get(r, ""); top = r.split(".")[0]
++        g = CTX["pages"].get(r); p = lib.lieu(g)[1] if g else ""; top = r.split(".")[0]
+         if r.startswith("0"):                    # pages liminaires : sans numéro
+             pg.text(a, 0.0, y, t, fontsize=8, weight="bold", va="center"); pg.text(a, 1.0, y, str(p), fontsize=8, va="center", ha="right")
+             a.plot([0, 1], [y - 0.0115, y - 0.0115], color="#d4d4d0", lw=0.4); y -= ls; continue
+@@ -135,7 +139,7 @@ def lecture(n):
+          ("Vue NORD", "depuis la cuisine (horizontal −X : le mur est à droite)."),
+          ("Vue de DESSUS", "depuis le plafond (vertical −Y : mezzanine en haut)."),
+          ("Nez oblique", "Y = 0,1348·X (7,68°)."),
+-         ("Vigilance", "Un repère *Vn signale un point à vérifier, détaillé au chapitre 7.")]
++         ("Vigilance", "Un repère *Vn signale un point à vérifier, détaillé au chapitre 7 (document D, Suivi).")]
+     y = 0.925
+     for k, t in R:
+         ls = lib.textwrap.wrap(t, 125)
+@@ -156,7 +160,7 @@ def lecture(n):
+         pg.text(a, x + 0.05, yy, f"{g} — {names[g]}", fontsize=7, va="center")
+     a.add_patch(Rectangle((0.0, 0.07), 0.04, 0.026, fc="#f28c28", ec="#a55a00", alpha=0.6)); pg.text(a, 0.05, 0.083, "Ossature du mur (orange)", fontsize=7, va="center")
+     a.add_patch(Rectangle((0.33, 0.07), 0.04, 0.026, fc="#9ed9ea", ec="#3b8aa3", alpha=0.7)); pg.text(a, 0.38, 0.083, "Fenêtres Fen-C et Fen-S (bleu)", fontsize=7, va="center")
+-    pg.note("CONSEIL", "Ordre de lecture : 1 ouvrage, 2 support, 3 fixation, 4 éléments, 5 débit, 6 mise en œuvre, 7 vigilances.")
++    pg.note("CONSEIL", "Quatre documents : A Plans et légendes, B Débit et achats, C Fabrication et pose, D Suivi (vigilances).")
+     return [pg]
+ 
+ # ------------------------------------------------------------------ chapitre 1
+diff --git a/gen/chapters_b.py b/gen/chapters_b.py
+index 051ee48..99c0d2a 100644
+--- a/gen/chapters_b.py
++++ b/gen/chapters_b.py
+@@ -69,7 +69,7 @@ def c33(n):
+                    mz=[(-1400, 0, *M.MEZZANINE["plancher_z"]), (-1400, 0, *M.MEZZANINE["S1_z"])], avant=mur, extra=extra, sol=True)
+     legende_coupes(p2, (i3, i4), "3.3", n + 1, note="orange : ossature ; bleu : fenêtre")
+     p2.triad(p2.fig.axes[0], None, [(-1, 0, "Y"), (0, 1, "Z")], 0, cote="gauche"); p2.triad(p2.fig.axes[1], None, [(-1, 0, "X"), (0, 1, "Z")], 0)
+-    p2.note("INFO", "Les coupes A et B regardent vers le nord (vue SUD) ; C se voit depuis l'est ; D depuis le nord, mur à droite, ossature en orange. La coupe E (horizontale) est au chapitre 2.1.")
++    p2.note("INFO", "Les coupes A et B regardent vers le nord (vue SUD) ; C se voit depuis l'est ; D depuis le nord, mur à droite, ossature en orange. La coupe E (horizontale) est au chapitre 2.1 (document A).")
+     return [p1, p2]
+ 
+ @chap("3.4", "Tableau des fixations")
+@@ -430,7 +430,7 @@ def c7(n):
+     V = json.load(open(os.path.join(os.path.dirname(__file__), "..", "model", "vigilances.json"), encoding="utf-8"))
+     rows = []
+     for v in V:
+-        ref = M.ANCRES.get(v["code"]); pgn = CTX["pages"].get(ref, "?")
+-        rows.append([v["code"], v["titre"], v["texte"].replace("**", ""), v["statut"], f"p. {pgn}"])
++        ref = M.ANCRES.get(v["code"]); g = CTX["pages"].get(ref); pg_ = lib.folio(g, n) if g else "?"
++        rows.append([v["code"], v["titre"], v["texte"].replace("**", ""), v["statut"], pg_])
+     return table_pages("7", "Points de vigilance", n, ["Réf.", "Sujet", "Texte intégral", "Statut", "Astérisque"], rows, [.05, .14, .64, .09, .08], fs=6.6, ratio=0.90, sub="Texte, statut et page de chaque astérisque",
+                        note=("INFO", "Chaque repère *Vn apparaît une seule fois dans le dossier ; la dernière colonne donne sa page."))
+diff --git a/gen/lib.py b/gen/lib.py
+index c601bdb..c452f68 100644
+--- a/gen/lib.py
++++ b/gen/lib.py
+@@ -21,7 +21,18 @@ def _edition():
+         return f"{M.VERSION}.{git('rev-list', '--count', base + '..HEAD')}" if base else str(M.VERSION)
+     except (OSError, subprocess.CalledProcessError): return str(M.VERSION)
+ EDITION = _edition()
+-FOOT = f"Escalier Tiny - étude complète v{EDITION} - plan A850 - cotes en mm"
++def pied():
++    v = CTX["vol"]; doc = f"{v} {CTX['noms'][v]} - " if v else ""
++    return f"Escalier Tiny - {doc}v{EDITION} - plan A850 - cotes en mm"
++def lieu(g):
++    """page globale -> (document, page dans ce document) ; ("", g) hors découpage (--only)"""
++    d = [(deb, v) for v, deb in CTX["debuts"].items() if deb <= g]
++    if not d: return "", g
++    deb, v = max(d); return v, g - deb + 1
++def folio(g, depuis):
++    """renvoi vers la page g écrit sur la page « depuis » : « p.4 » dans le même document, sinon « B p.4 »"""
++    v, p = lieu(g)
++    return f"p.{p}" if v == lieu(depuis)[0] else f"{v} p.{p}"
+ DRAW = (0.04, 0.13, 0.92, 0.77)          # x, y, w, h (fraction) ; bas 0.13 : en dessous = encadrés
+ 
+ def mm(v):
+@@ -74,8 +85,8 @@ class Page:
+         t0 = f.text(0.03, 0.967, f"{ref}  {titre}", color="white", fontsize=12, va="center", weight="bold")
+         if sub:                                   # sous-titre : dans le bandeau noir, en bas à droite (charte, lot A)
+             self.texts += [t0, f.text(0.97, 0.9445, sub, color="#d9c98f", fontsize=7.5, ha="right", va="center")]
+-        f.text(0.03, 0.02, FOOT, fontsize=7, color="#555")
+-        f.text(0.97, 0.02, str(n), fontsize=8, ha="right", color="#555")
++        f.text(0.03, 0.02, pied(), fontsize=7, color="#555")
++        f.text(0.97, 0.02, str(lieu(n)[1]), fontsize=8, ha="right", color="#555")
+ 
+     def ax(self, rect=DRAW, equal=True):
+         a = self.fig.add_axes(rect)
+@@ -243,7 +254,7 @@ def table(pg, a, cols, rows, widths, y0=0.97, rh=0.052, fs=7.5):
+ 
+ # ---- ajouts : graduations, cotes, encadrés, astérisques, coupes --------------------------------------------
+ NOTE_COL = {"CONSEIL": "#4f9d5d", "INFO": "#3b78b0", "NE PAS OUBLIER": "#d9b500", "ATTENTION": "#c0504d"}
+-CTX = {"pages": {}, "total": 0, "elem": {}, "vu": {}}   # 1re passe : réf -> page ; ID -> page du tableau ; ID -> pages des plans
++CTX = {"pages": {}, "total": 0, "elem": {}, "vu": {}, "vol": "", "noms": {}, "debuts": {}}   # 1re passe : réf -> page ; ID -> page du tableau ; ID -> pages des plans
+ 
+ def ticks(a, xt, yt, xl="", yl="", xfmt=None, yfmt=None):
+     a.axis("on")
+@@ -425,6 +436,13 @@ def side_labels(pg, a, items, xl=None, xr=None, mid=None, fs=6.2):
+             a.plot(*p, marker="o", ms=1.6, color="#000", zorder=9)
+             pg.texts.append(t)
+ 
++def renvois(gs, depuis):
++    """colonne « voir » : pages groupées par document (« 7,9 », « C p.8,9 », « 17, C p.4 »)"""
++    d = {}
++    for g in gs:
++        v, p = lieu(g); d.setdefault("" if v == lieu(depuis)[0] else f"{v} p.", []).append(str(p))
++    return ", ".join(k + ",".join(ps) for k, ps in d.items()) or "—"
++
+ def legend(pg, rect, entries, ref, page, note="", xn=0.20):
+     """légende encadrée : ID en gras, nom, page du tableau (« p. ») et autres plans montrant l'élément (« voir »)"""
+     for e in entries: CTX["vu"].setdefault(e[0], set()).add(page)
+@@ -433,9 +451,9 @@ def legend(pg, rect, entries, ref, page, note="", xn=0.20):
+     fs = min(6.5, rh * hin * 72 * 0.62); used = rh * (len(entries) + (1 if note else 0)) + 0.3 / hin
+     a.add_patch(Rectangle((0, 1 - used), 1, used, fc="none", ec="#555", lw=0.7))
+     a.add_patch(Rectangle((0, 1 - 0.22 / hin), 1, 0.22 / hin, fc="#222", ec="none"))
+-    for x, s, ha in ((0.03, "LÉGENDE", "left"), (0.83, "tableau", "right"), (0.97, "voir", "right")):
++    for x, s, ha in ((0.03, "LÉGENDE", "left"), (0.78, "tableau", "right"), (0.97, "voir", "right")):
+         pg.text(a, x, 1 - 0.11 / hin, s, fontsize=6.5, color="white", weight="bold", va="center", ha=ha)
+-    nmax = int(rect[2] * W * 0.46 * (0.83 - xn) / 0.63 / (fs * 0.0075))      # xn : début de la colonne « nom »
++    nmax = int(rect[2] * W * 0.46 * (0.78 - xn) / 0.58 / (fs * 0.0075))      # xn : début de la colonne « nom »
+     y = 1 - 0.26 / hin
+     for i, e in enumerate(entries):
+         k, name = e[0], u(e[1]); y -= rh
+@@ -444,8 +462,8 @@ def legend(pg, rect, entries, ref, page, note="", xn=0.20):
+         if len(name) > nmax: name = name[:nmax - 1].rstrip() + "…"
+         pg.text(a, 0.03, y + rh / 2, f"{k} :", fontsize=fs, weight="bold", va="center")
+         pg.text(a, xn, y + rh / 2, name, fontsize=fs, va="center")
+-        pg.text(a, 0.83, y + rh / 2, f"p.{tab}" if tab else "—", fontsize=fs, va="center", ha="right")
+-        pg.text(a, 0.97, y + rh / 2, ",".join(f"{p}" for p in autres[:2]) or "—", fontsize=fs, va="center", ha="right")
++        pg.text(a, 0.78, y + rh / 2, folio(tab, page) if tab else "—", fontsize=fs, va="center", ha="right")
++        pg.text(a, 0.97, y + rh / 2, renvois(autres[:2], page), fontsize=fs, va="center", ha="right")
+     if note: pg.text(a, 0.03, y - rh / 2, note, fontsize=fs, va="center", color="#555", style="italic")
+ 
+ # ---- cotes et vis (maquette lot C) ------------------------------------------------------------------------
+diff --git a/gen/reg.py b/gen/reg.py
+index 85691f6..d73ff9d 100644
+--- a/gen/reg.py
++++ b/gen/reg.py
+@@ -6,3 +6,12 @@ def chap(ref, titre, late=False):
+     def d(f): CH[ref] = (titre, f, late); return f
+     return d
+ def stub(ref, titre): CH[ref] = (titre, None, False)
++
++# Les 4 documents (17/12/2026) : lettre -> (nom, chapitres dans l'ordre). Un chapitre = un seul document.
++LIMINAIRES = ("0c", "0s", "0l")
++VOLS = OrderedDict([
++    ("A", ("Plans et légendes", "0c,0s,0l,1.1,1.2,1.3,1.4,1.5,1.6,1.7,2.1,2.2,4.1,4.2,4.3,4.4,4.6")),
++    ("B", ("Débit et achats", "0c,0s,4.5,5.1,5.2,5.3")),
++    ("C", ("Fabrication et pose", "0c,0s,0l,3.1,3.2,3.3,3.4,3.5,6")),
++    ("D", ("Suivi", "0c,0s,4.7,7")),
++])
+diff --git a/noyau/DECISIONS.md b/noyau/DECISIONS.md
+index 143e9ff..6c527d8 100644
+--- a/noyau/DECISIONS.md
++++ b/noyau/DECISIONS.md
+@@ -33,6 +33,8 @@
+ | D23 | Relecture croisée par ton collègue | D22 | ●● | tout | À FAIRE |
+ | D24 | Jalon v15 | D23 | ● | — | À FAIRE |
+ | D25 | PDF final (feu vert) | D24 | ●●● | tout | À FAIRE |
++| D27 | Découpage du PDF en 4 documents (`gen/reg.py` : VOLS) | — | ● | tout | FAIT (17/12) |
++| D28 | Document C : fiches de fabrication et de pose, une par étape | D01-D20, D27 | ●●● | C | À FAIRE (avant D23) |
+ | | **E. Reporté** | | | | |
+ | D26 | Garde-corps (V15) | à voir plus tard | ●●● | 7, 46, 48 | REPORTÉ |
+ 
+@@ -92,5 +94,7 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
+ 
+ **D26 — Garde-corps.** Bord sud de M5 ouvert côté salon. Risque de chute ; reporté, à dessiner avant usage de l'escalier.
+ 
++**D28 — Fiches pas à pas.** Contexte : le chap. 6 (7 phases) commence au repérage ; découpe et assemblage des caissons en atelier absents, phase 4 surchargée. Travail : une fiche par étape (pièces par ID, vis type et nombre, zoom coté tiré du modèle, contrôle avant de continuer, rappel des vigilances). Question à trancher : une astérisque *Vn par document au lieu d'une seule pour l'ensemble. Enjeu : montage sans jongler entre documents.
++
+ ## Contrôles au montage (sans décision à prendre)
+ V4 rigidité de la volée 1 avant collage · V12 gêne éventuelle de TQ1 sur E5 · V20 avant-trous, jamais de vis dans le chant.
+diff --git a/noyau/NOYAU.md b/noyau/NOYAU.md
+index 913cd36..4aa53f0 100644
+--- a/noyau/NOYAU.md
++++ b/noyau/NOYAU.md
+@@ -62,6 +62,7 @@
+ - Règles de dessin (PDF) : (1) **aucun chevauchement de texte** (contrôle auto) ; (2) point de vue dans chaque titre de vue ; (3) axes X/Y/Z avec flèches et graduations partout ; (4) **mezzanine sur chaque vue** ; (5) gris distincts + hachures, **couleur seulement** ossature (orange `#f28c28` transparent), fenêtres (bleu `#9ed9ea`), encadrés ; (6) découpes/débits **uniquement chapitre 5** ; (7) noms : marche M1…M8 = caisson C1…C8, joues J, niches N, tiroirs T1–T3, penderie P, étagères E, cloisons CL/CM ; **S1 = solive du nez** ; **KC1–KC7** = questions meuble cuisine ; D3 = colle ; **J7 = joue unique en gradins C7-C8** (« J8 »/« J9 » = ses zones haute et intermédiaire) ; PTa = avancée du plan (pièce en L avec PT) ; (8) **vigilances : une seule astérisque *Vn dans tout le PDF**, tableau au chap. 7 avec page de l'astérisque (génération en deux passes) ; (9) étiquettes : identifiants jamais encadrés ; texte au bout d'une flèche fine sur fond `#fbf8ec` ; perspectives : flèches courtes + ID ; (10) encadrés (astuce, à ne pas oublier, attention, danger, à voir plus tard, à valider) réservés aux éléments à valoriser ; (11) tableaux : en-tête sombre, lignes alternées `#efefec` ; (12) bas de page 0,10 réservé aux encadrés : dessins s'arrêtent à 0,13 ; (13) ossature en orange transparent sur plans de fixation/renforts/coupes.
+ - Gabarit A4 paysage 11,69×8,27 : bandeau noir 6,5 % + filet doré ; pied « Escalier Tiny - étude complète - plan A850 - cotes en mm » ; ≈ 40 pages. Couverture = style **blueprint noir et blanc** pour imprimante laser (fond blanc, quadrillage gris, cadre à repères de zones, perspective SE avec cotes 1250/850/2030, cartouche) ; aucune page en couleur hors ossature/fenêtres des perspectives et encadrés.
+ - **Demandes graphiques d'Henri :** `noyau/MAQUETTE.md` (lots A à D, D21) ; prime sur les règles de dessin ci-dessus en cas d'écart.
++- **4 documents (17/12, D27)**, un PDF chacun, même numéro : **A** Plans et légendes (1, 2, 4.1-4.4, 4.6) · **B** Débit et achats (4.5, 5) · **C** Fabrication et pose (3, 6 ; fiches pas à pas à écrire, D28) · **D** Suivi (4.7, 7). Pagination propre à chaque document, renvois « B p.4 » ; une astérisque par V sur l'ensemble des 4. Répartition : `gen/reg.py` (VOLS).
+ - **Chapitrage PDF :** Couverture/sommaire/lecture · 1 L'ouvrage (1.1 fiche, 1.2-1.3 perspectives SE/NE, 1.4-1.7 vues SUD/EST/NORD/DESSUS) · 2 Support (2.1 élévation ossature + coupe E, 2.2 nez oblique) · 3 Fixation (3.1 EST, 3.2 dessus, 3.3 coupes A, B, C, D, 3.4 tableau fixations, 3.5 éléments) · 4 Éléments (4.1 penderie/tiroirs, 4.2 niches, 4.3-4.4 renforts, 4.5 tableau des éléments par ensemble, 4.6 plan de travail, 4.7 meuble cuisine) · 5 Débit/calepinage (panneaux 2500×1220, dont le LM réf. 65508716 pour le plan ; tasseaux barres 2400 ; trait de scie 4 ; shelf-packing ; sections 27×45, 27×30, 27×27, 27×84, 27×70, 18×18) · 6 Mise en œuvre (phases 0-6) · 7 Vigilances V1–V26 (annexes retirées du PDF).
+ 
+ ## 2. Décisions de conception (VALIDÉES sauf mention) — cotes → model.py
+@@ -123,7 +124,7 @@
+ | V5 | platines dépassant au-dessus de M8 | À VÉRIFIER |
+ | V6 | longueur des vis basses des platines | À VÉRIFIER |
+ | V7 | linteau de J6 de 15 | À VÉRIFIER |
+-| V8 | cotes de la mezzanine (remplace la « cote de 203 cm ») | À VÉRIFIER |
++| V8 | cotes de la mezzanine (relevées au mètre le 16/12) | À VÉRIFIER |
+ | V9 | jeu entre FM3 et la porte PP | À VÉRIFIER |
+ | V10 | fixation de Tm6 | À VÉRIFIER |
+ | V11 | liaisons Lc2 et Lc3 | À VÉRIFIER |
+-- 
+2.43.0
+
