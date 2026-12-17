@@ -47,7 +47,7 @@ else:
 esc = [k for k in B if k not in m.ENVIRONNEMENT and k not in m.PLAN_DE_TRAVAIL]
 chk("escalier = 75 boîtes", len(esc) == 75, str(len(esc)))
 ymax = max(B[k][3] for k in esc); xmin = min(B[k][0] for k in B)
-chk("Ymax escalier ≤ 850 (15 mm avant la face V3 à 865)", ymax <= 850, str(ymax))
+chk("Ymax escalier ≤ 850 (avant Fen-S)", ymax <= 850, str(ymax))
 chk("Xmin = 0 (rien dans le mur)", xmin >= 0, str(xmin))
 chk("emprise sous le plafond (Z ≤ 2775)", max(b[5] for b in B.values()) <= m.PLAFOND_Z)
 

@@ -240,7 +240,7 @@ def cotes_vue(pg, a, vue):
             zm = (z0 + z1) / 2; h0, h1 = -y1, -y0
             lib.cotes(pg, a, [(h0, h1, z0 + (z1 - z0) * 0.2)], z0 + (z1 - z0) * 0.2, 1, fs=5.5)
             lib.cotes(pg, a, [(z0, z1, h0)], (h0 + h1) / 2 + (h1 - h0) * 0.28, 1, horiz=False, fs=5.5)
-        hs = sorted({v for k in mar for v in R[k][:2]} | {v for k, (y0, y1, z0, z1) in M.FENETRES.items() for v in (-y1, -y0)} - {-865})
+        hs = sorted({v for k in mar for v in R[k][:2]} | {v for k, (y0, y1, z0, z1) in M.FENETRES.items() for v in (-y1, -y0)} - {-M.FENETRES["Fen-S"][0]})
     zt = zs + [z_pl] + ([v for _, (y0, y1, z0, z1) in M.FENETRES.items() for v in (z0, z1)] if vue == "EST" else [])
     lib.positions(a, hs, zt, fx=(lambda v: f"{-v:g}") if vue != "SUD" else (lambda v: f"{v:g}"), tol=18, rot=0)
 
@@ -352,27 +352,27 @@ def c21(n):
     a = pg.fig.add_axes((0.045, 0.13, 0.66, 0.75)); a.set_aspect("equal", adjustable="box")
     ossature_est(pg, a)
     for h0, h1, z0, z1 in lib.mezzanine_rect("EST"): a.add_patch(Rectangle((h0, z0), h1 - h0, z1 - z0, fc="#cfcfcf", ec="#555", lw=0.4, hatch="\\\\", zorder=1.7))
-    a.plot([-1100, 1100], [0, 0], color="k", lw=0.8); a.plot([-1100, 1100], [M.PLAFOND_Z] * 2, color="k", lw=0.8)
+    a.plot([-1500, 1100], [0, 0], color="k", lw=0.8); a.plot([-1500, 1100], [M.PLAFOND_Z] * 2, color="k", lw=0.8)
     ticks(a, list(range(-1000, 1001, 250)), list(range(0, 2850, 250)), "Y (mm) : salon à gauche", "Z (mm)", xfmt=lambda v: f"{-v:g}")
     for k, (y0, y1, z0, z1) in M.FENETRES.items():
         lib.cotes(pg, a, [(-y1, -y0, z0 + (z1 - z0) * 0.2)], z0 + (z1 - z0) * 0.2, 1, fs=5.5)
         lib.cotes(pg, a, [(z0, z1, -y1)], -y1 + (y1 - y0) * 0.28, 1, horiz=False, fs=5.5)
     lib.positions(a, [-v for m in M.OSSATURE.values() for v in m[1:3]] + [-v for f in M.FENETRES.values() for v in f[:2]],
-                  [v for m in M.OSSATURE.values() for v in m[3:5]] + [M.PLAFOND_Z], fx=lambda v: f"{-v:g}", tol=34, rot=0)
-    lib.clip(a, (-1050, 970), (-100, 2850), (330, 330))
+                  [v for m in M.OSSATURE.values() for v in m[3:5]] + [M.PLAFOND_Z], fx=lambda v: f"{-v:g}", tol=34, rot=90)
+    lib.clip(a, (-1480, 970), (-100, 2850), (330, 330))
     items = []
     for k, (d, y0, y1, z0, z1, sec, role) in M.OSSATURE.items():
         h = -(y0 + y1) / 2; v = (z0 + z1) / 2
         if y1 - y0 > z1 - z0: h = -y1 + (y1 - y0) * 0.25           # traverses : point au quart, hors montants
         else: v = z0 + (z1 - z0) * 0.62
-        items.append((k, (min(max(h, -1040), 960), v)))
+        items.append((k, (min(max(h, -1470), 960), v)))
     for k, (y0, y1, z0, z1) in M.FENETRES.items():
-        items.append((k, ((max(-y1, -1050) + min(-y0, 970)) / 2, (z0 + z1) / 2)))
+        items.append((k, ((max(-y1, -1480) + min(-y0, 970)) / 2, (z0 + z1) / 2)))
     items.append(("Mezz.", (600, sum(M.MEZZANINE["plancher_z"]) / 2)))
-    lib.side_labels(pg, a, items, xl=-1110, xr=1030, mid=0)
+    lib.side_labels(pg, a, items, xl=-1540, xr=1030, mid=0)
     lib.legend(pg, (0.74, 0.23, 0.245, 0.65), [(k, nom_oss(k)) for k, _ in items], "2.1", n)
     pg.triad(a, None, [(-1, 0, "Y"), (0, 1, "Z")], 0) ; pg.ast("2.1")
-    pg.text(a, 0.5, 1.02, "vue EST : salon à gauche, mezzanine à droite ; ossature d'après le relevé du 11/12/2026", transform=a.transAxes, ha="center", fontsize=7)
+    pg.text(a, 0.5, 1.02, "vue EST : salon à gauche, mezzanine à droite ; ossature : schéma du 11/12 recalé au relevé du 17/12/2026", transform=a.transAxes, ha="center", fontsize=7)
     for k, _ in items:
         if k != "Mezz.": lib.CTX["elem"][k] = n + 1
     rows = [[k, v[0], f"{v[1]} → {v[2]}mm", f"{v[3]} → {v[4]}mm", v[5], v[6]] for k, v in M.OSSATURE.items()]
@@ -487,7 +487,7 @@ def c31(n):
         lib.legende_vis(pg, (0.725, 0.13, 0.265, 0.045), [("5×80", "F1 à F15 ; L7 : 4 vis à placer (V21)")])
         pg.triad(a, (xl[1] - (xl[1] - xl[0]) * .06, yl[0] + (yl[1] - yl[0]) * .75), [(-1, 0, "Y"), (0, 1, "Z")], (yl[1] - yl[0]) * .06)
         out.append(pg)
-    out[0].ast("3.1"); out[2].note("CONSEIL", "Vis 5×80, tête fraisée, avant-trou Ø3,5mm, à travers la bande de joint (Tescon ou butyle) ; F10 à F13 à 10mm du bord de V3 : repère contrôlé.")
+    out[0].ast("3.1"); out[2].note("CONSEIL", "Vis 5×80, tête fraisée, avant-trou Ø3,5mm, à travers la bande de joint (Tescon ou butyle) ; F10 à F13 : position à redéfinir, V3 recalé au relevé du 17/12.")
     return out
 
 @chap("3.2", "Fixation au sol et sous M8 (vue de dessus)", late=True)

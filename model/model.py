@@ -121,27 +121,27 @@ PLAN_DE_TRAVAIL = ("PT", "PTa", "L7", "Tv4", "Tv6", "AP2")
 MEZZANINE = dict(
     plancher_poly=[(0, 0), (2300, 310), (2300, -920), (0, -920)], plancher_z=(2016, 2030),
     rive_z0=1905, S1_ep=35, S1_poly=[(0, 0), (2300, 310), (2300, 275), (0, -35)], S1_z=(1934, 2016),
-    R1=dict(y=(-165, 400), z=(1980, 2060)))
+    R1=dict(y=(-166, 397), z=(1980, 2060)))
 
-# Ossature du mur gauche (schéma de Henri du 11/12/2026, AUTORITAIRE) : (désignation, y0, y1, z0, z1, section, rôle)
+# Ossature du mur gauche (schéma de Henri du 11/12/2026, recalé sur son relevé D02 du 17/12 ; AUTORITAIRE) : (désignation, y0, y1, z0, z1, section, rôle)
 OSSATURE = {
  "LB":  ("Lisse basse", -920, 1000, 0, 15, "15 en Z", "pose sur le plancher, affleure le mur"),
- "V1":  ("Montant", 400, 435, 15, 2775, "35 en Y", "F1, F14-F15"),
+ "V1":  ("Montant", 397, 436, 15, 2775, "35 en Y × 80 en X", "F1, F14-F15"),
  "V2":  ("Montant haut", 750, 830, 2145, 2775, "80 en Y", ""),
- "V3":  ("Montant, jambage nord de Fen-S", 830, 865, 15, 2145, "35 en Y", "F10-F13"),
- "TR1": ("Traverse haute", 435, 830, 2110, 2145, "35 en Z", ""),
- "TR2": ("Traverse", 435, 830, 1020, 1055, "35 en Z", "F2-F5"),
- "TR3": ("Traverse", -165, 400, 975, 1020, "45 en Z", "F6-F9"),
- "TR4": ("Traverse basse de Fen-S", 865, 1000, 1190, 1225, "35 en Z", "se prolonge côté salon"),
- "TR5": ("Traverse haute de Fen-S", 865, 1000, 1695, 1730, "35 en Z", "se prolonge côté salon"),
- "R1":  ("Traverse de mezzanine", -165, 400, 1980, 2060, "80 en Z", "porte la mezzanine"),
- "MC1": ("Montant côté cuisine", -182, -148, 15, 2775, "35 en Y", "vis de L7"),
- "MC2": ("Montant de rive côté SDB", -920, -895, 15, 2775, "≈ 25 en Y", "vis de L7"),
- "TR6": ("Traverse basse de Fen-C", -920, -165, 1190, 1225, "35 en Z", ""),
- "TR7": ("Traverse haute de Fen-C", -920, -165, 1695, 1730, "35 en Z", ""),
- "TR8": ("Traverse haute côté cuisine", -920, -165, 2145, 2180, "35 en Z", ""),
+ "V3":  ("Montant, jambage nord de Fen-S", 835, 868, 15, 2145, "35 en Y × 80 en X", "F10-F13"),
+ "TR1": ("Traverse haute", 436, 835, 2110, 2145, "35 en Z", ""),
+ "TR2": ("Traverse", 436, 835, 1013, 1051, "35 en Z", "F2-F5"),
+ "TR3": ("Traverse", -166, 397, 977, 1020, "≈ 45 en Z", "F6-F9"),
+ "TR4": ("Traverse basse de Fen-S", 868, 1428, 1190, 1225, "35 en Z", "se prolonge côté salon"),
+ "TR5": ("Traverse haute de Fen-S", 868, 1428, 1695, 1730, "35 en Z", "se prolonge côté salon"),
+ "R1":  ("Traverse de mezzanine", -166, 397, 1980, 2060, "80 en Z", "porte la mezzanine"),
+ "MC1": ("Montant côté cuisine", -202, -166, 15, 2775, "35 en Y × 80 en X", "vis de L7"),
+ "MC2": ("Montant de rive côté SDB", -950, -915, 15, 2775, "35 en Y × 80 en X", "5 visibles, 30 derrière la cloison SDB (découpe possible)"),
+ "TR6": ("Traverse basse de Fen-C", -915, -202, 1190, 1225, "35 en Z", ""),
+ "TR7": ("Traverse haute de Fen-C", -915, -202, 1695, 1730, "35 en Z", ""),
+ "TR8": ("Traverse haute côté cuisine", -915, -202, 2145, 2180, "35 en Z", ""),
 }
-FENETRES = {"Fen-C": (-920, -165, 1225, 1695), "Fen-S": (865, 1000, 1225, 1695)}   # (y0, y1, z0, z1), plan du mur X<0
+FENETRES = {"Fen-C": (-920, -165, 1225, 1695), "Fen-S": (867, 1428, 1222, 1695)}   # (y0, y1, z0, z1), plan du mur X<0
 PLAFOND_Z = 2775
 
 # Fixations : (réf, type de vis, quantité, élément, fixé sur, note)
