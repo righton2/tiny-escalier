@@ -20,7 +20,7 @@
 | D12 | Planchers des niches N1/N2 (V1) | — | ●● | 23, 48 | À FAIRE |
 | D13 | Linteau de J6 (V7) | — | ●● | 23, 48 | À FAIRE |
 | D14 | Porte PP : paumelles et jeu (V9) | — | ●● | 20, 22, 48 | À FAIRE |
-| D29 | Erreurs et incohérences à corriger (liste du 17/12) | — ; point 10-11 : D02 | ●●● | — | EN COURS (29.1, 29.2 faits) |
+| D29 | Erreurs et incohérences à corriger (liste du 17/12) | — ; point 10-11 : D02 | ●●● | — | EN COURS (29.1 à 29.4 faits) |
 | | **C. Meuble cuisine, AP1, Tv5** | | | | |
 | D15 | Évier, Fen-C, réseaux (KC1, KC2, KC7) | D02 | ●●● | 34-35 | À FAIRE |
 | D16 | Structure et façade du meuble (KC3, KC4) | D15 | ●● | 34-35 | À FAIRE |
@@ -47,7 +47,7 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 **D02 — Ossature (EN COURS 16/12).** Contexte : schéma du 11/12, lu à ±5. **Acquis (Henri, 16/12) :** pas de parement derrière l'escalier (lambris peuplier ailleurs) ; pare-vapeur agrafé sur montants et traverses, scotché (face de l'ossature = X 0) ; crédence PVC étanche 5 mm côté cuisine. **Reste à relever** (fiche imprimable remise le 16/12, repères A1-A5 ruban à 1,10 m depuis l'angle avec t = Y + 920, B1-B2 traverses, C1-C3 sections, D1-D6 fenêtres, E1-E4 sol, niveau, aplomb) : bords de V1, V3, MC1, MC2, TR2, TR3, sections des bois, fenêtres (ouvrant ou fixe, étendue de Fen-S, habillage), composition et niveau du sol, aplomb du mur. Enjeu : toutes les fixations murales et au sol. Débloque D11, D15, D20.
 
-**D03 — T1 / L2.** Contexte : T1 maintenu (12/12). Problème : L2 passe sous la façade et le fond avec très peu de jeu. Options : A entailler L2 · B remonter T1 · C L2 en deux tronçons · (ou vérification à blanc sans changement). Enjeu : tiroir qui frotte. Conséquence : débit de L2 ou des pièces de T1.
+**D03 — T1 / L2.** Contexte : T1 maintenu (12/12). Problème : L2 passe sous la façade et le fond avec très peu de jeu. Options : A entailler L2 · B remonter T1 · C L2 raccourcie à X 836–1238 · (ou vérification à blanc sans changement). Enjeu : tiroir qui frotte. Conséquence : débit de L2 ou des pièces de T1.
 
 **D04 — W1/W2.** Contexte : rétablies (12/12), proposées en 4×50 en biais ≈ 17° (limite 21°) + colle PU. Problème : faible marge dans le chant de M4. Options : vis en biais · colle PU seule. Enjeu : liaison PTa/M4. Conséquence : perçage et ordre de pose.
 
@@ -97,11 +97,11 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 **D28 — Fiches pas à pas.** Contexte : le chap. 6 (7 phases) commence au repérage ; découpe et assemblage des caissons en atelier absents, phase 4 surchargée. Travail : une fiche par étape (pièces par ID, vis type et nombre, zoom coté tiré du modèle, contrôle avant de continuer, rappel des vigilances). Question à trancher : une astérisque *Vn par document au lieu d'une seule pour l'ensemble. Enjeu : montage sans jongler entre documents.
 
-**D29 — Erreurs et incohérences à corriger (EN COURS, repérées le 17/12 ; 29.1 et 29.2 corrigés).** Contexte : relecture croisée de `model.py`, des vigilances, de cette liste et du noyau. Chaque point est à confirmer puis corriger, partout où il apparaît.
+**D29 — Erreurs et incohérences à corriger (EN COURS, repérées le 17/12 ; 29.1 à 29.4 corrigés).** Contexte : relecture croisée de `model.py`, des vigilances, de cette liste et du noyau. Chaque point est à confirmer puis corriger, partout où il apparaît.
 - ●●● **29.1 Section de AP2 (CORRIGÉ 17/12 : 27×45, X 555–600).** `PIECES['AP2']` : matériau « Sapin 27×45 », boîte 27×27 (X 573–600, Y 263–290). NOYAU §2 et V17 disent 27×45 ; fiche D07 dit 27×45 et X 555–600. Choisir la section, aligner boîte, textes et débit (la section du débit est déduite de la boîte). Le flambement « ≈ 1 t » correspond à 27×45 ; en 27×27 : ≈ 0,6 t (Euler, E 10 000, L 837, articulé).
 - ●●● **29.2 Flèche de Tv4 (CORRIGÉ 17/12).** D07 et V17 : « divisée par ≈ 4,6, ≈ 1,5 mm sur chant ». Une 27×45 retournée de plat à chant gagne (45/27)² ≈ 2,8 ; 4,6 = (45/27)³, valable seulement à largeur constante. Ordre de grandeur (100 kg au milieu, L 650, E 10 000, appuis simples) : ≈ 7,6 mm à plat, **≈ 2,7 mm sur chant**. Recalculer, corriger D07 et V17.
-- ●● **29.3 Section de Ta1 et Ta3.** Matériau « Sapin 18×18 », boîtes 15×18 (Y 235–250). `notes.json` A19 dit déjà 15×18.
-- ●● **29.4 V25, repli C.** Le tronçon « X 450–452 » de L2 ferait 2 mm de long ; des vis de sol de L2 (X 500, 700) tombent dans la partie supprimée. Repli à redéfinir avant D03.
+- ●● **29.3 Section de Ta1 et Ta3 (CORRIGÉ 17/12 : 15×18, déjà tranché en A19).** Matériau « Sapin 18×18 », boîtes 15×18 (Y 235–250). `notes.json` A19 dit déjà 15×18.
+- ●● **29.4 V25, repli C (CORRIGÉ 17/12 : L2 en un seul tronçon X 836–1238, vis X 900, 1100, 1225).** Le tronçon « X 450–452 » de L2 ferait 2 mm de long ; des vis de sol de L2 (X 500, 700) tombent dans la partie supprimée. Repli à redéfinir avant D03.
 - ●● **29.5 V25, repli B.** « Remonter T1 de 5 (façade Z 35–245) » : le haut ne bouge pas, c'est une façade raccourcie de 5. Reformuler ou recoter avant D03.
 - ●● **29.6 Réserve des vis hautes dans S1.** D01 et V8 : « réserve de 5 » (35 − 30) sans déduire la platine de 3, alors que V6 la déduit. Réserve ≈ 8 ; à recalculer.
 - ● **29.7 Rôle de Ta1 à Ta13** (16 taquets, a/b compris) : tous « Ta14 : about de Tv4 (v14) » (rechercher-remplacer qui a débordé). Imprimé dans les tableaux du PDF.
