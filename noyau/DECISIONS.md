@@ -14,13 +14,13 @@
 | D06 | Finition du plan (V22, V19) | — | ●● | 32, 46, 49 | À FAIRE |
 | D07 | Appui avant de Tv4 : pied visible AP2 (V17) | D05 | ●●● | 18-19, 32-33, 48 | FAIT (16/12) ; reste vis du pied et rail (voir fiche) |
 | D08 | Tenue de CL2 posée seule | — | ●●● | 6, 9, 46 | À FAIRE |
-| D09 | Convention « 84 boîtes » | — | ● | 4, 26-31, 53 | À FAIRE |
+| D09 | Convention « 85 boîtes » | — | ● | 4, 26-31, 53 | À FAIRE |
 | D10 | Platines : vis basses et dépassement (V6, V5) | D01 | ●● | 19-20, 48 | À FAIRE |
 | D11 | Vis de Tm6 (V10) | D02 | ●● | 15-16, 48 | À FAIRE |
 | D12 | Planchers des niches N1/N2 (V1) | — | ●● | 23, 48 | À FAIRE |
 | D13 | Linteau de J6 (V7) | — | ●● | 23, 48 | À FAIRE |
 | D14 | Porte PP : paumelles et jeu (V9) | — | ●● | 20, 22, 48 | À FAIRE |
-| D29 | Erreurs et incohérences à corriger (liste du 17/12) | — ; point 10-11 : D02 | ●●● | — | EN COURS (29.1 à 29.8 faits) |
+| D29 | Erreurs et incohérences à corriger (liste du 17/12) | — ; point 10-11 : D02 | ●●● | — | EN COURS (29.10 et 29.11 attendent D02) |
 | | **C. Meuble cuisine, AP1, Tv5** | | | | |
 | D15 | Évier, Fen-C, réseaux (KC1, KC2, KC7) | D02 | ●●● | 34-35 | À FAIRE |
 | D16 | Structure et façade du meuble (KC3, KC4) | D15 | ●● | 34-35 | À FAIRE |
@@ -97,7 +97,7 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 **D28 — Fiches pas à pas.** Contexte : le chap. 6 (7 phases) commence au repérage ; découpe et assemblage des caissons en atelier absents, phase 4 surchargée. Travail : une fiche par étape (pièces par ID, vis type et nombre, zoom coté tiré du modèle, contrôle avant de continuer, rappel des vigilances). Question à trancher : une astérisque *Vn par document au lieu d'une seule pour l'ensemble. Enjeu : montage sans jongler entre documents.
 
-**D29 — Erreurs et incohérences à corriger (EN COURS, repérées le 17/12 ; 29.1 à 29.8 corrigés).** Contexte : relecture croisée de `model.py`, des vigilances, de cette liste et du noyau. Chaque point est à confirmer puis corriger, partout où il apparaît.
+**D29 — Erreurs et incohérences à corriger (EN COURS, repérées le 17/12 ; 12 points sur 14 corrigés ; 29.10 et 29.11 attendent D02).** Contexte : relecture croisée de `model.py`, des vigilances, de cette liste et du noyau. Chaque point est à confirmer puis corriger, partout où il apparaît.
 - ●●● **29.1 Section de AP2 (CORRIGÉ 17/12 : 27×45, X 555–600).** `PIECES['AP2']` : matériau « Sapin 27×45 », boîte 27×27 (X 573–600, Y 263–290). NOYAU §2 et V17 disent 27×45 ; fiche D07 dit 27×45 et X 555–600. Choisir la section, aligner boîte, textes et débit (la section du débit est déduite de la boîte). Le flambement « ≈ 1 t » correspond à 27×45 ; en 27×27 : ≈ 0,6 t (Euler, E 10 000, L 837, articulé).
 - ●●● **29.2 Flèche de Tv4 (CORRIGÉ 17/12).** D07 et V17 : « divisée par ≈ 4,6, ≈ 1,5 mm sur chant ». Une 27×45 retournée de plat à chant gagne (45/27)² ≈ 2,8 ; 4,6 = (45/27)³, valable seulement à largeur constante. Ordre de grandeur (100 kg au milieu, L 650, E 10 000, appuis simples) : ≈ 7,6 mm à plat, **≈ 2,7 mm sur chant**. Recalculer, corriger D07 et V17.
 - ●● **29.3 Section de Ta1 et Ta3 (CORRIGÉ 17/12 : 15×18, déjà tranché en A19).** Matériau « Sapin 18×18 », boîtes 15×18 (Y 235–250). `notes.json` A19 dit déjà 15×18.
@@ -106,12 +106,12 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 - ●● **29.6 Réserve des vis hautes dans S1 (CORRIGÉ 17/12 : ≈ 8 mm).** D01 et V8 : « réserve de 5 » (35 − 30) sans déduire la platine de 3, alors que V6 la déduit. Réserve ≈ 8 ; à recalculer.
 - ● **29.7 (CORRIGÉ 17/12, rôles déduits de la géométrie) Rôle de Ta1 à Ta13** (16 taquets, a/b compris) : tous « Ta14 : about de Tv4 (v14) » (rechercher-remplacer qui a débordé). Imprimé dans les tableaux du PDF.
 - ● **29.8 (CORRIGÉ 17/12) Rôle de J3 et J5** : « Joue (J6 : fenêtre Y 390–535,5 × Z 1117–1314) », description de J6 recopiée.
-- ● **29.9 Rôle de E1, E2, E6** : « E3-E5 coupées au nez (Π+3) », description de E3-E5 recopiée.
+- ● **29.9 (CORRIGÉ 17/12) Rôle de E1, E2, E6** : « E3-E5 coupées au nez (Π+3) », description de E3-E5 recopiée.
 - ●● **29.10 Raccords sur MC1** (avec le relevé D02). TR3 et R1 commencent à Y −165, TR6 à TR8 finissent à Y −165 : c'est l'axe de MC1 (−182 → −148), pas sa face. R1 est dite « entre MC1 et V1 ».
 - ● **29.11 Largeur de MC1** (avec le relevé D02). Section « 35 en Y », bornes −182 → −148 = 34.
-- ● **29.12 Renvois périmés dans les vigilances** (imprimées au chap. 7) : « §5 » (V16, V25), « §6 » (V24), « §7 » (V13, V24), « §9.2 » (V21, V26), « §4.6 » (V22) viennent de l'ancienne numérotation.
-- ● **29.13 Titre de D09** : « 84 boîtes » alors que le modèle et la fiche disent 85.
-- ● **29.14 NOYAU périmé** : §3 « prochaine action : D01 » (faite) et « liste D01–D26 » (elle va jusqu'à D29) ; §1 « ≈ 40 pages » contre 51 au §3.
+- ● **29.12 (CORRIGÉ 17/12) Renvois périmés dans les vigilances** (imprimées au chap. 7) : « §5 » (V16, V25), « §6 » (V24), « §7 » (V13, V24), « §9.2 » (V21, V26), « §4.6 » (V22) viennent de l'ancienne numérotation.
+- ● **29.13 (CORRIGÉ 17/12) Titre de D09** : « 84 boîtes » alors que le modèle et la fiche disent 85.
+- ● **29.14 (CORRIGÉ 17/12) NOYAU périmé** : §3 « prochaine action : D01 » (faite) et « liste D01–D26 » (elle va jusqu'à D29) ; §1 « ≈ 40 pages » contre 51 au §3.
 
 ## Contrôles au montage (sans décision à prendre)
 V4 rigidité de la volée 1 avant collage · V12 gêne éventuelle de TQ1 sur E5 · V20 avant-trous, jamais de vis dans le chant.
