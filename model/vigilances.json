@@ -130,9 +130,9 @@
  {
   "code": "V17",
   "titre": "appui avant de Tv4 au-dessus du frigo : portée et flèche",
-  "probleme": "aucun pied sous le bord avant dans X 55–600, Y −345→250 (frigo). **Portée libre ≈ 650 entre AP1 (Y −350) et AP2 (Y 263–290).** Flèche indicative sous 100 kg : ≈ 6-7 mm en rail plat, ≈ 1,5 mm sur chant.",
+  "probleme": "aucun pied sous le bord avant dans X 55–600, Y −345→250 (frigo). **Portée libre ≈ 650 entre AP1 (Y −350) et AP2 (Y 263–290).** Flèche indicative sous 100 kg : ≈ 7,6 mm en rail plat, ≈ 2,7 mm sur chant (portée 650, E 10 000, appuis simples).",
   "solution": "**Tv4 sur chant 27×45** (X 573–600, Z 837–882, validé 16/12) ; pied **AP2** sapin 27×45 (Z 0–837, interstice Y 250–300, visible, peint comme l'escalier). **À définir :** vis haute (Tv4) et basse (sol) de AP2.",
-  "texte": "**Problème :** aucun pied sous le bord avant dans X 55–600, Y −345→250 (frigo). **Portée libre ≈ 650 entre AP1 (Y −350) et AP2 (Y 263–290).** Flèche indicative sous 100 kg : ≈ 6-7 mm en rail plat, ≈ 1,5 mm sur chant. **Solution provisoire :** **Tv4 sur chant 27×45** (X 573–600, Z 837–882, validé 16/12) ; pied **AP2** sapin 27×45 (Z 0–837, interstice Y 250–300, visible, peint comme l'escalier). **À définir :** vis haute (Tv4) et basse (sol) de AP2.",
+  "texte": "**Problème :** aucun pied sous le bord avant dans X 55–600, Y −345→250 (frigo). **Portée libre ≈ 650 entre AP1 (Y −350) et AP2 (Y 263–290).** Flèche indicative sous 100 kg : ≈ 7,6 mm en rail plat, ≈ 2,7 mm sur chant (portée 650, E 10 000, appuis simples). **Solution provisoire :** **Tv4 sur chant 27×45** (X 573–600, Z 837–882, validé 16/12) ; pied **AP2** sapin 27×45 (Z 0–837, interstice Y 250–300, visible, peint comme l'escalier). **À définir :** vis haute (Tv4) et basse (sol) de AP2.",
   "statut": "À VÉRIFIER"
  },
  {

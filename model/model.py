@@ -105,7 +105,7 @@ PIECES = {
     'PTa': P('PT', 'CP Twin Okoumé CTBX 18', 'Avancée du plan', (450,600,250,300,882,900), 'Contre le chant de M4 (W1/W2)'),
     'L7': P('LL', 'Sapin 45×27 plat', 'Lisse arrière du plan', (0,45,-920,223,855,882), 'Vis dans MC1 et MC2'),
     'Tv4': P('Tv', 'Sapin 27×45 sur chant', 'Rail avant du plan', (573,600,-920,300,837,882), 'Appui à Y 300 : pied AP2 ; bute sur Ta14 (positionnement)'),
-    'AP2': P('Tv', 'Sapin 27×45', 'Pied sous Tv4', (573,600,263,290,0,837), 'D07 validé 16/12 : pied visible dans l\'interstice Y 250–300'),
+    'AP2': P('Tv', 'Sapin 27×45', 'Pied sous Tv4', (555,600,263,290,0,837), 'D07 validé 16/12 : pied visible dans l\'interstice Y 250–300'),
     'Tv6': P('Tv', 'Sapin ≈ 27×27', 'Appui du plan sur CL2', (0,435,223,250,855,882), 'Collé et vissé sur CL2'),
 }
 

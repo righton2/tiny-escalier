@@ -39,7 +39,7 @@ else:
     chk("Tv4 et Ta14 présents", False)
 if "AP2" in B and "Tv4" in B:
     p_, t_ = B["AP2"], B["Tv4"]
-    chk("AP2 : pied au sol sous Tv4 (Z 0 → dessous de Tv4, recouvrement X, Y dans l'interstice 250-300)", p_[4] == 0 and p_[5] == t_[4] and p_[0] >= t_[0] and p_[1] <= t_[1] and p_[2] >= 250 and p_[3] <= 300, f"AP2 {p_}")
+    chk("AP2 : pied au sol sous Tv4 (Z 0 → dessous de Tv4, recouvrement X, Y dans l'interstice 250-300)", p_[4] == 0 and p_[5] == t_[4] and p_[0] <= t_[0] and p_[1] >= t_[1] and p_[2] >= 250 and p_[3] <= 300, f"AP2 {p_}")
 else:
     chk("AP2 et Tv4 présents", False)
 

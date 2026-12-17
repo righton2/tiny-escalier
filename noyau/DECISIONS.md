@@ -20,7 +20,7 @@
 | D12 | Planchers des niches N1/N2 (V1) | — | ●● | 23, 48 | À FAIRE |
 | D13 | Linteau de J6 (V7) | — | ●● | 23, 48 | À FAIRE |
 | D14 | Porte PP : paumelles et jeu (V9) | — | ●● | 20, 22, 48 | À FAIRE |
-| D29 | Erreurs et incohérences à corriger (liste du 17/12) | — ; point 10-11 : D02 | ●●● | — | À FAIRE |
+| D29 | Erreurs et incohérences à corriger (liste du 17/12) | — ; point 10-11 : D02 | ●●● | — | EN COURS (29.1, 29.2 faits) |
 | | **C. Meuble cuisine, AP1, Tv5** | | | | |
 | D15 | Évier, Fen-C, réseaux (KC1, KC2, KC7) | D02 | ●●● | 34-35 | À FAIRE |
 | D16 | Structure et façade du meuble (KC3, KC4) | D15 | ●● | 34-35 | À FAIRE |
@@ -55,7 +55,7 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 **D06 — Finition.** Options : A époxy + PU bi-composant (recommandée) · B stratifié compact collé · C vernis marine. Enjeu : noyau peuplier sensible à l'eau (découpe d'évier, chants). Conséquence : achat, poids, épaisseur (B).
 
-**D07 — Appui avant de Tv4 (FAIT 16/12 : pied visible AP2).** Contexte : rail avant plat (27) au-dessus du frigo, jeu sous Tv4 de 37 ; Tv4 bute sur Ta14 mais n'y repose pas (la charge ≈ 55 kg ne passait que par des vis dans un taquet 18×18 collé). Quatre solutions comparées (schéma du 16/12) : about sur Ta14, équerre cachée (traction dans le CP de M4), cornière, **pied visible (retenu)**. Décision : **AP2** = pied sapin 27×45, X 555–600, Y 263–290, Z 0–837, dans l'interstice Y 250–300, à peindre comme l'escalier ; Ta14 reste en cadrage de N4 et en butée de positionnement. Charge critique de flambement ≈ 1 t pour ≈ 55 kg. Modèle : 85 boîtes (83 sans PL1/PL2), V16 et V17 réécrites. **Rail Tv4 sur chant 27×45 (VALIDÉ 16/12)** : X 573–600, Z 837–882, jeu 19 au frigo, flèche divisée par ≈ 4,6 (≈ 1,5 mm sous 100 kg, indicatif) ; dégagement de la notice à confirmer (V18). **Reste à décider :** vis de liaison haute (sous Tv4) et basse (sol : dépend du plancher, D02).
+**D07 — Appui avant de Tv4 (FAIT 16/12 : pied visible AP2).** Contexte : rail avant plat (27) au-dessus du frigo, jeu sous Tv4 de 37 ; Tv4 bute sur Ta14 mais n'y repose pas (la charge ≈ 55 kg ne passait que par des vis dans un taquet 18×18 collé). Quatre solutions comparées (schéma du 16/12) : about sur Ta14, équerre cachée (traction dans le CP de M4), cornière, **pied visible (retenu)**. Décision : **AP2** = pied sapin 27×45, X 555–600, Y 263–290, Z 0–837, dans l'interstice Y 250–300, à peindre comme l'escalier ; Ta14 reste en cadrage de N4 et en butée de positionnement. Charge critique de flambement ≈ 1 t pour ≈ 55 kg. Modèle : 85 boîtes (83 sans PL1/PL2), V16 et V17 réécrites. **Rail Tv4 sur chant 27×45 (VALIDÉ 16/12)** : X 573–600, Z 837–882, jeu 19 au frigo, flèche divisée par ≈ 2,8 (≈ 2,7 mm sous 100 kg contre ≈ 7,6 à plat, indicatif) ; dégagement de la notice à confirmer (V18). **Reste à décider :** vis de liaison haute (sous Tv4) et basse (sol : dépend du plancher, D02).
 
 **D08 — CL2.** Contexte : au sol, posée en premier (phase 4), porte Tv6. Problème : tenue avant liaison non vérifiée. Enjeu : basculement au montage. Conséquence : fixation au sol ou étai provisoire, ordre de pose.
 
@@ -97,9 +97,9 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 **D28 — Fiches pas à pas.** Contexte : le chap. 6 (7 phases) commence au repérage ; découpe et assemblage des caissons en atelier absents, phase 4 surchargée. Travail : une fiche par étape (pièces par ID, vis type et nombre, zoom coté tiré du modèle, contrôle avant de continuer, rappel des vigilances). Question à trancher : une astérisque *Vn par document au lieu d'une seule pour l'ensemble. Enjeu : montage sans jongler entre documents.
 
-**D29 — Erreurs et incohérences à corriger (EN ATTENTE, repérées le 17/12, aucune corrigée).** Contexte : relecture croisée de `model.py`, des vigilances, de cette liste et du noyau. Chaque point est à confirmer puis corriger, partout où il apparaît.
-- ●●● **29.1 Section de AP2.** `PIECES['AP2']` : matériau « Sapin 27×45 », boîte 27×27 (X 573–600, Y 263–290). NOYAU §2 et V17 disent 27×45 ; fiche D07 dit 27×45 et X 555–600. Choisir la section, aligner boîte, textes et débit (la section du débit est déduite de la boîte). Le flambement « ≈ 1 t » correspond à 27×45 ; en 27×27 : ≈ 0,6 t (Euler, E 10 000, L 837, articulé).
-- ●●● **29.2 Flèche de Tv4.** D07 et V17 : « divisée par ≈ 4,6, ≈ 1,5 mm sur chant ». Une 27×45 retournée de plat à chant gagne (45/27)² ≈ 2,8 ; 4,6 = (45/27)³, valable seulement à largeur constante. Ordre de grandeur (100 kg au milieu, L 650, E 10 000, appuis simples) : ≈ 7,6 mm à plat, **≈ 2,7 mm sur chant**. Recalculer, corriger D07 et V17.
+**D29 — Erreurs et incohérences à corriger (EN COURS, repérées le 17/12 ; 29.1 et 29.2 corrigés).** Contexte : relecture croisée de `model.py`, des vigilances, de cette liste et du noyau. Chaque point est à confirmer puis corriger, partout où il apparaît.
+- ●●● **29.1 Section de AP2 (CORRIGÉ 17/12 : 27×45, X 555–600).** `PIECES['AP2']` : matériau « Sapin 27×45 », boîte 27×27 (X 573–600, Y 263–290). NOYAU §2 et V17 disent 27×45 ; fiche D07 dit 27×45 et X 555–600. Choisir la section, aligner boîte, textes et débit (la section du débit est déduite de la boîte). Le flambement « ≈ 1 t » correspond à 27×45 ; en 27×27 : ≈ 0,6 t (Euler, E 10 000, L 837, articulé).
+- ●●● **29.2 Flèche de Tv4 (CORRIGÉ 17/12).** D07 et V17 : « divisée par ≈ 4,6, ≈ 1,5 mm sur chant ». Une 27×45 retournée de plat à chant gagne (45/27)² ≈ 2,8 ; 4,6 = (45/27)³, valable seulement à largeur constante. Ordre de grandeur (100 kg au milieu, L 650, E 10 000, appuis simples) : ≈ 7,6 mm à plat, **≈ 2,7 mm sur chant**. Recalculer, corriger D07 et V17.
 - ●● **29.3 Section de Ta1 et Ta3.** Matériau « Sapin 18×18 », boîtes 15×18 (Y 235–250). `notes.json` A19 dit déjà 15×18.
 - ●● **29.4 V25, repli C.** Le tronçon « X 450–452 » de L2 ferait 2 mm de long ; des vis de sol de L2 (X 500, 700) tombent dans la partie supprimée. Repli à redéfinir avant D03.
 - ●● **29.5 V25, repli B.** « Remonter T1 de 5 (façade Z 35–245) » : le haut ne bouge pas, c'est une façade raccourcie de 5. Reformuler ou recoter avant D03.
