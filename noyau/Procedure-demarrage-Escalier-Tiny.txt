@@ -109,6 +109,6 @@ b) Meuble cuisine / AP1 / Tv5 :
      lance check.py (0 collision). »
 c) Retouche de mise en page :
    « Rends en test les chapitres 1.4 et 1.5. Défauts : [liste courte]. Montre-moi une planche de
-     4 pages, corrige, relance les contrôles. »
+     4 pages. Corrige, relance les contrôles. »
 d) PDF final :
    « Feu vert : génère Escalier Tiny - étude complète v15.pdf et envoie-le-moi. »
