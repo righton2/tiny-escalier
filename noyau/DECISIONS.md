@@ -23,7 +23,7 @@
 | D29 | Erreurs et incohérences à corriger (liste du 17/12) | — ; point 10-11 : D02 | ●●● | — | FAIT (14 points sur 14, 17/12) |
 | | **C. Meuble cuisine, AP1, Tv5** | | | | |
 | D15 | Évier, Fen-C, réseaux (KC1, KC2, KC7) | D02 | ●●● | 34-35 | FAIT (17/12) ; restent cotes de l'évier et robinet (voir fiche) |
-| D16 | Structure et façade du meuble (KC3, KC4) | D15 | ●● | 34-35 | À FAIRE |
+| D16 | Structure et façade du meuble (KC3, KC4) | D15 | ●● | 34-35 | FAIT (18/12) : cadre sapin et deux portes ; reste la géométrisation (D19) |
 | D17 | Crédence (KC6) | D15, D06 | ● | 34-35 | À FAIRE |
 | D18 | Position d'AP1 (KC5) | D05, D16 | ●●● | 33-35 | À FAIRE |
 | D19 | Géométriser meuble, AP1, Tv5 ; charges (V16) | D07, D15-D18 | ●●● | 32-35, 48 | À FAIRE |
@@ -78,7 +78,7 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 **Conséquences.** D16 : meuble autoportant confirmé (cloison à renforts non repérés, aucun ancrage) ; garder libre, côté cloison et en bas, le passage des arrivées et de la bonde. D17 : le bac touche la cloison SDB : la crédence (KC6) doit aussi protéger cette face. D19 : cotes d'évier et robinet nécessaires.
 **Restent à relever (D19) :** longueur et profondeur totales de l'évier, gabarit de découpe, profondeur du bac et de l'égouttoir sous le plan, type de pose (dessus ou affleurant), référence du robinet.
 
-**D16 — Structure et façade.** Options structure : A cadre sapin et chutes (recommandée, poids) · B caisson CP · C pieds seuls. Façade : portes, tiroirs ou ouvert. Enjeu : meuble autoportant qui porte le plan. Conséquence : débit et poids.
+**D16 — Structure et façade (FAIT 18/12 : KC3 = A, KC4 = portes).** Options étudiées : structure A cadre sapin et chutes (≈ 2-3 kg) · B caisson CP (≈ 10-12 kg, bas à découper pour la bonde) · C pieds seuls ; façade portes · tiroirs (bloqués par le siphon) · ouvert. **Décisions d'Henri 18/12 (VALIDÉES) :** KC3 = **A, cadre sapin et chutes**, meuble autoportant ; KC4 = **deux portes** ; évier de **2 kg** ; **sorties d'eau et de bonde dans la cloison SDB à X ≈ 50, Z ≈ 400** (plomberie hors dossier, D15) ; **aucune charnière en stock** (choix au débit, D22). **PROPOSÉS, à géométriser en D19 :** AP1 = pied avant côté frigo (sapin 27×45, symétrique d'AP2, Z 0 → dessous de Tv4) ; AP3 (nom provisoire) = pied avant côté cloison SDB, porte le bout de Tv4 ; un pied arrière sous L7 (milieu de sa portée, posé contre le pare-vapeur, aucune vis dans la membrane) ; traverses hautes à dessiner ; ni traverse basse ni fond côté cloison (passage de la bonde, D15). Vantaux ≈ 255-285 de large selon la pose (entre pieds ou en applique). **Indicatif :** L7 seule fléchit d'environ 2 mm par 20 kg au milieu (E 10 000, appuis simples, portée ≈ 713 ; hypothèses). **Conséquences :** D18 se réduit à valider AP1 et ses liaisons ; D19 ajoute ≈ 4 à 6 boîtes (check.py attend 85 : convention D09 à adapter) ; D20 (V21 : pied arrière sous L7) ; D22 (tasseaux 27×45, CP des vantaux, charnières) ; V26 mise à jour.
 
 **D17 — Crédence.** Matériau, hauteur, étanchéité au mur et sous Fen-C. Conséquence : débit, silicone.
 
