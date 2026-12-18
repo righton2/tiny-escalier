@@ -13,7 +13,7 @@
 | D05 | Panneau LM et frigo Beldeko : données (V23, V18) | — | ●● | 32-33, 49 | FAIT (16/12) |
 | D06 | Finition du plan (V22, V19) | — | ●● | 32, 46, 49 | À FAIRE |
 | D07 | Appui avant de Tv4 : pied visible AP2 (V17) | D05 | ●●● | 18-19, 32-33, 48 | FAIT (16/12) ; reste vis du pied et rail (voir fiche) |
-| D08 | Tenue de CL2 posée seule | — | ●●● | 6, 9, 46 | À FAIRE |
+| D08 | Tenue de CL2 posée seule | — | ●●● | 6, 9, 46 | FAIT (17/12) : étai de montage |
 | D09 | Convention « 85 boîtes » | — | ● | 4, 26-31, 53 | À FAIRE |
 | D10 | Platines : vis basses et dépassement (V6, V5) | D01 | ●● | 19-20, 48 | À FAIRE |
 | D11 | Vis de Tm6 (V10) | D02 | ●● | 15-16, 48 | À FAIRE |
@@ -57,7 +57,7 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 **D07 — Appui avant de Tv4 (FAIT 16/12 : pied visible AP2).** Contexte : rail avant plat (27) au-dessus du frigo, jeu sous Tv4 de 37 ; Tv4 bute sur Ta14 mais n'y repose pas (la charge ≈ 55 kg ne passait que par des vis dans un taquet 18×18 collé). Quatre solutions comparées (schéma du 16/12) : about sur Ta14, équerre cachée (traction dans le CP de M4), cornière, **pied visible (retenu)**. Décision : **AP2** = pied sapin 27×45, X 555–600, Y 263–290, Z 0–837, dans l'interstice Y 250–300, à peindre comme l'escalier ; Ta14 reste en cadrage de N4 et en butée de positionnement. Charge critique de flambement ≈ 1 t pour ≈ 55 kg. Modèle : 85 boîtes (83 sans PL1/PL2), V16 et V17 réécrites. **Rail Tv4 sur chant 27×45 (VALIDÉ 16/12)** : X 573–600, Z 837–882, jeu 19 au frigo, flèche divisée par ≈ 2,8 (≈ 2,7 mm sous 100 kg contre ≈ 7,6 à plat, indicatif) ; dégagement de la notice à confirmer (V18). **Reste à décider :** vis de liaison haute (sous Tv4) et basse (sol : dépend du plancher, D02).
 
-**D08 — CL2.** Contexte : au sol, posée en premier (phase 4), porte Tv6. Problème : tenue avant liaison non vérifiée. Enjeu : basculement au montage. Conséquence : fixation au sol ou étai provisoire, ordre de pose.
+**D08 — CL2 (FAIT 17/12 : étai de montage, option A).** Contexte : au sol, posée en premier (phase 4), porte Tv6. Problème : tenue avant liaison non vérifiée. Décision d'Henri : étai de montage (tasseaux de chantier au sol et sur FM2), retiré quand Tv6 est collée et vissée et que PT est posée et vissée ; pas de fixation au sol (poids, trous, V13). En service, CL2 est tenue par M7, E3/E4 sur Ta1/Ta3, PT/Tv6 et la colle sur FM2 (contacts du modèle ; fixations à confirmer au tableau 3.4). Modèle : rôle de CL2 ; phase 4 du chap. 6.
 
 **D09 — Convention de comptage.** « 85 boîtes, PL1/PL2 et AP2 comprises (83 sans PL1/PL2) » est PROPOSÉ : à valider. Enjeu : lisibilité du dossier et contrôles de `check.py`.
 
