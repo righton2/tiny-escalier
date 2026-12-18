@@ -261,11 +261,11 @@ def c47(n):
     zones = [["Escalier", "223 → 300mm", "Tv6 sur CL2 ; pied AP2 sous Tv4 (interstice 250 → 300) ; J8, J9, E3-E5, M4, PTa au-dessus", "aucune"],
              ["Frigo", "−345 → 250mm", "frigo Beldeko 595 × 545 × 818mm, jeu 64mm sous le plan, 19mm sous Tv4 (sur chant)", "Fen-C dès Y −202"],
              ["Meuble / évier", "−920 → −350mm (570mm)", "libre de Z 0 à 882 ; cavité vide derrière, MC2 en bout", "Fen-C, appui Z 1222"]]
-    kc = [["KC1", "Évier : modèle ou cotes de découpe, bac simple ou double, égouttoir, position en Y"],
-          ["KC2", "Fen-C : fixe ou ouvrante, sens d'ouverture, cadre, tablette, store ; hauteur du robinet"],
+    kc = [["KC1", "TRANCHÉ 17/12 — évier acheté, bac simple de 450 collé à la cloison SDB, égouttoir côté frigo ; cotes de découpe à relever"],
+          ["KC2", "TRANCHÉ 17/12 — Fen-C ouvrante limitée à 50°, sans tablette ni store ; robinet col de cygne à vérifier avant achat (V26)"],
           ["KC3", "Structure du meuble : A cadre sapin et chutes (recommandée), B caisson CP, C pieds seuls"],
           ["KC4", "Façade : portes, tiroirs ou ouvert"], ["KC5", "AP1 : position (niche de 600mm du frigo : Y −350)"],
-          ["KC6", "Crédence : matériau, hauteur, étanchéité"], ["KC7", "Réseaux (eau, évacuation, 230 V) et nature de la cloison SDB"]]
+          ["KC6", "Crédence : matériau, hauteur, étanchéité"], ["KC7", "TRANCHÉ 17/12 — eau et évacuation par le bas de la cloison SDB (double paroi de 50, CP 5, renforts non repérés) ; plomberie et électricité hors dossier"]]
     p1 = table_pages("4.7", "Meuble cuisine : zones sous le plan (rien n'est décidé ni dessiné)", n, ["Zone", "Y", "Sous le plan", "Fenêtre au-dessus"], zones, [.14, .16, .50, .20], fs=7.5, ast="4.7", sub="Trois zones sous le plan de travail")
     p2 = table_pages("4.7", "Meuble cuisine : décisions attendues (KC1 à KC7)", n + 1, ["Réf.", "Question à Henri"], kc, [.08, .92], fs=7.5, sub="Décisions attendues avant de dessiner le meuble",
                      note=("INFO", "Direction proposée : meuble autoportant (cadre sapin 27×45 et chutes de CP 18mm), L7 en traverse arrière, plan collé D3 et vissé par le dessous."))

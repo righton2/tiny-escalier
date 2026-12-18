@@ -82,12 +82,13 @@
 - **Plafond** : Z 2775 au mur, 3225 à X 1150, 2925 à X 500 ; interpolation = hypothèse d'Henri. Mezzanine (relevé au mètre 16/12, V8) : dessus 2030, CP 14, rive au mur 1905, S1 dessous 1934, **S1 épaisseur 35 en Y**, **S1 suit Π (pas droite)**, **R1 80 mm Z 1980–2060** porte la mezzanine ; ne pas « corriger » 1905/2030.
 - **Frigo Beldeko encastrable sous plan 595×545×818** (notice reçue 16/12 : niche 600 × ≥ 550 × 820-900, ventilation frontale > 200 cm² par le socle), pas de façade décor, pieds au plus bas, **avant à X 600, arrière à X 55**, touche CL2 (Y −345→250), jeu 64 sous le plan et 19 sous Tv4 (37 sous les pièces plates), charnière à droite (côté évier) ; **prise accessible en permanence (pas derrière le frigo), socle dégagé, AP1 à Y −350 (niche de 600)**. **Fenêtres** Fen-C (Y −165→−920) et Fen-S (Y 867→1428) : dans le plan du mur (X < 0), hors collision ; escalier s'arrête à Y 850.
 - **D07 VALIDÉ 16/12 : appui de Tv4 côté escalier = pied visible AP2** (sapin 27×45, X 555–600, Y 263–290, Z 0–837, dans l'interstice Y 250–300 entre frigo et escalier, à peindre comme l'escalier ; compression directe, aucune charge sur colle). Tv4 reste prolongée à Y 300 et bute sur Ta14 (positionnement seulement, plus un appui). Écartés : about sur Ta14 seul, équerre cachée (traction dans M4), cornière. **Reste à définir** : vis de liaison haute (Tv4) et basse (sol) de AP2. **Rail Tv4 sur chant 27×45 (VALIDÉ 16/12)** : X 573–600, Z 837–882, jeu 19 au frigo ; dégagement de la notice à confirmer (V18).
+- **Évier (D15, VALIDÉ 17/12)** : bac simple de 450 collé à la cloison SDB (Y −920), égouttoir côté frigo ; Fen-C ouvrante limitée à 50°, ni tablette ni store ; robinet col de cygne sous h ≤ 302 + 0,84·x (x = distance au mur) ; eau et évacuation par le bas de la cloison SDB (double paroi de 50, CP 5) ; **plomberie et électricité hors dossier**. Détail : `noyau/DECISIONS.md`.
 - **PROPOSÉS v14** : **W1/W2** 1×4×50 en biais **≈ 17°** (limite 21°) + colle PU ; **convention de comptage 85 boîtes (PL1/PL2 comprises ; 83 sans, AP2 comprise)**, toujours préciser laquelle.
 
 ## 3. État (10 lignes)
 1. **v14** : modèle, noyau, contrôles et générateur dans le dépôt (étiquette `v14`).
 2. **Modèle** : 85 boîtes, 0 collision, vis 5×80 = 19, 5×70 = 25, 4×60 = 4, 4×50 = 3, 4×40 = 3, 4×25 = 4, 4×30 = 4, 3 paumelles. `tools/check.py` le vérifie.
-3. **Non géométrisés (OUVERT)** : AP1, Tv5 (V16/V17), meuble cuisine/évier (KC1–KC7, V26).
+3. **Non géométrisés (OUVERT)** : AP1, Tv5 (V16/V17), meuble cuisine/évier (KC3–KC6, V26 ; KC1, KC2, KC7 tranchés le 17/12 par D15, restent les cotes de l'évier et le robinet).
 4. **Générateur PDF complet** (`gen/`) : tous les chapitres écrits (`python3 gen/build.py --status`), 58 pages, 2 passes (sommaire, ch. 7), 0 chevauchement, une astérisque par V (contrôle intégré). Rendu de test relu par planches ; **aucun PDF livré** (feu vert attendu). Limites : mise en page des vues à affiner (cotes partielles, vues petites), couverture/perspectives en axonométrie, photo du nez non incluse, pièces de tiroirs et épaisseurs = hypothèses (marquées), calepinage par rangées sans optimisation (chutes élevées).
 5. **Prochaine action proposée** (ordre voulu par Henri, 17/12) : décisions sans dépendance D03, D04, D06, D09 à D14 (D08 faite), puis D15 ; PDF final **seulement sur feu vert**.
 
@@ -148,7 +149,7 @@
 | V23 | données du CP okoumé du plan | À VÉRIFIER |
 | V24 | relevé d'ossature, reste à confirmer | OUVERT |
 | V25 | tiroir T1 (bas) et lisse L2 | OUVERT |
-| V26 | meuble cuisine et fenêtres — données et décisions manquantes (mis à jour v14) | OUVERT |
+| V26 | meuble cuisine et fenêtres — données et décisions manquantes (mis à jour 17/12, D15) | OUVERT |
 <!-- VIG:END -->
 
 ## 6. Comment travailler avec ce pack
