@@ -406,7 +406,7 @@ PHASES = [("0", "Repérage", "Repérer V1, V3, TR2, TR3, MC1 et MC2 sur la membr
           ("1", "Mur", "Bande de joint ; FM1 à FM3 (F1 à F13) ; Tm6 (F14, F15)."),
           ("2", "Sol", "Lisses LM, L1 à L5 ; plancher PS."),
           ("3", "Volée 1", "C1 à C4 à blanc ; contrôle de rigidité (V4) avant le collage définitif de M1 à M4."),
-          ("4", "Plan de travail et colonnes", "CL2 d'abord (posée seule : tenue à vérifier), puis L7 (avant frigo et plan), Tv6 sur CL2, AP1, pied AP2 puis Tv4 (après M4, bute sur Ta14), Tv5, puis PT ; évier découpé, chants imprégnés et finition AVANT la pose ; contrôle du jeu au-dessus du frigo ; puis C5-C6, puis C7-C8 (contrôle de rigidité avant de coller les étagères au mur)."),
+          ("4", "Plan de travail et colonnes", "CL2 d'abord, étayée (tasseaux de chantier au sol et sur FM2 ; étai retiré quand Tv6 est collée et vissée et que PT est posée et vissée), puis L7 (avant frigo et plan), Tv6 sur CL2, AP1, pied AP2 puis Tv4 (après M4, bute sur Ta14), Tv5, puis PT ; évier découpé, chants imprégnés et finition AVANT la pose ; contrôle du jeu au-dessus du frigo ; puis C5-C6, puis C7-C8 (contrôle de rigidité avant de coller les étagères au mur)."),
           ("5", "Nez", "M8, TQ1, platines."),
           ("6", "Finitions", "Porte PP, tringle, coulisses, silicone ; lambris après l'escalier ; contrôle final : pousser latéralement le haut de la volée 2, aucun jeu à hauteur de FM1/FM2.")]
 @chap("6", "Mise en œuvre")
