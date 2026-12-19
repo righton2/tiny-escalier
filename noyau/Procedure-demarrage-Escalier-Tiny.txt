@@ -22,18 +22,18 @@ Le chat : clone et met à jour le dépôt, lance tools/check.py et gen/build.py 
 en 5 lignes, traite la demande, puis te prévient et ATTEND TON ACCORD avant tout push.
 
 ====================================================================
-2bis. RÈGLES DE PUSH (accès complet accordé : un échec de push est anormal)
+2bis. RÈGLES DE PUSH (accès complet accordé : un échec du connecteur est anormal)
 ====================================================================
 A. Accord
-- Le chat ne pousse JAMAIS sans ton accord : il te prévient avant et te propose les boutons VALIDER / ANNULER.
+- Le chat ne pousse JAMAIS sans ton accord : il te tient d'abord informé des dernières décisions et choix qui vont être poussés, puis te propose les boutons VALIDER / ANNULER.
 - Après ANNULER : pour chaque action non poussée, OUI (mise en attente dans noyau/DECISIONS.md) ou NON (abandon).
 B. Périmètre
 - Le chat ne pousse QUE ce que vous avez validé ensemble : il te présente la liste « à pousser » et la liste « douteux ».
 - Doute ou oubli : il ne pousse pas ce point, te le signale et te propose « oui / non » avant d'agir.
 C. Exécution
-- Voies d'écriture : git si disponible, sinon connecteur GitHub ; si l'une échoue, l'autre est essayée avant d'escalader (section 3).
+- Voie d'écriture : le connecteur GitHub, directement, en un seul commit sur main (git push est systématiquement refusé faute d'identifiants) ; s'il échoue, section 3.
 - Un seul chat modifie le dépôt à la fois (sinon : commits qui se croisent).
-- Un chat sans connecteur GitHub peut ne pas pouvoir pousser : connecte-le.
+- Sans connecteur GitHub, un chat ne peut pas pousser : connecte-le.
 - Après le push, le chat vérifie le commit sur main et te donne le message du commit.
 D. Autre problème (incohérence, accès refusé, versioning, fusion…)
 - Le chat explique l'erreur et propose une solution, sans écraser le dépôt sans ton accord.
