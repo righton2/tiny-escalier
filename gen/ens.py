@@ -5,7 +5,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "model"))
 import model as M
 
 # ---- pièces particulières ------------------------------------------------------------------------------
-JOUE = ("J7", "J8", "J9")                     # une seule pièce : J8/J9 ne sont que des boîtes de contrôle
+ZONES = ("J7", "J8", "J9")                    # boîtes de contrôle : zones basse, haute et intermédiaire de J6
+JOUE = ("J6",) + ZONES                        # une seule pièce, J6 (20/12) : J7/J8/J9 ne sont que ses zones
 REELLES = {"TQ1": (393, 45, 27), "PL1": (250, 40, 3), "PL2": (250, 40, 3)}      # dimensions réelles des pièces obliques étroites
 
 def joue_emprise():
@@ -14,7 +15,7 @@ def joue_emprise():
 
 def dims3(k):
     if k in REELLES: return list(REELLES[k])
-    if k == "J7": return list(joue_emprise())
+    if k == "J6": return list(joue_emprise())
     b = M.PIECES[k].box; return sorted((b[1] - b[0], b[3] - b[2], b[5] - b[4]), reverse=True)
 
 # ---- ensembles du tableau des éléments (maquette lot D) -----------------------------------------------------
@@ -25,7 +26,7 @@ ENSEMBLES = [
     ("Penderie", "plancher, porte et traverse haute", ["PS", "PSb", "PP", "Tv3"]),
     ("Niches", "N1 à N5 : planchers, cloisons et fonds", ["E7", "E8", "E1", "E2", "CI1", "CI2", "CI3", "CI4", "E6", "CM6", "CM6b", "FN5"]),
     ("Tiroirs", "façades, traverses et caisses", ["T1", "T2", "T3", "Tv1", "Tv2", "CT1", "CT2", "CT3"] + list(TIROIRS)),
-    ("C7-C8", "caissons autoporteurs", ["J7", "CL2", "CM7", "CM8", "E3", "E4", "E5"]),
+    ("C7-C8", "caissons autoporteurs", ["CL2", "CM7", "CM8", "E3", "E4", "E5"]),
     ("Renforts et fixations", "lisses, tasseaux, taquets et platines",
      ["L1", "L2", "L3", "L4", "L5", "LM", "Tm6"] + [k for k, p in M.PIECES.items() if p.grp == "Ta" and k != "Ta14"] + ["FM1", "FM2", "FM3", "TQ1", "PL1", "PL2"]),
     ("Plan de travail", "plan, appuis, pied AP2, taquet et frigo", ["PT", "PTa", "L7", "Tv4", "Tv6", "AP2", "Ta14", "FRIGO"]),
@@ -35,7 +36,7 @@ for _nom, _desc, _ids in ENSEMBLES:
     for _k in _ids:
         assert _k not in ENS_DE, f"{_k} dans deux ensembles"
         ENS_DE[_k] = _nom
-_manque = [k for k in M.PIECES if k not in ENS_DE and k not in ("J8", "J9")]
+_manque = [k for k in M.PIECES if k not in ENS_DE and k not in ZONES]
 assert not _manque, f"pièces sans ensemble : {_manque}"
 
 # ---- poids estimé (densités supposées) ---------------------------------------------------------------------
@@ -56,11 +57,11 @@ def _poly(k):
     return [(x0, M.pi(x0, lo)), (x1, M.pi(x1, lo)), (x1, M.pi(x1, o[2])), (x0, M.pi(x0, o[2]))]
 
 def volume(k):
-    """volume (mm³) : boîte du modèle ; forme réelle pour les pièces obliques ; J7 = somme de ses trois boîtes ;
+    """volume (mm³) : boîte du modèle ; forme réelle pour les pièces obliques ; J6 = somme de ses quatre boîtes ;
     fenêtre de J6, échancrures et entailles non déduites"""
     if k in TIROIRS: a, b, c = TIROIRS[k][2]; return a * b * c
-    if k in ("J8", "J9"): return 0.0
-    if k == "J7": return sum((b[1] - b[0]) * (b[3] - b[2]) * (b[5] - b[4]) for b in (M.PIECES[j].box for j in JOUE))
+    if k in ZONES: return 0.0
+    if k == "J6": return sum((b[1] - b[0]) * (b[3] - b[2]) * (b[5] - b[4]) for b in (M.PIECES[j].box for j in JOUE))
     if k in REELLES: a, b, c = REELLES[k]; return a * b * c
     b = M.PIECES[k].box
     if k in M.OBLIQUES: return _aire(_poly(k)) * (b[5] - b[4])
