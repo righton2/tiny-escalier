@@ -4,7 +4,7 @@ import lib, iso
 from lib import M, Page, Rectangle, Polygon, plt, auto_label, dim, ticks, CTX, table_pages
 from reg import chap
 from chapters_a import ossature_est, KEYS_ESC, FMT_Y, nom_oss
-from ens import JOUE, REELLES, joue_emprise, dims3, ENSEMBLES, ENS_DE, TIROIRS
+from ens import JOUE, ZONES, REELLES, joue_emprise, dims3, ENSEMBLES, ENS_DE, TIROIRS
 
 # ------------------------------------------------------------------ chapitre 3 (suite)
 R1, R2, RL = (0.045, 0.13, 0.335, 0.75), (0.405, 0.13, 0.335, 0.75), (0.755, 0.235, 0.228, 0.665)    # deux coupes + légende
@@ -194,9 +194,9 @@ def c45(n):
             mat, desc, (a_, b_, c_) = TIROIRS[k]
             return [k, desc + " (indicatif)", mat, f"{a_:g} × {b_:g} × {c_:g}mm", "—", "—", "—"]
         p = M.PIECES[k]; d = dims3(k)
-        if k == "J7":
+        if k == "J6":
             bx = [M.PIECES[j].box for j in JOUE]
-            return [k, "Joue unique en gradins C7-C8", p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}mm", f"{bx[0][0]:g}–{bx[0][1]:g}mm", f"{min(b[2] for b in bx):.0f}–{max(b[3] for b in bx):.0f}mm", f"{min(b[4] for b in bx):g}–{max(b[5] for b in bx):g}mm"]
+            return [k, "Joue unique en gradins C6-C8", p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}mm", f"{bx[0][0]:g}–{bx[0][1]:g}mm", f"{min(b[2] for b in bx):.0f}–{max(b[3] for b in bx):.0f}mm", f"{min(b[4] for b in bx):g}–{max(b[5] for b in bx):g}mm"]
         return [k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}mm", f"{p.box[0]:g}–{p.box[1]:g}mm", f"{p.box[2]:.0f}–{p.box[3]:.0f}mm", f"{p.box[4]:g}–{p.box[5]:g}mm"]
     rows, ens_de = [], {}
     for nom, desc, ids in ENSEMBLES:                       # lot D : groupé par ensemble, pas par caisson
@@ -352,7 +352,7 @@ def panel_pieces():
     out = collections.defaultdict(list)
     for k, p in M.PIECES.items():
         if not (p.mat.startswith("CP") or p.mat in ("P9", "P6")): continue
-        if k in ("PTa", "J8", "J9"): continue
+        if k == "PTa" or k in ZONES: continue
         if k in M.OBLIQUES:
             xs = [x for x, y in iso.piece_poly(k)]; ys = [y for x, y in iso.piece_poly(k)]
             d = sorted((max(xs) - min(xs), max(ys) - min(ys), p.box[5] - p.box[4]), reverse=True)
@@ -446,7 +446,7 @@ def c52(n):
             a.add_patch(Rectangle((0, 0), fmt[0], fmt[1], fc="white", ec="#222", lw=0.8))
             for k, x, y, L, W in pn["items"]:
                 hyp = "(hyp" in mat or (k[:1] == "T" and "-" in k)
-                if k == "J7":                              # contour réel en gradins dans son emprise
+                if k == "J6":                              # contour réel en gradins dans son emprise
                     bx = [M.PIECES[j].box for j in JOUE]; z0 = min(b[4] for b in bx); y0 = min(b[2] for b in bx)
                     a.add_patch(Rectangle((x, y), L, W, fc="none", ec="#999", lw=0.4, ls=":"))
                     Z = sorted({b[i] for b in bx for i in (4, 5)}); haut, bas = [], []
@@ -455,11 +455,11 @@ def c52(n):
                         lo, hi = min(b[2] for b in act) - y0, max(b[3] for b in act) - y0
                         bas += [(x + za - z0, y + lo), (x + zb - z0, y + lo)]; haut += [(x + za - z0, y + hi), (x + zb - z0, y + hi)]
                     a.add_patch(Polygon(bas + haut[::-1], fc="#e6e6e6", ec="#333", lw=0.7))
-                    pg.text(a, x + L * 0.72, y + W * 0.3, f"J7 en gradins (emprise {L:g}×{W:g})", fontsize=5.6, ha="center", va="center")
+                    pg.text(a, x + L * 0.72, y + W * 0.3, f"J6 en gradins (emprise {L:g}×{W:g})", fontsize=5.6, ha="center", va="center")
                     continue
                 a.add_patch(Rectangle((x, y), L, W, fc="#e6e6e6", ec="#333", lw=0.5, hatch="//" if hyp else None))
                 if L > 160 and W > 70: pg.text(a, x + L / 2, y + W / 2, f"{k}\n{L:g}×{W:g}", fontsize=5.6, ha="center", va="center")
-            petites = [f"{k} {L:g}×{W:g}mm" for k, x, y, L, W in pn["items"] if not (L > 160 and W > 70) and k != "J7"]
+            petites = [f"{k} {L:g}×{W:g}mm" for k, x, y, L, W in pn["items"] if not (L > 160 and W > 70) and k != "J6"]
             pg.text(a, 0, -50, f"{mat} — {fmt[0]} × {fmt[1]}mm — panneau {idx}/{tot}" + (f"   (bandes étroites : {' ; '.join(petites)})" if petites else ""), fontsize=7.5, weight="bold", va="center")
         pages.append(pg)
     return pages
