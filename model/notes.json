@@ -418,5 +418,12 @@
   "avant": "L2 X 450–1238 sous la façade de T1 (jeu 3), 5 vis de sol ; compte 5×70 = 25",
   "maintenant": "L2 X 836–1238, 3 vis de sol (X 900, 1100, 1225) ; compte 5×70 = 23 ; T1 inchangé",
   "surveiller": "V25, V4, V13"
+ },
+ {
+  "id": "A61",
+  "origine": "Henri, 20/12 (D02, fiche de relevés)",
+  "avant": "MC1 Y −200 → −165 (720/755) ; V1 399 → 434 ; V3 833 → 868 ; Fen-C Y −915→−200 (715 de large) ; F10-F13 à Y 842,5",
+  "maintenant": "MC1 −195 → −160 (725/760) ; V1 400 → 435 ; V3 838 → 873 ; Fen-C −915→−195 (720 de large) ; TR1-TR3, R1, TR4-TR8 recalées ; F10-F13 à Y 844 (milieu du recouvrement FM3/V3 838-850)",
+  "surveiller": "V24, V21, V26 ; Fen-S (Y 867 vs V3 873) à trancher"
  }
 ]

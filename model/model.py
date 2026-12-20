@@ -136,27 +136,27 @@ EVIER = dict(
 MEZZANINE = dict(
     plancher_poly=[(0, 0), (2300, 310), (2300, -920), (0, -920)], plancher_z=(2016, 2030),
     rive_z0=1905, S1_ep=35, S1_poly=[(0, 0), (2300, 310), (2300, 275), (0, -35)], S1_z=(1934, 2016),
-    R1=dict(y=(-165, 399), z=(1980, 2060)))
+    R1=dict(y=(-160, 400), z=(1980, 2060)))
 
-# Ossature du mur gauche (schéma de Henri du 11/12/2026, recalé sur son relevé D02 du 17/12, corrigé le 19/12 ; AUTORITAIRE) : (désignation, y0, y1, z0, z1, section, rôle)
+# Ossature du mur gauche (schéma de Henri du 11/12/2026, recalé sur son relevé D02 du 17/12, corrigé les 19 et 20/12 ; AUTORITAIRE) : (désignation, y0, y1, z0, z1, section, rôle)
 OSSATURE = {
  "LB":  ("Lisse basse", -920, 1000, 0, 15, "15 en Z", "pose sur le plancher, affleure le mur"),
- "V1":  ("Montant", 399, 434, 15, 2775, "35 en Y × 80 en X", "F1, F14-F15"),
+ "V1":  ("Montant", 400, 435, 15, 2775, "35 en Y × 80 en X", "F1, F14-F15"),
  "V2":  ("Montant haut", 750, 830, 2145, 2775, "80 en Y", ""),
- "V3":  ("Montant, jambage nord de Fen-S", 833, 868, 15, 2145, "35 en Y × 80 en X", "F10-F13"),
- "TR1": ("Traverse haute", 434, 833, 2110, 2145, "35 en Z", ""),
- "TR2": ("Traverse", 434, 833, 1015, 1051, "36 en Z × 80 en X", "F2-F5"),
- "TR3": ("Traverse", -165, 399, 977, 1015, "38 en Z × 80 en X", "F6-F9"),
- "TR4": ("Traverse basse de Fen-S", 868, 1428, 1187, 1222, "35 en Z", "se prolonge côté salon"),
- "TR5": ("Traverse haute de Fen-S", 868, 1428, 1695, 1730, "35 en Z", "se prolonge côté salon"),
- "R1":  ("Traverse de mezzanine", -165, 399, 1980, 2060, "80 en Z", "porte la mezzanine"),
- "MC1": ("Montant côté cuisine", -200, -165, 15, 2775, "35 en Y × 80 en X", "vis de L7"),
+ "V3":  ("Montant, jambage nord de Fen-S", 838, 873, 15, 2145, "35 en Y × 80 en X", "F10-F13"),
+ "TR1": ("Traverse haute", 435, 838, 2110, 2145, "35 en Z", ""),
+ "TR2": ("Traverse", 435, 838, 1015, 1051, "36 en Z × 80 en X", "F2-F5"),
+ "TR3": ("Traverse", -160, 400, 977, 1015, "38 en Z × 80 en X", "F6-F9"),
+ "TR4": ("Traverse basse de Fen-S", 873, 1428, 1187, 1222, "35 en Z", "se prolonge côté salon"),
+ "TR5": ("Traverse haute de Fen-S", 873, 1428, 1695, 1730, "35 en Z", "se prolonge côté salon"),
+ "R1":  ("Traverse de mezzanine", -160, 400, 1980, 2060, "80 en Z", "porte la mezzanine"),
+ "MC1": ("Montant côté cuisine", -195, -160, 15, 2775, "35 en Y × 80 en X", "vis de L7"),
  "MC2": ("Montant de rive côté SDB", -950, -915, 15, 2775, "35 en Y × 80 en X", "vis de L7 ; jambage droit de Fen-C ; 30 dans la cloison"),
- "TR6": ("Traverse basse de Fen-C", -915, -200, 1187, 1222, "35 en Z", ""),
- "TR7": ("Traverse haute de Fen-C", -915, -200, 1736, 1771, "35 en Z", ""),
- "TR8": ("Traverse haute côté cuisine", -915, -200, 2145, 2180, "35 en Z", ""),
+ "TR6": ("Traverse basse de Fen-C", -915, -195, 1187, 1222, "35 en Z", ""),
+ "TR7": ("Traverse haute de Fen-C", -915, -195, 1736, 1771, "35 en Z", ""),
+ "TR8": ("Traverse haute côté cuisine", -915, -195, 2145, 2180, "35 en Z", ""),
 }
-FENETRES = {"Fen-C": (-915, -200, 1222, 1736), "Fen-S": (867, 1428, 1222, 1695)}   # (y0, y1, z0, z1), plan du mur X<0
+FENETRES = {"Fen-C": (-915, -195, 1222, 1736), "Fen-S": (867, 1428, 1222, 1695)}   # (y0, y1, z0, z1), plan du mur X<0
 PLAFOND_Z = 2775
 
 # Fixations : (réf, type de vis, quantité, élément, fixé sur, note)
@@ -164,7 +164,7 @@ FIXATIONS = [
  ("F1", "5×80", 1, "FM1", "V1", "Y 417, Z 1037"),
  ("F2-F5", "5×80", 4, "FM1", "TR2", "Y 500, 600, 700, 790 ; Z 1037"),
  ("F6-F9", "5×80", 4, "FM2", "TR3", "Y 60, 160, 260, 360 ; Z 997"),
- ("F10-F13", "5×80", 4, "FM3", "V3", "Y 842,5 ; Z 200, 450, 700, 950"),
+ ("F10-F13", "5×80", 4, "FM3", "V3", "Y 844 ; Z 200, 450, 700, 950"),
  ("F14-F15", "5×80", 2, "Tm6", "V1", "Y 417 ; Z 1295, 1318 ; + colle D3"),
  ("L7", "5×80", 4, "L7", "MC1, MC2", "2 par montant, positions à définir (V21)"),
  ("M5-FM1", "4×40", 3, "M5", "FM1", "Y 600, 700, 790 ; + colle D3"),
@@ -193,7 +193,7 @@ OBLIQUES = {
 # Points de vis de fixation murale : (réf, Y, Z, cible, élément)
 FPOINTS = [("F1", 417, 1037, "V1", "FM1")] + [(f"F{i+2}", y, 1037, "TR2", "FM1") for i, y in enumerate((500, 600, 700, 790))] + \
           [(f"F{i+6}", y, 997, "TR3", "FM2") for i, y in enumerate((60, 160, 260, 360))] + \
-          [(f"F{i+10}", 842.5, z, "V3", "FM3") for i, z in enumerate((200, 450, 700, 950))] + \
+          [(f"F{i+10}", 844, z, "V3", "FM3") for i, z in enumerate((200, 450, 700, 950))] + \
           [("F14", 417, 1295, "V1", "Tm6"), ("F15", 417, 1318, "V1", "Tm6")]
 # Vis de sol (vue de dessus) : (X, Y) ; 5×70 dans le plancher
 SOLVIS = [(49.5, y) for y in (300, 420, 540, 660, 780)] + [(x, 322.5) for x in (500, 700, 900, 1100, 1225)] + \
