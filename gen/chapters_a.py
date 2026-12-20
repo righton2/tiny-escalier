@@ -11,7 +11,7 @@ def nom_oss(k):
     """désignation d'un repère de plan : ossature, fenêtre, mezzanine ou pièce du modèle"""
     if k in M.FENETRES: return "Fenêtre (ouverture)"
     if k in M.OSSATURE: return M.OSSATURE[k][0]
-    if k in ("J8", "J9"): return "Joue J7, zone " + ("haute" if k == "J8" else "intermédiaire")
+    if k in ("J7", "J8", "J9"): return "Joue J6, zone " + {"J7": "basse", "J8": "haute", "J9": "intermédiaire"}[k]
     return "Mezzanine (plancher et S1)" if k == "Mezz." else M.PIECES[k].desc
 
 def cachee(a, k, lw=0.7):
@@ -211,7 +211,7 @@ def persp(ref, cam, titre, n, sub):
     iso.draw_iso(pg, a, cam, keys=KEYS_ESC, ossature=True, fenetres=True)
     iso.triad_iso(pg, a, cam)
     pg.text(a, 0.5, 0.995, f"perspective {cam} (observateur au {'sud-est' if cam == 'SE' else 'nord-est'}) ; mur gauche et mezzanine en transparence", transform=a.transAxes, ha="center", fontsize=7)
-    ids = iso.label_ids(pg, a, cam, ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "PT", "FRIGO", "CL2", "T1", "L7", "PL1", "J7"])
+    ids = iso.label_ids(pg, a, cam, ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "PT", "FRIGO", "CL2", "T1", "L7", "PL1", "J6"])
     fen = [k for k, (y0, y1, z0, z1) in M.FENETRES.items() if auto_label(pg, a, k, iso.proj(cam, -1, (y0 + y1) / 2, z1 - 60), fs=6.5)]
     lib.legend(pg, lib.LEG, [(k, nom_oss(k)) for k in ids + fen], ref, n, note="orange : ossature du mur ; bleu : fenêtres")
     return [pg]
@@ -294,7 +294,7 @@ def c15(n):
     nez = M.pi(450, 0); bout = max(y for _, y in M.MEZZANINE["S1_poly"])
     pg.note("INFO", f"Nez oblique : la mezzanine vue de l'est dépasse jusqu'à Y {lib.mm(bout)} (loin du mur) ; au droit de l'escalier elle s'arrête à Y {lib.mm(round(nez))} au plus.")
     items = [(k, (-(y0 + y1) / 2, (z0 + z1) / 2)) for k, (y0, y1, z0, z1) in M.FENETRES.items()]
-    for k in ("M8", "M5", "M2", "PT", "FRIGO", "CL2", "J7", "T1"):
+    for k in ("M8", "M5", "M2", "PT", "FRIGO", "CL2", "J6", "T1"):
         p = lib.visible("EST", k)
         if p: items.append((k, p))
     etiquetes(pg, a, items, xw, "1.5", n, xl=True, xr=True, mid=0, note="orange : ossature du mur ; bleu : fenêtres")
