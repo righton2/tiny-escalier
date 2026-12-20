@@ -107,7 +107,7 @@ def c41(n):
     legende_coupes(pg, (i1, i2), "4.1", n)
     pg.triad(pg.fig.axes[0], None, [(-1, 0, "Y"), (0, 1, "Z")], 0, cote="gauche")
     pg.triad(pg.fig.axes[1], None, [(-1, 0, "Y"), (0, 1, "Z")], 0)
-    pg.ast("4.1"); pg.note("ATTENTION", "T1 (tiroir du bas) maintenu : la lisse L2 passe sous sa façade (jeu 3mm) et sous le fond (jeu 13mm), vérifier à blanc (V25).")
+    pg.ast("4.1"); pg.note("ATTENTION", "T1 (tiroir du bas) maintenu : la lisse L2 est raccourcie à X 836–1238, il n'y a plus de lisse sous sa façade ni sous son fond (V25, D03).")
     return [pg]
 
 @chap("4.2", "Niches et étagères", late=True)

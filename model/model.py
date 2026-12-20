@@ -63,7 +63,7 @@ PIECES = {
     'E5': P('E', 'CP 12', 'Étagère', (0,435,pi(435,3),187.5,1554,1566), 'E3-E5 coupées au nez (Π+3)'),
     'CM8': P('CM', 'CP 12', 'Contremarche / cloison', (0,435,175.5,187.5,1566,1779), ''),
     'L1': P('L', 'Sapin 27×45', 'Lisse de sol', (450,1238,300,345,0,27), 'Vis 5×70 dans le plancher'),
-    'L2': P('L', 'Sapin 27×45', 'Lisse de sol', (450,1238,805,850,0,27), 'Vis 5×70 dans le plancher'),
+    'L2': P('L', 'Sapin 27×45', 'Lisse de sol', (836,1238,805,850,0,27), 'Un seul tronçon sous CM3 à CM1, rien sous T1 (D03 option C) ; vis 5×70 dans le plancher'),
     'L3': P('L', 'Sapin 27×45', 'Lisse de sol', (72,450,805,850,0,27), 'Vis 5×70 dans le plancher'),
     'L4': P('L', 'Sapin 27×45', 'Lisse de sol', (72,435,250,295,0,27), 'Vis 5×70 dans le plancher'),
     'L5': P('L', 'Sapin 27×45', 'Lisse de sol', (405,450,295,805,0,27), 'Vis 5×70 dans le plancher'),
@@ -160,7 +160,7 @@ FIXATIONS = [
  ("Tv2-Tv1", "4×50", 1, "Tv2", "Tv1", "about collé et vissé (≥ 1)"),
  ("LM", "5×70", 5, "LM", "plancher", "Y 300, 420, 540, 660, 780"),
  ("L1", "5×70", 5, "L1", "plancher", "X 500, 700, 900, 1100, 1225"),
- ("L2", "5×70", 5, "L2", "plancher", "X 500, 700, 900, 1100, 1225"),
+ ("L2", "5×70", 3, "L2", "plancher", "X 900, 1100, 1225"),
  ("L3", "5×70", 3, "L3", "plancher", "X 130, 260, 390"),
  ("L4", "5×70", 3, "L4", "plancher", "X 130, 255, 380"),
  ("L5", "5×70", 4, "L5", "plancher", "Y 350, 470, 590, 710"),
@@ -182,7 +182,7 @@ FPOINTS = [("F1", 417, 1037, "V1", "FM1")] + [(f"F{i+2}", y, 1037, "TR2", "FM1")
           [("F14", 417, 1295, "V1", "Tm6"), ("F15", 417, 1318, "V1", "Tm6")]
 # Vis de sol (vue de dessus) : (X, Y) ; 5×70 dans le plancher
 SOLVIS = [(49.5, y) for y in (300, 420, 540, 660, 780)] + [(x, 322.5) for x in (500, 700, 900, 1100, 1225)] + \
-         [(x, 827.5) for x in (500, 700, 900, 1100, 1225)] + [(x, 827.5) for x in (130, 260, 390)] + \
+         [(x, 827.5) for x in (900, 1100, 1225)] + [(x, 827.5) for x in (130, 260, 390)] + \
          [(x, 272.5) for x in (130, 255, 380)] + [(427.5, y) for y in (350, 470, 590, 710)]
 TQ1_VIS_X = (100, 190, 280, 350)           # 4×60 par le dessous, au milieu du bandeau [Π+3, Π+30]
 M5_VIS = [(13.5, y) for y in (600, 700, 790)]     # 4×40 dans FM1, à l'axe du tasseau (X, Y)

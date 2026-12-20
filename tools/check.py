@@ -59,7 +59,7 @@ chk("ossature : sections cohérentes (y0<y1, z0<z1)", all(v[1] < v[2] and v[3] <
 # vis
 tot = collections.Counter()
 for f in m.FIXATIONS: tot[f[1]] += f[2]
-att = {"5×80": 19, "5×70": 25, "4×60": 4, "4×50": 3, "4×40": 3, "4×25": 4, "4×30": 4, "paumelle de surface": 3}
+att = {"5×80": 19, "5×70": 23, "4×60": 4, "4×50": 3, "4×40": 3, "4×25": 4, "4×30": 4, "paumelle de surface": 3}
 chk("vis par type conformes aux comptes validés (v14)", dict(tot) == att, f"{dict(tot)}")
 
 # vigilances

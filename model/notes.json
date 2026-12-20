@@ -411,5 +411,12 @@
   "avant": "pas de sommaire ; historique dans le §5 ; §4.7 ouvert dans « validé » ; V26 après « Résolus » ; §9 mélangé ; §11 non classé ; annexe B cumulée ; « NOUVEAU » partout",
   "maintenant": "sommaire ; §5 propre ; meuble cuisine en §9.2 ; V26 après V25 ; §9 en 9.1 / 9.2 / 9.3 ; §11 par thème ; annexe B v14 ; « NOUVEAU » = v14",
   "surveiller": "—"
+ },
+ {
+  "id": "A60",
+  "origine": "Henri, 20/12 (D03)",
+  "avant": "L2 X 450–1238 sous la façade de T1 (jeu 3), 5 vis de sol ; compte 5×70 = 25",
+  "maintenant": "L2 X 836–1238, 3 vis de sol (X 900, 1100, 1225) ; compte 5×70 = 23 ; T1 inchangé",
+  "surveiller": "V25, V4, V13"
  }
 ]
