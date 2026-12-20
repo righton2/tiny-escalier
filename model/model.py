@@ -117,6 +117,21 @@ ENVIRONNEMENT = ("FRIGO", "CT1", "CT2", "CT3")        # frigo + enveloppes de ca
 PLAN_DE_TRAVAIL = ("PT", "PTa", "L7", "Tv4", "Tv6", "AP2")
 # Non géométrisés (OUVERT) : Tv5 (reprise sous J8/J9, V16), AP1 (appui côté évier, V16-V17), meuble cuisine (KC1-KC7)
 
+# Évier (D15 reliquat + D19, relevé de Henri 19-20/12, VALIDÉ 20/12) : hors PIECES (le plan PT reste une boîte ; découpe et rainure = données)
+# Évier 757 × 450 posé sur le plan ; bac 437 côté cloison SDB, égouttoir (paillasse) 320 côté frigo ; profondeur du bac 250, paillasse sans profondeur.
+# Jeu de 40 contre la cloison SDB (= jeu avant de 40 au chant du plan, X 560 → 600). Appui du rebord : 12 mm tout autour (découpe = contour − 12 par côté).
+# Découpe traversante sous le bac seulement ; sous la paillasse : rainure en U (languette), fermée sur 3 côtés, bord extérieur = ligne de découpe.
+EVIER = dict(
+    contour=(110, 560, -880, -123),            # X, Y du rebord (757 en Y × 450 en X)
+    appui=12,                                  # bande d'appui du rebord sur le plan
+    bac_y=(-880, -443), egouttoir_y=(-443, -123),   # bac 437 / égouttoir 320
+    decoupe=(122, 548, -868, -455),            # traverse le plan : 426 en X × 413 en Y
+    bac_profondeur=250, bac_z=(650, 882),      # dessous du bac ≈ Z 650 (rebord et paroi négligés) ; 232 sous le dessous du plan
+    rainure=dict(x=(122, 548), y=(-455, -135), forme="U fermé sur 3 côtés",
+                 largeur="épaisseur de la languette + 1,5 (à relever)", profondeur="hauteur de la languette + 1 (à relever)"),
+    robinet=dict(x=75, y=-661.5, percage=35, hauteur=300, socle_max=60, dessous_max=56),   # y = axe du bac ; socle et dessous = enveloppes admissibles
+)
+
 # Mezzanine (référence, hors contrôle de collision)
 MEZZANINE = dict(
     plancher_poly=[(0, 0), (2300, 310), (2300, -920), (0, -920)], plancher_z=(2016, 2030),
@@ -221,4 +236,3 @@ def tiroirs():
         out += [(f"T{i}-flanc a", "CP 12 (hyp.)", "Flanc de caisse", (y1 - y0, h, 12)), (f"T{i}-flanc b", "CP 12 (hyp.)", "Flanc de caisse", (y1 - y0, h, 12)),
                 (f"T{i}-arrière", "CP 12 (hyp.)", "Arrière de caisse", (x1 - x0 - 24, h, 12)), (f"T{i}-fond", "CP 6 (hyp.)", "Fond de caisse", (y1 - y0, x1 - x0, 6))]
     return out
-

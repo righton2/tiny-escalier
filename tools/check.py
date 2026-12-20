@@ -51,6 +51,27 @@ chk("Ymax escalier ≤ 850 (avant Fen-S)", ymax <= 850, str(ymax))
 chk("Xmin = 0 (rien dans le mur)", xmin >= 0, str(xmin))
 chk("emprise sous le plafond (Z ≤ 2775)", max(b[5] for b in B.values()) <= m.PLAFOND_Z)
 
+# évier (D15/D19) : positions validées le 20/12
+E = m.EVIER; cx0, cx1, cy0, cy1 = E["decoupe"]; kx0, kx1, ky0, ky1 = E["contour"]; a = E["appui"]; R = E["robinet"]
+PT, L7, TV4, FR = B["PT"], B["L7"], B["Tv4"], B["FRIGO"]
+chk("évier : jeu cloison SDB = jeu avant au chant du plan = 40", ky0 - PT[2] == PT[1] - kx1 == 40, f"{ky0 - PT[2]} / {PT[1] - kx1}")
+chk("évier : contour 450 × 757 (bac 437 + égouttoir 320)", (kx1 - kx0, ky1 - ky0) == (450, 757) and E["bac_y"][1] - E["bac_y"][0] == 437 and E["egouttoir_y"][1] - E["egouttoir_y"][0] == 320)
+chk("évier : découpe du bac = contour − 12 par côté (3 côtés) ; bac 413 × 426", (cx0, cx1, cy0) == (kx0 + a, kx1 - a, ky0 + a) and cy1 - cy0 == 413 and cx1 - cx0 == 426)
+chk("évier : découpe entre L7 et Tv4", cx0 >= L7[1] and cx1 <= TV4[0], f"{cx0 - L7[1]} / {TV4[0] - cx1}")
+chk("évier : découpe ≥ 50 du chant avant du plan", PT[1] - cx1 >= 50, str(PT[1] - cx1))
+chk("évier : bac entièrement hors de l'emprise du frigo (dessous Z 650 < 818)", cy1 < FR[2], f"jeu {FR[2] - cy1}")
+chk("évier : dessous du bac = Z 900 − 250", E["bac_z"][0] == 900 - E["bac_profondeur"])
+chk("évier : pieds AP (X ≥ 555) hors du bac", cx1 < 555, f"jeu {555 - cx1}")
+chk("évier : fin à plus de 100 de J8/J9 (Y 63)", B["J8"][2] - ky1 > 100, str(B["J8"][2] - ky1))
+rb = E["rainure"]; chk("évier : rainure sur la paillasse, de la découpe à la ligne −12 du bout", (rb["y"][0], rb["y"][1]) == (cy1, ky1 - a) and rb["x"] == (cx0, cx1))
+chk("robinet : perçage ø35 hors L7, socle ≤ ø60 hors évier (jeu ≥ 5), fixation ≤ ø56 hors L7",
+    R["x"] - R["percage"]/2 >= L7[1] and R["x"] + R["socle_max"]/2 <= kx0 - 5 and R["x"] - R["dessous_max"]/2 >= L7[1] + 2)
+chk("robinet : sous l'ouvrant de Fen-C à 50° (h ≤ 302 + 0,84·x)", R["hauteur"] <= 302 + 0.84 * R["x"], f"{302 + 0.84 * R['x']:.0f}")
+fy0, fy1 = m.FENETRES["Fen-C"][:2]
+chk("robinet : dans l'axe du bac, devant Fen-C", abs(R["y"] - (cy0 + cy1) / 2) < 1 and fy0 <= R["y"] <= fy1, str(R["y"]))
+bac = (cx0, cx1, cy0, cy1, E["bac_z"][0], E["bac_z"][1]); rob = (R["x"] - 30, R["x"] + 30, R["y"] - 30, R["y"] + 30, 900, 900 + R["hauteur"])
+chk("évier et robinet : 0 collision avec les pièces (hors plan)", not [k for k in B if k not in ("PT", "PTa") and all(x > 0 for x in inter(B[k], bac))] and not [k for k in B if all(x > 0 for x in inter(B[k], rob))])
+
 # unicité des identifiants et groupes connus
 chk("groupes connus", all(p.grp in m.GROUPES for p in m.PIECES.values()),
     str({p.grp for p in m.PIECES.values()} - set(m.GROUPES)))
