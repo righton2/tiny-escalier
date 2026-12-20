@@ -208,6 +208,71 @@ def c45(n):
             if t.get_text() in M.PIECES: lib.CTX["elem"][t.get_text()] = n + i
     return out
 
+def evier_page(n):
+    """4.6 : évier et robinet (D15 / D19, positions validées le 20/12) : dessus et coupe au droit du robinet"""
+    from matplotlib.patches import Circle
+    E = M.EVIER; R = E["robinet"]; kx0, kx1, ky0, ky1 = E["contour"]; cx0, cx1, cy0, cy1 = E["decoupe"]; rb = E["rainure"]
+    pg = Page("Évier et robinet : position, découpe et rainure", "4.6", n, sub="Évier posé sur le plan : découpe sous le bac, rainure sous la paillasse")
+    # ---- dessus
+    a = pg.fig.add_axes((0.04, 0.13, 0.40, 0.75)); a.set_aspect("equal", adjustable="box")
+    def rect(b, **k): a.add_patch(Rectangle((b[0], -b[3]), b[1] - b[0], b[3] - b[2], **k))
+    rect(M.PIECES["PT"].box, fc="#8d9096", ec="#222", lw=0.6, zorder=2)
+    for k in ("L7", "Tv4", "FRIGO"):
+        rect(M.PIECES[k].box, fc="none", ec="#000", lw=0.7, ls=(0, (3, 2)), zorder=6)
+    a.add_patch(Rectangle((kx0, -ky1), kx1 - kx0, ky1 - ky0, fc="#e6e6e6", ec="#000", lw=0.9, zorder=4))
+    a.add_patch(Rectangle((cx0, -cy1), cx1 - cx0, cy1 - cy0, fc="white", ec="#000", lw=1.3, zorder=5))
+    e = 8                                   # largeur de rainure dessinée : schématique, la cote réelle est à relever
+    for r in ((cx0, -rb["y"][1], e, rb["y"][1] - rb["y"][0]), (cx1 - e, -rb["y"][1], e, rb["y"][1] - rb["y"][0]), (cx0, -rb["y"][1], cx1 - cx0, e)):
+        a.add_patch(Rectangle(r[:2], r[2], r[3], fc="#bbb", ec="#000", lw=0.6, hatch="....", zorder=5))
+    a.add_patch(Circle((R["x"], -R["y"]), R["socle_max"] / 2, fc="white", ec="#000", lw=0.9, zorder=6))
+    a.add_patch(Circle((R["x"], -R["y"]), R["percage"] / 2, fc="#bbb", ec="#000", lw=0.6, hatch="////", zorder=7))
+    pg.text(a, (cx0 + cx1) / 2, -(cy0 + cy1) / 2, "bac : découpe traversante", ha="center", va="center", fontsize=6.4, zorder=8)
+    pg.text(a, (cx0 + cx1) / 2, -(rb["y"][0] + rb["y"][1]) / 2, "paillasse : à plat sur le plan\nrainure en U (largeur non à l'échelle)", ha="center", va="center", fontsize=6.0, zorder=8, bbox=dict(fc="#e6e6e6", ec="none", pad=1))
+    xs = [0, 45, 75, kx0, cx0, cx1, kx1, M.PIECES["Tv4"].box[0], 600]
+    segs = [(0, R["x"], -ky1), (kx1, 600, -ky1), (cx0, cx1, -ky1), (kx0, kx1, -ky1), (0, 600, -ky1)]
+    for i, sg in enumerate(sorted(segs, key=lambda q: q[1] - q[0])): lib.cotes(pg, a, [sg], 100 - 24 * i, 1, minlen=10, fs=5.4)
+    fr = M.PIECES["FRIGO"].box
+    lib.cotes(pg, a, [(-M.PIECES["PT"].box[2], -ky0, 600), (-cy1, -cy0, 600), (-ky1, -ky0, 600), (-rb["y"][1], -rb["y"][0], 600), (-cy1, -fr[2], 600)], 625, 24, horiz=False, minlen=10, maxrows=5, fs=5.4)
+    lib.positions(a, xs, [-ky1, -rb["y"][1], -fr[2], -cy0, -cy1, -ky0, -M.PIECES["PT"].box[2], -R["y"]], fy=FMT_Y, tol=30, tolx=30, rot=90)
+    a.set_xlim(-230, 800); a.set_ylim(-30, 1000)
+    pg.text(a, 0.5, 1.02, "vue de dessus (cloison SDB en haut) ; en tirets : L7, Tv4 et frigo sous le plan", transform=a.transAxes, ha="center", fontsize=7, weight="bold")
+    items = [("PT", (585, 700)), ("L7", (22, 520)), ("Tv4", (586, 220)), ("FRIGO", (330, 250)), ("EVIER", (kx0 + 6, 300)), ("ROBINET", (R["x"], -R["y"]))]
+    lib.side_labels(pg, a, items, xl=-100)
+    pg.triad(a, None, [(1, 0, "X"), (0, 1, "−Y")], 0, cote="gauche")
+    # ---- coupe au droit du robinet (plan Y = axe du bac)
+    b = pg.fig.add_axes((0.47, 0.13, 0.32, 0.75)); b.set_aspect("equal", adjustable="box")
+    yc = R["y"]
+    for k, bx in lib.cut_rects(1, yc):
+        b.add_patch(Rectangle((bx[0], bx[4]), bx[1] - bx[0], bx[5] - bx[4], fc=M.GROUPES[M.PIECES[k].grp][0], ec="#000", lw=0.7, hatch="////", zorder=3))
+    z0, z1 = E["bac_z"]
+    b.add_patch(Rectangle((cx0, z0), cx1 - cx0, 900 - z0, fc="white", ec="#000", lw=1.0, zorder=4))
+    b.plot([kx0, kx1], [900, 900], color="#000", lw=2.0, zorder=5)
+    b.add_patch(Rectangle((R["x"] - 12, 900), 24, R["hauteur"], fc="white", ec="#000", lw=0.8, zorder=5))
+    b.plot([0, 0], [540, 1700], color="#000", lw=1.6, zorder=4)
+    zf = M.FENETRES["Fen-C"][2]
+    b.plot([0, 420], [zf, zf + 0.84 * 420], color="#3b8aa3", lw=1.0, ls=(0, (4, 2)), zorder=4)
+    b.plot([0, 420], [900 + 302, 900 + 302 + 0.84 * 420], color="#444", lw=0.7, ls=":", zorder=4)
+    b.add_patch(Rectangle((-110, zf), 110, M.FENETRES["Fen-C"][3] - zf, fc=lib.BLEU, ec="#3b8aa3", lw=0.6, zorder=2))
+    pg.label(b, "ouvrant de Fen-C à 50°", (330, zf + 0.84 * 330), (470, 1540), fs=6.2)
+    pg.label(b, "limite du robinet : h ≤ 302 + 0,84·x", (250, 900 + 302 + 0.84 * 250), (470, 1400), fs=6.2)
+    pg.label(b, "robinet (enveloppe 300, bec non dessiné)", (R["x"], 1100), (330, 1190), fs=6.2)
+    pg.label(b, "bac : dessous ≈ Z 650", ((cx0 + cx1) / 2, z0 + 40), (335, 715), fs=6.2)
+    pg.label(b, "mur (X = 0)", (0, 1650), (90, 1660), fs=6.2)
+    for i, sg in enumerate(sorted([(0, R["x"], 882), (kx1, 600, 882), (cx0, cx1, 882), (kx0, kx1, 882)], key=lambda q: q[1] - q[0])): lib.cotes(pg, b, [sg], 622 - 22 * i, 1, minlen=10, fs=5.4)
+    dim(pg, b, (640, z0), (640, 900), 0, f"{E['bac_profondeur']}", fs=5.8, horiz=False)
+    dim(pg, b, (150, 900), (150, 900 + R["hauteur"]), 0, f"{R['hauteur']}", fs=5.8, horiz=False)
+    dim(pg, b, (-60, 900), (-60, zf), 0, f"{zf - 900:g}", fs=5.8, horiz=False)
+    b.set_xlim(-130, 700); b.set_ylim(510, 1700)
+    b.set_xticks([0, 75, 122, 548, 600]); b.set_yticks([650, 882, 900, 1222]); b.tick_params(labelsize=5.4)
+    b.set_xlabel("X (mm)", fontsize=6.5); b.set_ylabel("Z (mm)", fontsize=6.5)
+    pg.text(b, 0.5, 1.02, f"coupe à Y = {yc:g} (axe du bac et du robinet)", transform=b.transAxes, ha="center", fontsize=7, weight="bold")
+    pg.triad(b, None, [(1, 0, "X"), (0, 1, "Z")], 0)
+    ent = [("PT", M.PIECES["PT"].desc), ("L7", M.PIECES["L7"].desc), ("Tv4", M.PIECES["Tv4"].desc), ("FRIGO", "Frigo Beldeko 595 × 545 × 818mm"),
+           ("EVIER", "Évier 757 × 450mm, bac 437 / paillasse 320"), ("ROBINET", "Robinet, 300mm de haut")]
+    lib.legend(pg, (0.80, 0.34, 0.19, 0.54), ent, "4.6", n, note="rainure : largeur et profondeur à relever", xn=0.34)
+    pg.note("INFO", "Évier à 40mm de la cloison SDB et à 40mm du chant avant du plan. Découpe du bac : contour moins 12mm par côté (appui du rebord). Cotes de découpe et de rainure : chapitre 5.")
+    return pg
+
 @chap("4.6", "Plan de travail", late=True)
 def c46(n):
     pg = Page("Plan de travail et ses appuis : dessus et vue EST", "4.6", n, sub="Plan de travail, appuis et jeu au-dessus du frigo")
@@ -253,15 +318,23 @@ def c46(n):
     rows = []
     for k in ("PT", "PTa", "L7", "Tv4", "Tv6", "AP2", "Ta14", "FRIGO"):
         p = M.PIECES[k]; d = dims3(k); rows.append([k, p.desc, p.mat, f"{d[0]:g} × {d[1]:g} × {d[2]:g}mm", p.role])
+    E = M.EVIER; R = E["robinet"]
+    rows += [["EVIER", "Évier (bac + paillasse), posé sur le plan", "—", f"{E['contour'][3] - E['contour'][2]:g} × {E['contour'][1] - E['contour'][0]:g} × {E['bac_profondeur']:g}mm", "Bac côté cloison SDB, paillasse côté frigo ; hors liste des pièces"],
+             ["ROBINET", "Robinet col de cygne", "—", f"ø{R['percage']:g} × {R['hauteur']:g}mm de haut", "Sur le plan, entre l'évier et le mur"]]
     rows += [["Tv5", "Reprise sous J8/J9", "à définir", "—", "non géométrisée (V16)"], ["AP1", "Appui côté évier", "à définir", "—", "non géométrisée (V16, V17, KC5)"]]
-    return [pg] + table_pages("4.6", "Plan de travail : pièces et appuis", n + 1, ["ID", "Désignation", "Matériau", "Dimensions", "Rôle"], rows, [.07, .24, .20, .17, .32], fs=7, sub="Dimensions et rôle de chaque pièce du plan")
+    pe = evier_page(n + 1)
+    tp = table_pages("4.6", "Plan de travail : pièces et appuis", n + 2, ["ID", "Désignation", "Matériau", "Dimensions", "Rôle"], rows, [.07, .24, .20, .17, .32], fs=7, sub="Dimensions et rôle de chaque pièce du plan")
+    for i, g in enumerate(tp):
+        for t in g.texts:
+            if t.get_text() in ("EVIER", "ROBINET"): lib.CTX["elem"][t.get_text()] = n + 2 + i
+    return [pg, pe] + tp
 
 @chap("4.7", "Meuble cuisine (OUVERT)")
 def c47(n):
     zones = [["Escalier", "223 → 300mm", "Tv6 sur CL2 ; pied AP2 sous Tv4 (interstice 250 → 300) ; J8, J9, E3-E5, M4, PTa au-dessus", "aucune"],
              ["Frigo", "−345 → 250mm", "frigo Beldeko 595 × 545 × 818mm, jeu 64mm sous le plan, 19mm sous Tv4 (sur chant)", "Fen-C dès Y −200"],
-             ["Meuble / évier", "−920 → −350mm (570mm)", "libre de Z 0 à 882 ; cavité vide derrière, MC2 en bout", "Fen-C, appui Z 1222"]]
-    kc = [["KC1", "TRANCHÉ 17/12 — évier acheté, bac simple de 450 collé à la cloison SDB, égouttoir côté frigo ; cotes de découpe à relever"],
+             ["Meuble / évier", "−920 → −350mm (570mm)", "libre de Z 0 à 882 ; cavité vide derrière, MC2 en bout ; bac de l'évier de Z 650 à 882 (Y −868 → −455)", "Fen-C, appui Z 1222"]]
+    kc = [["KC1", "TRANCHÉ 17/12, positions validées 20/12 — évier 757 × 450 acheté, bac de 437 côté cloison SDB (jeu 40), paillasse de 320 côté frigo ; découpe sous le bac seulement, rainure sous la paillasse ; voir 4.6"],
           ["KC2", "TRANCHÉ 17/12 — Fen-C ouvrante limitée à 50°, sans tablette ni store ; robinet col de cygne à vérifier avant achat (V26)"],
           ["KC3", "TRANCHÉ 18/12 — structure A : cadre sapin et chutes, autoportant, bas et côté cloison libres ; pieds AP1, AP3 et pied arrière à géométriser"],
           ["KC4", "TRANCHÉ 18/12 — façade à deux portes (ni tiroirs ni ouvert) ; charnières à choisir (aucune en stock)"], ["KC5", "AP1 : position (niche de 600mm du frigo : Y −350)"],
@@ -348,7 +421,16 @@ def c51(n):
     rows3 = [[v, q] for v, q in tot.items()] + [["Colle D3, colle PU, silicone", "selon besoin"], ["Coulisses 500mm (25 kg)", "3 paires"]]
     t3 = table_pages("5.1", "Fournitures indicatives", n + len(t1) + len(t2), ["Fourniture", "Quantité"], rows3, [.6, .4], fs=7.2, sub="Vis, colles et accessoires à prévoir",
                      note=("CONSEIL", "Plan : panneau LM réf. 65508716 (2500 × 1220 × 18) ; le reste est réservé à deux autres plans hors escalier (500 × 760 et 450 × 1000), chute ≈ 1,5 m². Autres panneaux 2500 × 1220mm supposés : à adapter au stock réel."))
-    return t1 + t2 + t3
+    E = M.EVIER; R = E["robinet"]; kx0, kx1, ky0, ky1 = E["contour"]; cx0, cx1, cy0, cy1 = E["decoupe"]; rb = E["rainure"]
+    pt = M.PIECES["PT"].box
+    rows4 = [["Évier (contour, repère)", f"X {kx0:g} → {kx1:g} ; Y {ky0:g} → {ky1:g}", f"{kx1 - kx0:g} × {ky1 - ky0:g}mm", f"jeu {ky0 - pt[2]:g}mm avec la cloison SDB (Y {pt[2]:g}), {pt[1] - kx1:g}mm avec le chant avant du plan"],
+             ["Découpe du bac (traversante)", f"X {cx0:g} → {cx1:g} ; Y {cy0:g} → {cy1:g}", f"{cx1 - cx0:g} × {cy1 - cy0:g}mm", f"contour moins {E['appui']}mm par côté ; angles : rayon à relever ; {pt[1] - cx1:g}mm du chant avant"],
+             ["Rainure de la paillasse (en U, 3 côtés)", f"X {rb['x'][0]:g} et {rb['x'][1]:g} ; Y {rb['y'][0]:g} → {rb['y'][1]:g}", f"{rb['y'][1] - rb['y'][0]:g}mm de long", f"bord extérieur sur la ligne de découpe ; largeur : {rb['largeur']} ; profondeur : {rb['profondeur']}"],
+             ["Perçage du robinet", f"X {R['x']:g} ; Y {R['y']:g}", f"ø{R['percage']:g}mm", f"axe du bac ; socle ≤ ø{R['socle_max']:g}, fixation sous le plan ≤ ø{R['dessous_max']:g} (L7 à X {M.PIECES['L7'].box[1]:g})"]]
+    t4 = table_pages("5.1", f"Découpes dans le plan de travail ({M.PIECES['PT'].mat})", n + len(t1) + len(t2) + len(t3), ["Découpe", "Position (repère du modèle)", "Dimensions", "Remarques"], rows4, [.22, .26, .14, .38], fs=7.2,
+                     sub="Évier et robinet : à tracer depuis la face de la cloison SDB et le chant avant du plan",
+                     note=("ATTENTION", "Imprégner à cœur les chants de la découpe, de la rainure et du perçage avant la pose de l'évier (V19) ; silicone sous le rebord."))
+    return t1 + t2 + t3 + t4
 
 @chap("5.2", "Calepinage des panneaux")
 def c52(n):
