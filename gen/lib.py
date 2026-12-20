@@ -458,7 +458,7 @@ def legend(pg, rect, entries, ref, page, note="", xn=0.20):
     for i, e in enumerate(entries):
         k, name = e[0], u(e[1]); y -= rh
         if i % 2 == 0: a.add_patch(Rectangle((0.008, y), 0.984, rh, fc=ALT, ec="none"))
-        tab = e[2] if len(e) > 2 else CTX["elem"].get({"J9": "J7", "J8": "J7"}.get(k, k)); autres = sorted(CTX["vu"].get(k, set()) - {page})
+        tab = e[2] if len(e) > 2 else CTX["elem"].get({"J7": "J6", "J9": "J6", "J8": "J6"}.get(k, k)); autres = sorted(CTX["vu"].get(k, set()) - {page})
         if len(name) > nmax: name = name[:nmax - 1].rstrip() + "…"
         pg.text(a, 0.03, y + rh / 2, f"{k} :", fontsize=fs, weight="bold", va="center")
         pg.text(a, xn, y + rh / 2, name, fontsize=fs, va="center")
