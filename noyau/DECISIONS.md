@@ -21,6 +21,7 @@
 | D13 | Linteau de J6 (V7) | — | ●● | 23, 48 | À FAIRE |
 | D14 | Porte PP : paumelles et jeu (V9) | — | ●● | 20, 22, 48 | À FAIRE |
 | D29 | Erreurs et incohérences à corriger (liste du 17/12) | — ; point 10-11 : D02 | ●●● | — | FAIT (14 points sur 14, 17/12) |
+| D30 | Fusion des joues J6, J7, J8, J9 en une pièce (J6) | — | ● | 4, 13, 21 | FAIT (20/12) ; J5 inchangée |
 | | **C. Meuble cuisine, AP1, Tv5** | | | | |
 | D15 | Évier, Fen-C, réseaux (KC1, KC2, KC7) | D02 | ●●● | 34-35 | FAIT (17/12) ; évier positionné le 20/12 ; restent languette de l'évier et référence du robinet (voir fiche) |
 | D16 | Structure et façade du meuble (KC3, KC4) | D15 | ●● | 34-35 | FAIT (18/12) : cadre sapin et deux portes ; reste la géométrisation (D19) |
@@ -67,7 +68,7 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 
 **D12 — Niches N1/N2.** Contexte : planchers E7/E8 en P9 posés sur L1/L2. Problème : tenue sur la portée libre non vérifiée. Options : garder P9 · passer en P12 · ajouter une lisse L6 sous la CI. Enjeu : flèche sous charge. Conséquence : calepinage.
 
-**D13 — Linteau J6.** Contexte : fenêtre de N5, linteau validé « si c'est assez solide ». Problème : marge faible sans le collage sous M6. Options : garder 15 · passer à 25 (fenêtre réduite). Enjeu : rive est de M6. Conséquence : découpe de J6, non rattrapable.
+**D13 — Linteau J6.** Contexte : fenêtre de N5, linteau validé « si c'est assez solide ». Problème : marge faible sans le collage sous M6. Options : garder 15 · passer à 25 (fenêtre réduite). Enjeu : rive est de M6. Conséquence : découpe de J6, non rattrapable. *(20/12, D30 : J6 est désormais la joue unique C6-C8 ; la fenêtre reste dans sa zone J6, le linteau de 15 est inchangé.)*
 
 **D14 — Porte PP.** Contexte : 3 paumelles de surface sur FM3, porte au ras. Problème : le jeu dépend du modèle de paumelle. À fournir : référence ou cotes de tes paumelles. Conséquence : largeur de découpe de PP.
 
@@ -102,6 +103,8 @@ Bloc B : sans dépendance sauf D07, D10, D11 ; à prendre si un relevé n'est pa
 **D26 — Garde-corps.** Bord sud de M5 ouvert côté salon. Risque de chute ; reporté, à dessiner avant usage de l'escalier.
 
 **D28 — Fiches pas à pas.** Contexte : le chap. 6 (7 phases) commence au repérage ; découpe et assemblage des caissons en atelier absents, phase 4 surchargée. Travail : une fiche par étape (pièces par ID, vis type et nombre, zoom coté tiré du modèle, contrôle avant de continuer, rappel des vigilances). Question à trancher : une astérisque *Vn par document au lieu d'une seule pour l'ensemble. Enjeu : montage sans jongler entre documents.
+
+**D30 — Fusion des joues J6, J7, J8, J9 (FAIT 20/12, proposée par Henri, variante « J6+J7 avec J8/J9 », J5 laissée en rectangle).** Contexte : J7 était déjà une joue unique en gradins (J7+J9+J8) ; J6 y était accolée par un joint à Y 375. Décision : une seule pièce nommée **J6** (Y 63–562,5 × Z 27–1779, 4 boîtes de contrôle J6, J7 = zone basse, J9 = intermédiaire, J8 = haute ; fenêtre de N5 et linteau de 15 inchangés). Contour : haut à Z 1329 (Y 375–562,5), 1554 (Y 187,5–375), 1779 (Y 63–187,5) ; bas à Z 27 (Y 250–562,5) et Z 900 sur le plan (Y 63–250) ; 4 angles rentrants (trous Ø 8-10, scie sauteuse). Enjeu : supprime le joint J6/J7 ; sans économie de matière (surface 0,585 m², emprise 1752 × 499,5, calepinage inchangé à 2 panneaux). Reste : rigidité de C7-C8 à contrôler (phase 4) ; ordre de pose C5-C6 puis C7-C8 à relire au chap. 6.
 
 **D29 — Erreurs et incohérences à corriger (EN COURS, repérées le 17/12 ; 14 points sur 14 corrigés, 29.10 et 29.11 par le relevé D02).** Contexte : relecture croisée de `model.py`, des vigilances, de cette liste et du noyau. Chaque point est à confirmer puis corriger, partout où il apparaît.
 - ●●● **29.1 Section de AP2 (CORRIGÉ 17/12 : 27×45, X 555–600).** `PIECES['AP2']` : matériau « Sapin 27×45 », boîte 27×27 (X 573–600, Y 263–290). NOYAU §2 et V17 disent 27×45 ; fiche D07 dit 27×45 et X 555–600. Choisir la section, aligner boîte, textes et débit (la section du débit est déduite de la boîte). Le flambement « ≈ 1 t » correspond à 27×45 ; en 27×27 : ≈ 0,6 t (Euler, E 10 000, L 837, articulé).
