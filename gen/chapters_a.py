@@ -372,7 +372,7 @@ def c21(n):
     lib.side_labels(pg, a, items, xl=-1540, xr=1030, mid=0)
     lib.legend(pg, (0.74, 0.23, 0.245, 0.65), [(k, nom_oss(k)) for k, _ in items], "2.1", n)
     pg.triad(a, None, [(-1, 0, "Y"), (0, 1, "Z")], 0) ; pg.ast("2.1")
-    pg.text(a, 0.5, 1.02, "vue EST : salon à gauche, mezzanine à droite ; ossature : schéma du 11/12 recalé au relevé du 17/12/2026, corrigé le 19/12", transform=a.transAxes, ha="center", fontsize=7)
+    pg.text(a, 0.5, 1.02, "vue EST : salon à gauche, mezzanine à droite ; ossature : schéma du 11/12 recalé au relevé du 17/12/2026, corrigé les 19 et 20/12", transform=a.transAxes, ha="center", fontsize=7)
     for k, _ in items:
         if k != "Mezz.": lib.CTX["elem"][k] = n + 1
     rows = [[k, v[0], f"{v[1]} → {v[2]}mm", f"{v[3]} → {v[4]}mm", v[5], v[6]] for k, v in M.OSSATURE.items()]
@@ -487,7 +487,7 @@ def c31(n):
         lib.legende_vis(pg, (0.725, 0.13, 0.265, 0.045), [("5×80", "F1 à F15 ; L7 : 4 vis à placer (V21)")])
         pg.triad(a, (xl[1] - (xl[1] - xl[0]) * .06, yl[0] + (yl[1] - yl[0]) * .75), [(-1, 0, "Y"), (0, 1, "Z")], (yl[1] - yl[0]) * .06)
         out.append(pg)
-    out[0].ast("3.1"); out[2].note("CONSEIL", "Vis 5×80, tête fraisée, avant-trou Ø3,5mm, à travers la bande de joint (Tescon ou butyle) ; F10 à F13 à Y 842,5, près du milieu du recouvrement FM3/V3 (833-850, milieu 841,5) : repère à contrôler.")
+    out[0].ast("3.1"); out[2].note("CONSEIL", "Vis 5×80, tête fraisée, avant-trou Ø3,5mm, à travers la bande de joint (Tescon ou butyle) ; F10 à F13 à Y 844, au milieu du recouvrement FM3/V3 (838-850, 12 de large, 6 de chaque bord) : repère à contrôler.")
     return out
 
 @chap("3.2", "Fixation au sol et sous M8 (vue de dessus)", late=True)
